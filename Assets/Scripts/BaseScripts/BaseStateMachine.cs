@@ -7,20 +7,20 @@ namespace BaseScripts
 {
     public abstract class BaseStateMachine : MonoBehaviour 
     {
-        private BaseState currentState;
-        private BaseState queuedState;
+        protected BaseState currentState;
+        private BaseState _queuedState;
         private void Start()
         {
             currentState.EnterState();
         }
         private void Update()
         {
-            if (queuedState != null)
+            if (_queuedState != null)
             {
                 currentState.ExitState();
-                currentState = queuedState;
+                currentState = _queuedState;
                 currentState.EnterState();
-                queuedState = null;
+                _queuedState = null;
             }
             currentState.UpdateState();
         }
@@ -44,7 +44,7 @@ namespace BaseScripts
         }
         public void QueueNextState(BaseState state)
         {
-            queuedState = state;
+            _queuedState = state;
         }
     }
 }
