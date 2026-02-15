@@ -1,0 +1,43 @@
+﻿using BaseScripts;
+using PlayerScripts;
+using UnityEngine;
+using UnityEngine.AdaptivePerformance;
+using UnityEngine.InputSystem;
+namespace PlayerScripts.States
+{
+    public class IdleState : BaseState
+    {
+        private readonly MovementStateMachine _stateMachine;
+        private readonly Player _playerRef;
+        private readonly InputHandler _input;
+        private readonly PlayerConstants _constants;
+        public IdleState(Player playerRef, MovementStateMachine stateMachine, InputHandler handler, PlayerConstants constants)
+        {
+            _playerRef = playerRef;
+            _stateMachine = stateMachine;
+            _input = handler;
+            _constants = constants;
+        }
+        public override void EnterState()
+        {
+            
+        }
+
+        public override void ExitState()
+        {
+            
+        }
+
+        public override void UpdateState()
+        {
+            if (Mathf.Abs(_input.Move.x) > _constants.movementVelocityThreshold)
+            {
+                _stateMachine.QueueNextState(_stateMachine.MoveState);
+            }
+            if(_input.JumpPressed && _playerRef.GroundCheck.IsGrounded)
+            {
+                _stateMachine.QueueNextState(_stateMachine.JumpState);
+            }
+        }
+    }
+}
