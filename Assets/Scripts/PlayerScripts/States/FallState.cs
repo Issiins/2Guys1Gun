@@ -6,21 +6,19 @@ namespace PlayerScripts.States
 {
     public class FallState :  BaseState
     {
-        private readonly MovementStateMachine _stateMachine;
-        private readonly Player _playerRef;
         private readonly InputHandler _input;
-        private readonly PlayerConstants _constants;
+        private readonly PlayerMovement _movementHandler;
+        private readonly StateTransition _transition;
         
-        public FallState(Player playerRef, MovementStateMachine stateMachine, InputHandler handler, PlayerConstants constants)
+        public FallState(InputHandler handler, PlayerMovement playerMovement, StateTransition transition)
         {
-            _playerRef = playerRef;
-            _stateMachine = stateMachine;
             _input = handler;
-            _constants = constants;
+            _movementHandler = playerMovement;
+            _transition = transition;
         }
         public override void EnterState()
         {
-            
+            Debug.Log("Entered FallState");
         }
 
         public override void ExitState()
@@ -28,20 +26,8 @@ namespace PlayerScripts.States
             
         }
 
-        public override void UpdateState()
-        {
-            if (Mathf.Abs(_input.Move.x) > _constants.movementVelocityThreshold)
-            {
-                _stateMachine.QueueNextState(_stateMachine.MoveState);
-            }
-            if(_input.JumpPressed && _playerRef.GroundCheck.IsGrounded)
-            {
-                _stateMachine.QueueNextState(_stateMachine.JumpState);
-            }
-            if (Mathf.Approximately(_playerRef.Rigidbody.linearVelocityX, 0) && _playerRef.GroundCheck.IsGrounded)
-            {
-                _stateMachine.QueueNextState(_stateMachine.IdleState);
-            }
-        }
+        public override void UpdateState() => _transition.CheckTransitions();
+        public override void FixedUpdateState() => _movementHandler.Move(_input.Move);
+
     }
 }

@@ -7,20 +7,16 @@ namespace PlayerScripts.States
 {
     public class IdleState : BaseState
     {
-        private readonly MovementStateMachine _stateMachine;
-        private readonly Player _playerRef;
-        private readonly InputHandler _input;
-        private readonly PlayerConstants _constants;
-        public IdleState(Player playerRef, MovementStateMachine stateMachine, InputHandler handler, PlayerConstants constants)
+        private readonly PlayerMovement _movementHandler;
+        private readonly StateTransition _transition;
+        public IdleState(PlayerMovement movementHandler, StateTransition transition)
         {
-            _playerRef = playerRef;
-            _stateMachine = stateMachine;
-            _input = handler;
-            _constants = constants;
+            _movementHandler = movementHandler;
+            _transition = transition;
         }
         public override void EnterState()
         {
-            
+            Debug.Log("Entered IdleState");
         }
 
         public override void ExitState()
@@ -28,16 +24,7 @@ namespace PlayerScripts.States
             
         }
 
-        public override void UpdateState()
-        {
-            if (Mathf.Abs(_input.Move.x) > _constants.movementVelocityThreshold)
-            {
-                _stateMachine.QueueNextState(_stateMachine.MoveState);
-            }
-            if(_input.JumpPressed && _playerRef.GroundCheck.IsGrounded)
-            {
-                _stateMachine.QueueNextState(_stateMachine.JumpState);
-            }
-        }
+        public override void UpdateState() => _transition.CheckTransitions();
+        public override void FixedUpdateState() => _movementHandler.Move(Vector2.zero);
     }
 }
