@@ -4,10 +4,10 @@ using UnityEngine;
 public class CamaraFollower : MonoBehaviour
 {
    [SerializeField] private WorldBounds worldBoundsObject; // An invisible game object that defines world border
-   [SerializeField] private Transform target; // Players transform
-   private Vector3 _offset; // Vector offset between player game object and the camera object
-   private float _halfWidth;  // Half size of the camera's height
-   private float _halfHeight; // // Half size of the camera's width
+   [SerializeField] private Transform target; // Player's transform
+   private Vector3 _offset; // Vector offset between player's game object and the camera's object
+   private float _halfWidth;  // Lenght of the camera's half height
+   private float _halfHeight; // // Lenght of the camera's half width
    private Bounds _worldBounds;
    private void Start()
    {
@@ -29,7 +29,7 @@ public class CamaraFollower : MonoBehaviour
    /// </summary>
    private void CameraLimits()
    {
-      Vector3 targetPosition = target.position; // Position of the camera
+      Vector3 targetPosition = target.position; // Player's position
       float clampedX = Mathf.Clamp(
          targetPosition.x,
          _worldBounds.min.x + _halfWidth,
