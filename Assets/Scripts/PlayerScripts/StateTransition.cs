@@ -7,33 +7,37 @@ namespace PlayerScripts
         private readonly MovementStateMachine _stateMachine;
         private readonly Player _playerRef;
         private readonly InputHandler _input;
+        private bool _jumped;
 
         public StateTransition(MovementStateMachine stateMachine, Player playerRef, InputHandler input)
         {
             _stateMachine = stateMachine;
             _playerRef = playerRef;
             _input = input;
+            _jumped = false;
         }
         public void CheckTransitions()
         {
-            if (!_playerRef.GroundCheck.IsGrounded)
-            {
-                _stateMachine.QueueNextState(_stateMachine.FallState);
-            }
-            else
+            if (_playerRef.GroundCheck.IsGrounded)
             {
                 if (_input.JumpPressed)
                 {
                     _stateMachine.QueueNextState(_stateMachine.JumpState);
+                    _jumped = true;
                 }
-                else if (Mathf.Abs(_input.Move.x) > 0f)
+                else if (Mathf.Abs(_input.Move.x) > 0f && !_jumped)
                 {
                     _stateMachine.QueueNextState(_stateMachine.MoveState);
                 }
-                else
+                else if(!_jumped)
                 {
                     _stateMachine.QueueNextState(_stateMachine.IdleState);
                 }
+            }
+            else if (_playerRef.Rigidbody.linearVelocityY < 0)
+            {
+                _stateMachine.QueueNextState(_stateMachine.FallState);
+                _jumped = false;
             }
         }
     }
