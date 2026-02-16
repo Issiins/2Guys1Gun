@@ -41,7 +41,7 @@ namespace PlayerScripts
         private void InitStates()
         {
             _moveState = new MoveState(input, _movement, _transition);
-            _jumpState = new JumpState(_movement, _transition);
+            _jumpState = new JumpState(input ,_movement, _transition);
             _idleState = new IdleState(_movement, _transition);
             _fallState = new FallState(input, _movement, _transition);
         }

@@ -8,10 +8,12 @@ namespace PlayerScripts.States
     {
         private readonly PlayerMovement _movementHandler;
         private readonly StateTransition _transition;
-        public JumpState(PlayerMovement movementHandler, StateTransition transition)
+        private readonly InputHandler _input;
+        public JumpState(InputHandler input, PlayerMovement movementHandler, StateTransition transition)
         {
             _movementHandler = movementHandler;
             _transition = transition;
+            _input = input;
         }
 
         public override void EnterState()
@@ -25,5 +27,6 @@ namespace PlayerScripts.States
         }
 
         public override void UpdateState() => _transition.CheckTransitions();
+        public override void FixedUpdateState() => _movementHandler.Move(_input.Move);
     }
 }
