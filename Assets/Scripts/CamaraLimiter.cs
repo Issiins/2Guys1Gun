@@ -38,6 +38,6 @@ public class CamaraFollower : MonoBehaviour
          targetPosition.y,
          _worldBounds.min.y + _halfHeight,
          _worldBounds.max.y - _halfHeight);
-      transform.position = new Vector3(clampedX, clampedY, 0f);
+      transform.position = new Vector3(clampedX, clampedY, transform.position.z);
    }
 }
