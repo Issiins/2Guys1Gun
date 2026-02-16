@@ -44,7 +44,10 @@ namespace BaseScripts
         }
         public void QueueNextState(BaseState state)
         {
-            _queuedState = state;
+            if (state.GetType() != currentState.GetType())
+            {
+                _queuedState = state;
+            }
         }
     }
 }

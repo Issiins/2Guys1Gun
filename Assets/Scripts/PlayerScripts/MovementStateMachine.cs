@@ -11,6 +11,8 @@ namespace PlayerScripts
         [SerializeField] private string nameOfMap;
         [SerializeField] private Player player;
         [SerializeField] private InputHandler input;
+        private PlayerMovement _movement;
+        private StateTransition _transition;
         private InputActionMap _actionMap;
 
         private MoveState _moveState;
@@ -26,18 +28,22 @@ namespace PlayerScripts
         {
             _actionMap = inputActionAsset.FindActionMap(nameOfMap);
             input.SetActionMap(_actionMap);
+        }
+        private void Start()
+        {
+            _movement = new PlayerMovement(player);
+            _transition = new StateTransition(this, player, input);
             InitStates();
-            currentState = _moveState;
+            currentState = _idleState;
         }
         private void OnEnable() => _actionMap.Enable();
         private void OnDisable() => _actionMap.Disable();
-
         private void InitStates()
         {
-            _moveState = new MoveState(player, this, input);
-            _jumpState = new JumpState(player, this, input, player.Constants);
-            _idleState = new IdleState(player, this, input, player.Constants);
-            _fallState = new FallState(player, this, input, player.Constants);
+            _moveState = new MoveState(input, _movement, _transition);
+            _jumpState = new JumpState(_movement, _transition);
+            _idleState = new IdleState(_movement, _transition);
+            _fallState = new FallState(input, _movement, _transition);
         }
     }
 }
