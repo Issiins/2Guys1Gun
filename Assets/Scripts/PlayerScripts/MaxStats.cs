@@ -1,12 +1,12 @@
 ﻿using UnityEngine;
 using System;
+using Entity;
 
 namespace PlayerScripts
 {
     [Serializable]
-    public class PlayerMaxStats
+    public class MaxStats
     {
-        [SerializeField] public float health = 100f;
         [SerializeField] public float speed = 8f;
         [SerializeField] public float jumpPower = 5f;
         [SerializeField] public float acceleration = 50f;
