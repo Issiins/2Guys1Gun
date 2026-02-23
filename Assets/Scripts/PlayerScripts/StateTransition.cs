@@ -2,6 +2,7 @@
 using UnityEngine;
 namespace PlayerScripts
 {
+    // TODO Put this class into state machine and make it private
     public class StateTransition
     {
         private readonly MovementStateMachine _stateMachine;

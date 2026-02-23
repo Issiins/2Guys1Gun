@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using Entity;
+using UnityEngine;
 using UnityEngine.InputSystem;
 namespace PlayerScripts
 {
@@ -9,7 +10,6 @@ namespace PlayerScripts
         private InputAction _moveAction;
         private InputAction _jumpAction;
         private InputActionMap _actionMap;
-        
         void Update()
         {
             Move = _moveAction.ReadValue<Vector2>();

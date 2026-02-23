@@ -5,8 +5,8 @@ namespace PlayerScripts
     public class PlayerMovement
     {
         private readonly Rigidbody2D _rigidbody;
-        private readonly PlayerMaxStats _maxStats;
-        private readonly PlayerRuntimeStats _currentStats;
+        private readonly MaxStats _maxStats;
+        private readonly RuntimeStats _currentStats;
         public PlayerMovement(Player playerRef)
         {
             _rigidbody = playerRef.Rigidbody;
