@@ -306,6 +306,7 @@ Transform:
   - {fileID: 2068169942}
   - {fileID: 519420032}
   - {fileID: 1218654655}
+  - {fileID: 968060284}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &219227383
@@ -1122,14 +1123,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 968060283}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -5.56504, y: 3.42302, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 4.9744496, y: 1.3641, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 29889045}
   - {fileID: 533928708}
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 114806682}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1060212690
 GameObject:
@@ -1226,6 +1227,7 @@ GameObject:
   - component: {fileID: 1297609352}
   - component: {fileID: 1297609351}
   - component: {fileID: 1297609355}
+  - component: {fileID: 1297609356}
   m_Layer: 0
   m_Name: Player 2
   m_TagString: Untagged
@@ -1400,6 +1402,22 @@ MonoBehaviour:
     movementVelocityThreshold: 0.1
   groundCheck: {fileID: 1060212691}
   animator: {fileID: 0}
+--- !u!114 &1297609356
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1297609349}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12144f3c0ef3421e94ec8e9dd163c06e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Entity.HealthManager
+  health: 100
+  maxHealth: 0
+  shieldAmount: 0
+  isInvincible: 0
 --- !u!1 &1535093105
 GameObject:
   m_ObjectHideFlags: 0
@@ -1802,4 +1820,3 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 114806682}
-  - {fileID: 968060284}
