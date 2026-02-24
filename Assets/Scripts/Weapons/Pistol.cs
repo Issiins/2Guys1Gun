@@ -7,11 +7,10 @@ namespace Weapons
     public class Pistol : BaseWeapon
     {
         public override WeaponType Type => WeaponType.Pistol;
-        [SerializeField] private WeaponStats stats;
         private void Awake()
         {
             stats = new WeaponStats(Type);
-            _weapon = GetComponent<GameObject>();
+            _render = GetComponent<GameObject>();
         }
         private void Start()
         {
@@ -22,19 +21,16 @@ namespace Weapons
             damageReductionDistance = stats.DamageReductionDistance;
         }
         
-        public override void Shoot()
+        protected override void Shoot()
         {
             var hit = Physics2D.Raycast(transform.position, transform.right, bulletRange, LayerMask.GetMask("Enemy"));
-            if (hit)
-            {
-                _baseEntity = hit.collider.GetComponent<BaseEntity>();
-                if (_baseEntity != null)
-                {
-                    // Tell the entity it was hit by this weapon
-                    _baseEntity.TakeDamageFromSource(this);
-                }
-
-            }
+            /* TODO Delete this */ 
+            Debug.DrawRay(transform.position, transform.right * bulletRange, Color.purple, 0.2f); 
+            if (!hit) return;
+            _shotObject = hit.collider.GetComponent<BaseEntity>();
+            Debug.Log("Enemy object was hit");
+            // Tell the entity it was hit by this weapon
+            _shotObject?.TakeDamageFromSource(this);
         }
     }
 }
