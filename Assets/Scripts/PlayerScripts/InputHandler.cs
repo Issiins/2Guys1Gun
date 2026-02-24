@@ -7,13 +7,17 @@ namespace PlayerScripts
     {
         public Vector2 Move { get; private set; }
         public bool JumpPressed { get; private set; }
+        public bool AttackPressed  { get; private set; }
         private InputAction _moveAction;
         private InputAction _jumpAction;
+        private InputAction _attackAction;
+        
         private InputActionMap _actionMap;
         void Update()
         {
             Move = _moveAction.ReadValue<Vector2>();
             JumpPressed = _jumpAction.WasPressedThisFrame();
+            AttackPressed = _attackAction.WasPressedThisFrame();
         }
         public void SetActionMap(InputActionMap inputActionMap)
         {
@@ -24,6 +28,7 @@ namespace PlayerScripts
         {
             _moveAction = _actionMap.FindAction("Move");
             _jumpAction = _actionMap.FindAction("Jump");
+            _attackAction = _actionMap.FindAction("Attack");
         }
     }
 }
