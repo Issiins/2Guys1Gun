@@ -21,6 +21,7 @@ namespace PlayerScripts
         {
             if (_playerRef.GroundCheck.IsGrounded)
             {
+                _jumped = false;
                 if (_input.JumpPressed)
                 {
                     _stateMachine.QueueNextState(_stateMachine.JumpState);
@@ -38,7 +39,6 @@ namespace PlayerScripts
             else if (_playerRef.Rigidbody.linearVelocityY < 0)
             {
                 _stateMachine.QueueNextState(_stateMachine.FallState);
-                _jumped = false;
             }
         }
     }

@@ -621,8 +621,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 449755694}
-  - component: {fileID: 449755695}
-  - component: {fileID: 449755696}
   m_Layer: 0
   m_Name: ShootingBarrel
   m_TagString: Untagged
@@ -645,45 +643,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1209678141}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &449755695
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 449755693}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 63c39856aced46bbb0099b7fa7ec62a3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Weapons.Pistol
-  _render: {fileID: 0}
-  input: {fileID: 0}
-  magazineSize: 0
-  damage: 0
-  weight: 0
-  bulletRange: 0
-  damageReductionDistance: 0
---- !u!114 &449755696
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 449755693}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6c9a8a89b6554dcc8190d55d09cc6746, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Weapons.Shotgun
-  _render: {fileID: 0}
-  input: {fileID: 1681530426}
-  magazineSize: 0
-  damage: 0
-  weight: 0
-  bulletRange: 0
-  damageReductionDistance: 0
-  bulletGap: 0.05
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -1286,7 +1245,7 @@ Transform:
   - {fileID: 76126671}
   - {fileID: 1681530425}
   - {fileID: 219227385}
-  - {fileID: 1209678141}
+  - {fileID: 1233374171}
   m_Father: {fileID: 114806682}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &955133669
@@ -1487,9 +1446,10 @@ GameObject:
   m_Component:
   - component: {fileID: 1209678141}
   - component: {fileID: 1209678142}
+  - component: {fileID: 1209678143}
   m_Layer: 0
   m_Name: Gun
-  m_TagString: Untagged
+  m_TagString: Weapon
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1502,13 +1462,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1209678140}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.4, y: 0.08, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0.8896564, y: 0.22797821, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 449755694}
-  m_Father: {fileID: 955133667}
+  m_Father: {fileID: 1233374171}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1209678142
 SpriteRenderer:
@@ -1569,6 +1529,27 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &1209678143
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1209678140}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c9a8a89b6554dcc8190d55d09cc6746, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Weapons.Shotgun
+  _render: {fileID: 0}
+  input: {fileID: 1681530426}
+  shootingPosition: {fileID: 449755694}
+  magazineSize: 0
+  damage: 0
+  weight: 0
+  bulletRange: 0
+  damageReductionDistance: 0
+  bulletGap: 0.05
 --- !u!1 &1218654654
 GameObject:
   m_ObjectHideFlags: 0
@@ -1602,6 +1583,54 @@ Transform:
   - {fileID: 1971952483}
   - {fileID: 229197562}
   m_Father: {fileID: 114806682}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1233374169
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1233374171}
+  - component: {fileID: 1233374170}
+  m_Layer: 0
+  m_Name: WeaponSlot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1233374170
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1233374169}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55c653d4f5f84c9994d532f454e1dbd1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerScripts.WeaponTransfer
+  receiver: {fileID: 1805990404}
+  input: {fileID: 1681530426}
+  transferSpeed: 5
+--- !u!4 &1233374171
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1233374169}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1209678141}
+  m_Father: {fileID: 955133667}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1297609349
 GameObject:
@@ -1699,6 +1728,7 @@ Transform:
   - {fileID: 1060212692}
   - {fileID: 301724291}
   - {fileID: 1535093106}
+  - {fileID: 1805990403}
   m_Father: {fileID: 114806682}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1297609355
@@ -1895,6 +1925,53 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c379658d518403489cbcbf28b8061e5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player_Scripts.InputHandler
+--- !u!1 &1805990402
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1805990403}
+  - component: {fileID: 1805990404}
+  m_Layer: 0
+  m_Name: WeaponSlot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1805990403
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1805990402}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1297609354}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1805990404
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1805990402}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55c653d4f5f84c9994d532f454e1dbd1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerScripts.WeaponTransfer
+  receiver: {fileID: 1233374170}
+  input: {fileID: 1535093107}
+  transferSpeed: 5
 --- !u!1 &1971952481
 GameObject:
   m_ObjectHideFlags: 0
