@@ -2,7 +2,7 @@
 
 namespace Entity
 {
-    public interface IDamageSource
+    public interface IDamageSource 
     {
         float DamageAmount { get; }
         GameObject Owner { get; }
