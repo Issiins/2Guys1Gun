@@ -19,11 +19,17 @@ namespace Weapons
             weight = stats.Weight;
             bulletRange = stats.BulletRange;
             damageReductionDistance = stats.DamageReductionDistance;
+            BulletCount = magazineSize;
         }
         
         protected override void Shoot()
         {
+            if (BulletCount == 0)
+            {
+                Reload(); return;
+            }
             var hit = Physics2D.Raycast(transform.position, transform.right, bulletRange, LayerMask.GetMask("Enemy"));
+            BulletCount--;
             /* TODO Delete this */ 
             Debug.DrawRay(transform.position, transform.right * bulletRange, Color.purple, 0.2f); 
             if (!hit) return;
