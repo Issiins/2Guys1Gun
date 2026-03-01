@@ -28,10 +28,10 @@ namespace Weapons
             {
                 Reload(); return;
             }
-            var hit = Physics2D.Raycast(transform.position, transform.right, bulletRange, LayerMask.GetMask("Enemy"));
+            var hit = Physics2D.Raycast(shootingPosition.position, shootingPosition.right, bulletRange, LayerMask.GetMask("Enemy"));
             BulletCount--;
             /* TODO Delete this */ 
-            Debug.DrawRay(transform.position, transform.right * bulletRange, Color.purple, 0.2f); 
+            Debug.DrawRay(shootingPosition.position, shootingPosition.right * bulletRange, Color.purple, 0.2f); 
             if (!hit) return;
             _shotObject = hit.collider.GetComponent<BaseEntity>();
             Debug.Log("Enemy object was hit");

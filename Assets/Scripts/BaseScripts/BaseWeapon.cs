@@ -17,6 +17,7 @@ namespace BaseScripts
         [SerializeField] protected WeaponStats stats;
         public abstract WeaponType Type { get; }
         protected int BulletCount;
+        [SerializeField] protected Transform shootingPosition;
         [SerializeField] protected int magazineSize;
         [SerializeField] protected float damage;
         [SerializeField] protected float weight;
