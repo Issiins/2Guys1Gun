@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using Entity;
 using JetBrains.Annotations;
 using PlayerScripts;
@@ -33,7 +34,7 @@ namespace BaseScripts
 
         private void Update()
         {
-            HandleShootingInput(input.AttackPressed, input.AttackPressed);
+            HandleShootingInput(input.AttackPressed, input.AttackHeld);
             UpdateDirection();
         }
         protected abstract void Shoot();
@@ -67,10 +68,10 @@ namespace BaseScripts
             {
                 Shoot();
             }
-            else if (IsAutomatic() && inputHeld && Time.time > _nextFireTime)
+            else if (IsAutomatic() && inputHeld && Time.time >= _nextFireTime)
             {
                 Shoot();
-                _nextFireTime += Time.time + 1f / fireRate;
+                _nextFireTime = Time.time + 1f / fireRate;
             }
         }
     }
