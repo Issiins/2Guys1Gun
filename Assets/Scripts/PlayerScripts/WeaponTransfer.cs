@@ -7,7 +7,7 @@ namespace PlayerScripts
 {
     public class WeaponTransfer : MonoBehaviour
     {
-        private bool Handling { get; set; }
+        public bool Handling { get; private set; }
         private bool InTransfer { get; set; }
         // Weapon in the slot
         private BaseWeapon _target;

@@ -2,6 +2,7 @@
 using Entity;
 using JetBrains.Annotations;
 using PlayerScripts;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Weapons;
@@ -23,6 +24,7 @@ namespace BaseScripts
         [SerializeField] protected float weight;
         [SerializeField] protected float bulletRange;
         [SerializeField] protected float damageReductionDistance;
+        private Transform _playerObjectTransform;
         protected Vector3 direction;
         public float DamageAmount => damage;
         public GameObject Owner => gameObject;
@@ -33,6 +35,7 @@ namespace BaseScripts
             {
                 Shoot();
             }
+            UpdateDirection();
         }
         protected abstract void Shoot();
         protected void Reload()
@@ -48,7 +51,11 @@ namespace BaseScripts
             bulletRange = stats.BulletRange;
             damageReductionDistance = stats.DamageReductionDistance;
             BulletCount = magazineSize;
-            direction = GetComponentInParent<Transform>().parent.localScale;
+            _playerObjectTransform = transform.parent.parent;
+        }
+        void UpdateDirection()
+        {
+            direction = _playerObjectTransform.localScale;
         }
     }
 }
