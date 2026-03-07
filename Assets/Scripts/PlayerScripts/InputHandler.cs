@@ -8,6 +8,7 @@ namespace PlayerScripts
         public Vector2 Move { get; private set; }
         public bool JumpPressed { get; private set; }
         public bool AttackPressed  { get; private set; }
+        public bool AttackHeld { get; private set; }
         public bool Transfer  { get; private set; }
         private InputAction _moveAction;
         private InputAction _jumpAction;
@@ -20,6 +21,7 @@ namespace PlayerScripts
             Move = _moveAction.ReadValue<Vector2>();
             JumpPressed = _jumpAction.WasPressedThisFrame();
             AttackPressed = _attackAction.WasPressedThisFrame();
+            AttackHeld = _attackAction.IsPressed();
             Transfer = _transferAction.WasPressedThisFrame();
         }
         public void SetActionMap(InputActionMap inputActionMap)

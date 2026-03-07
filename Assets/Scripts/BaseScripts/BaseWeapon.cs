@@ -24,6 +24,8 @@ namespace BaseScripts
         [SerializeField] protected float weight;
         [SerializeField] protected float bulletRange;
         [SerializeField] protected float damageReductionDistance;
+        [SerializeField] protected int fireRate;
+        private float _nextFireTime;
         private Transform _playerObjectTransform;
         protected Vector3 direction;
         public float DamageAmount => damage;
@@ -31,10 +33,7 @@ namespace BaseScripts
 
         private void Update()
         {
-            if (input.AttackPressed)
-            {
-                Shoot();
-            }
+            HandleShootingInput(input.AttackPressed, input.AttackPressed);
             UpdateDirection();
         }
         protected abstract void Shoot();
@@ -50,12 +49,29 @@ namespace BaseScripts
             weight = stats.Weight;
             bulletRange = stats.BulletRange;
             damageReductionDistance = stats.DamageReductionDistance;
+            fireRate = stats.FireRate;
             BulletCount = magazineSize;
             _playerObjectTransform = transform.parent.parent;
         }
-        void UpdateDirection()
+        private void UpdateDirection()
         {
             direction = _playerObjectTransform.localScale;
+        }
+        private bool IsAutomatic()
+        {
+            return fireRate > 0;
+        }
+        private void HandleShootingInput(bool inputPressed, bool inputHeld)
+        {
+            if (!IsAutomatic() && inputPressed)
+            {
+                Shoot();
+            }
+            else if (IsAutomatic() && inputHeld && Time.time > _nextFireTime)
+            {
+                Shoot();
+                _nextFireTime += Time.time + 1f / fireRate;
+            }
         }
     }
 }
