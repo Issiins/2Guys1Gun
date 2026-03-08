@@ -2,15 +2,23 @@
 using System.Collections.Generic;
 using BaseScripts;
 using UnityEngine;
+
 namespace PathFinding
 {
     public static class AStar
     {
-        public static Stack<BaseNode> CalculatePath(BaseNode startNode, BaseNode endNode)
+        /// <summary>
+        /// Using A* pathfinding algorithm finds the path between starting and ending nodes
+        /// </summary>
+        /// <param name="startNode">Starting node</param>
+        /// <param name="endNode">Ending node</param>
+        /// <returns>The path towards the ending node</returns>
+        public static Stack<BaseNode> CalculatePath(BaseNode startNode, BaseNode endNode, IEnumerable<BaseNode> allNodes)
         {
             var priorityQueue = new PriorityQueue<BaseNode>();
             var containsInQueue = new HashSet<BaseNode>();
             var cameFrom = new Dictionary<BaseNode, BaseNode>();
+            ResetScores(allNodes);
             startNode.GScore = 0;
             startNode.FScore = HeuristicCost(startNode, endNode);
             priorityQueue.Enqueue(startNode, (int) startNode.FScore);
@@ -57,7 +65,12 @@ namespace PathFinding
             var yDistance = (endNodePosition.y - startingNodePosition.y);
             return (float) Math.Sqrt(xDistance * xDistance + yDistance * yDistance);
         }
-    
+        /// <summary>
+        /// Builds the path that algorithm found
+        /// </summary>
+        /// <param name="cameFrom">Nodes in the path</param>
+        /// <param name="current">End node</param>
+        /// <returns>The path</returns>
         private static Stack<BaseNode> ReconstructPath(Dictionary<BaseNode, BaseNode> cameFrom, BaseNode current)
         {
             var path = new Stack<BaseNode>();
@@ -67,6 +80,15 @@ namespace PathFinding
                 cameFrom.TryGetValue(current, out current);
             }
             return path;
+        }
+
+        private static void ResetScores(IEnumerable<BaseNode> allNodes)
+        { ;
+            foreach (var node in allNodes)
+            {
+                node.GScore = float.PositiveInfinity;
+                node.FScore = float.PositiveInfinity;
+            }
         }
     }
 }
