@@ -15,6 +15,10 @@ namespace Weapons
 
         protected override void Shoot()
         {
+            if (TryReload())
+            {
+                return;
+            }
             float randomOffset = UnityEngine.Random.Range(-shootingRandomness, shootingRandomness);
             var shootingDirection = direction.x * shootingPosition.right;
             shootingDirection.y = randomOffset;

@@ -38,7 +38,7 @@ namespace BaseScripts
             UpdateDirection();
         }
         protected abstract void Shoot();
-        protected void Reload()
+        private void Reload()
         {
             BulletCount = magazineSize;
         }
@@ -73,6 +73,12 @@ namespace BaseScripts
                 Shoot();
                 _nextFireTime = Time.time + 1f / fireRate;
             }
+        }
+        protected bool TryReload()
+        {
+            if (BulletCount != 0) return false;
+            Reload();
+            return true;
         }
     }
 }

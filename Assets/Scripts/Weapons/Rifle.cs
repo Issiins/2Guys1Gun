@@ -8,12 +8,10 @@ namespace Weapons
         public override WeaponType Type => WeaponType.Rifle;
         protected override void Shoot()
         {
-            if (BulletCount == 0)
+            if (TryReload())
             {
-                Reload();
                 return;
             }
-
             var shootingDirection = direction.x * shootingPosition.right;
             var hit = Physics2D.Raycast(shootingPosition.position, shootingDirection, bulletRange, LayerMask.GetMask("Enemy"));
             BulletCount--;

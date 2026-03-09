@@ -9,9 +9,9 @@ namespace Weapons
         public override WeaponType Type  => WeaponType.Shotgun;
         protected override void Shoot()
         {
-            if (BulletCount == 0)
+            if (TryReload())
             {
-                Reload(); return;
+                return;
             }
             BulletCount -= 3;
             Vector3 offset = new Vector3(0F, -bulletGap, 0F);
