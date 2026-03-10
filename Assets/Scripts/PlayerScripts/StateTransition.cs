@@ -5,12 +5,12 @@ namespace PlayerScripts
     // TODO Put this class into state machine and make it private
     public class StateTransition
     {
-        private readonly MovementStateMachine _stateMachine;
+        private readonly PlayerMovementStateMachine _stateMachine;
         private readonly Player _playerRef;
         private readonly InputHandler _input;
         private bool _jumped;
 
-        public StateTransition(MovementStateMachine stateMachine, Player playerRef, InputHandler input)
+        public StateTransition(PlayerMovementStateMachine stateMachine, Player playerRef, InputHandler input)
         {
             _stateMachine = stateMachine;
             _playerRef = playerRef;

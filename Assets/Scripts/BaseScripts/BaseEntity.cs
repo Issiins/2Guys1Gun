@@ -1,22 +1,29 @@
 ﻿using System;
 using Entity;
+using JetBrains.Annotations;
 using PlayerScripts;
 using UnityEngine;
 
 namespace BaseScripts
 {
+    [RequireComponent(typeof(Rigidbody2D),typeof(Collider2D), typeof(HealthManager))]
     public class BaseEntity : MonoBehaviour
     {
+        [Header("Current Stats")]
         [SerializeField] protected RuntimeStats currentStats;
+        [Header("Max stats")]
         [SerializeField] protected MaxStats maxStats;
         private DamageCalculator _damageCalculator;
         private HealthManager _healthManager;
-        private Collider2D _col;
-        
-        void Start()
+        public Rigidbody2D Rigidbody { get; private set; }
+        public SpriteRenderer SpriteRenderer {get; private set;}
+        [CanBeNull] public Animator Animator { get; private set; }
+        protected virtual void Awake()
         {
-            _col = GetComponent<Collider2D>();
+            Rigidbody = GetComponent<Rigidbody2D>();
             _healthManager = GetComponent<HealthManager>();
+            SpriteRenderer = GetComponent<SpriteRenderer>();
+            Animator = GetComponent<Animator>();
         }
         public void TakeDamageFromSource(IDamageSource source)
         {

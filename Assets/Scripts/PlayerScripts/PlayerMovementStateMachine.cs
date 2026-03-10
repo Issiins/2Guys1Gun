@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 namespace PlayerScripts
 {
-    public class MovementStateMachine : BaseStateMachine
+    public class PlayerMovementStateMachine : BaseStateMachine
     {
         [SerializeField] private InputActionAsset inputActionAsset;
         [SerializeField] private string nameOfMap;
