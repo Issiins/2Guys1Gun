@@ -4,7 +4,6 @@ using System.Net;
 using BaseScripts;
 using NUnit.Framework;
 using PathFinding;
-using PathFinding.Nodes;
 using PlayerScripts;
 using UnityEngine;
 
@@ -112,7 +111,7 @@ namespace Entity.Enemy
             }
 
             _nextNode = _currentPath.Peek();
-            if (_nextNode is JumpNode && abilityToJump && IsGrounded) 
+            if (_nextNode.NodeType == NodeType.Jump && abilityToJump && IsGrounded) 
             {
                 float distanceToJumpNode = Vector3.Distance(transform.position, _nextNode.transform.position);
                 if (distanceToJumpNode <= waypointDistance) 

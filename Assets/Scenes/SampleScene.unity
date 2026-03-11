@@ -233,7 +233,7 @@ GameObject:
   m_Component:
   - component: {fileID: 46571572}
   - component: {fileID: 46571571}
-  - component: {fileID: 46571570}
+  - component: {fileID: 46571573}
   m_Layer: 7
   m_Name: Node (1)
   m_TagString: Untagged
@@ -241,21 +241,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &46571570
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 46571569}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 659b3c6a6649453bb1d8bbc4f8896720, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PathFinding.Nodes.WalkingNode
-  neighbours:
-  - {fileID: 1042024772}
-  - {fileID: 799336581}
 --- !u!212 &46571571
 SpriteRenderer:
   serializedVersion: 2
@@ -324,12 +309,29 @@ Transform:
   m_GameObject: {fileID: 46571569}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 16.35, y: -7.42, z: 0}
+  m_LocalPosition: {x: 16.41, y: -7.42, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 408163480}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &46571573
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 46571569}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39ab886cdb7b50d4da0a8b3758e0657b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BaseScripts.Node
+  nodeType: 1
+  neighbours:
+  - {fileID: 1042024772}
+  - {fileID: 799336584}
+  isScipted: 0
 --- !u!1 &48286070
 GameObject:
   m_ObjectHideFlags: 0
@@ -340,7 +342,7 @@ GameObject:
   m_Component:
   - component: {fileID: 48286072}
   - component: {fileID: 48286073}
-  - component: {fileID: 48286071}
+  - component: {fileID: 48286074}
   m_Layer: 7
   m_Name: Node (6)
   m_TagString: Untagged
@@ -348,21 +350,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &48286071
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 48286070}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 659b3c6a6649453bb1d8bbc4f8896720, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PathFinding.Nodes.WalkingNode
-  neighbours:
-  - {fileID: 176746604}
-  - {fileID: 688254724}
 --- !u!4 &48286072
 Transform:
   m_ObjectHideFlags: 0
@@ -437,6 +424,23 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &48286074
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 48286070}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39ab886cdb7b50d4da0a8b3758e0657b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BaseScripts.Node
+  nodeType: 0
+  neighbours:
+  - {fileID: 176746607}
+  - {fileID: 688254727}
+  isScipted: 0
 --- !u!1 &76126670
 GameObject:
   m_ObjectHideFlags: 0
@@ -534,7 +538,7 @@ GameObject:
   m_Component:
   - component: {fileID: 176746605}
   - component: {fileID: 176746606}
-  - component: {fileID: 176746604}
+  - component: {fileID: 176746607}
   m_Layer: 7
   m_Name: Node (5)
   m_TagString: Untagged
@@ -542,21 +546,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &176746604
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 176746603}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 659b3c6a6649453bb1d8bbc4f8896720, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PathFinding.Nodes.WalkingNode
-  neighbours:
-  - {fileID: 843102748}
-  - {fileID: 48286071}
 --- !u!4 &176746605
 Transform:
   m_ObjectHideFlags: 0
@@ -631,6 +620,23 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &176746607
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 176746603}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39ab886cdb7b50d4da0a8b3758e0657b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BaseScripts.Node
+  nodeType: 0
+  neighbours:
+  - {fileID: 843102748}
+  - {fileID: 48286074}
+  isScipted: 0
 --- !u!1 &219227383
 GameObject:
   m_ObjectHideFlags: 0
@@ -790,6 +796,8 @@ MonoBehaviour:
   abilityToJump: 1
   waypointDistance: 0.5
   pathUpdateRate: 0.5
+  directChaseDistance: 2
+  pathAbandonDistance: 5
   attackDamage: 0
   attackRange: 2
 --- !u!50 &405318663
@@ -1045,7 +1053,7 @@ Transform:
   m_GameObject: {fileID: 505544769}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 4.91, y: -7.42, z: 0}
+  m_LocalPosition: {x: 4.95, y: -7.42, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -1119,12 +1127,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 505544769}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b8c5df709254400f938cf971456351c0, type: 3}
+  m_Script: {fileID: 11500000, guid: 39ab886cdb7b50d4da0a8b3758e0657b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PathFinding.Nodes.JumpNode
+  m_EditorClassIdentifier: Assembly-CSharp::BaseScripts.Node
+  nodeType: 0
   neighbours:
-  - {fileID: 688254724}
-  scriptedJump: 0
+  - {fileID: 688254727}
+  isScipted: 0
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -1690,7 +1699,7 @@ GameObject:
   m_Component:
   - component: {fileID: 688254725}
   - component: {fileID: 688254726}
-  - component: {fileID: 688254724}
+  - component: {fileID: 688254727}
   m_Layer: 7
   m_Name: Node (7)
   m_TagString: Untagged
@@ -1698,21 +1707,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &688254724
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 688254723}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 659b3c6a6649453bb1d8bbc4f8896720, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PathFinding.Nodes.WalkingNode
-  neighbours:
-  - {fileID: 48286071}
-  - {fileID: 505544773}
 --- !u!4 &688254725
 Transform:
   m_ObjectHideFlags: 0
@@ -1787,6 +1781,23 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &688254727
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 688254723}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39ab886cdb7b50d4da0a8b3758e0657b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BaseScripts.Node
+  nodeType: 1
+  neighbours:
+  - {fileID: 48286074}
+  - {fileID: 505544773}
+  isScipted: 0
 --- !u!1 &799336580
 GameObject:
   m_ObjectHideFlags: 0
@@ -1797,7 +1808,7 @@ GameObject:
   m_Component:
   - component: {fileID: 799336582}
   - component: {fileID: 799336583}
-  - component: {fileID: 799336581}
+  - component: {fileID: 799336584}
   m_Layer: 7
   m_Name: Node (2)
   m_TagString: Untagged
@@ -1805,21 +1816,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &799336581
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 799336580}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 659b3c6a6649453bb1d8bbc4f8896720, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PathFinding.Nodes.WalkingNode
-  neighbours:
-  - {fileID: 46571570}
-  - {fileID: 1825104066}
 --- !u!4 &799336582
 Transform:
   m_ObjectHideFlags: 0
@@ -1894,6 +1890,23 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &799336584
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 799336580}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39ab886cdb7b50d4da0a8b3758e0657b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BaseScripts.Node
+  nodeType: 0
+  neighbours:
+  - {fileID: 46571573}
+  - {fileID: 1825104069}
+  isScipted: 0
 --- !u!1 &843102744
 GameObject:
   m_ObjectHideFlags: 0
@@ -1995,13 +2008,14 @@ MonoBehaviour:
   m_GameObject: {fileID: 843102744}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b8c5df709254400f938cf971456351c0, type: 3}
+  m_Script: {fileID: 11500000, guid: 39ab886cdb7b50d4da0a8b3758e0657b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PathFinding.Nodes.JumpNode
+  m_EditorClassIdentifier: Assembly-CSharp::BaseScripts.Node
+  nodeType: 0
   neighbours:
-  - {fileID: 176746604}
-  - {fileID: 1825104066}
-  scriptedJump: 0
+  - {fileID: 1825104069}
+  - {fileID: 176746607}
+  isScipted: 0
 --- !u!1 &955133663
 GameObject:
   m_ObjectHideFlags: 0
@@ -2340,12 +2354,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 1042024769}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b8c5df709254400f938cf971456351c0, type: 3}
+  m_Script: {fileID: 11500000, guid: 39ab886cdb7b50d4da0a8b3758e0657b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PathFinding.Nodes.JumpNode
+  m_EditorClassIdentifier: Assembly-CSharp::BaseScripts.Node
+  nodeType: 0
   neighbours:
-  - {fileID: 46571570}
-  scriptedJump: 0
+  - {fileID: 46571573}
+  isScipted: 0
 --- !u!1 &1056942595
 GameObject:
   m_ObjectHideFlags: 0
@@ -3124,7 +3139,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1825104067}
   - component: {fileID: 1825104068}
-  - component: {fileID: 1825104066}
+  - component: {fileID: 1825104069}
   m_Layer: 7
   m_Name: Node (3)
   m_TagString: Untagged
@@ -3132,21 +3147,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1825104066
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1825104065}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 659b3c6a6649453bb1d8bbc4f8896720, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PathFinding.Nodes.WalkingNode
-  neighbours:
-  - {fileID: 799336581}
-  - {fileID: 843102748}
 --- !u!4 &1825104067
 Transform:
   m_ObjectHideFlags: 0
@@ -3221,6 +3221,23 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &1825104069
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1825104065}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39ab886cdb7b50d4da0a8b3758e0657b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BaseScripts.Node
+  nodeType: 0
+  neighbours:
+  - {fileID: 799336584}
+  - {fileID: 843102748}
+  isScipted: 0
 --- !u!1 &1971952481
 GameObject:
   m_ObjectHideFlags: 0

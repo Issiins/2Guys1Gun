@@ -13,11 +13,11 @@ namespace PathFinding
         /// <param name="startNode">Starting node</param>
         /// <param name="endNode">Ending node</param>
         /// <returns>The path towards the ending node</returns>
-        public static Stack<BaseNode> CalculatePath(BaseNode startNode, BaseNode endNode, IEnumerable<BaseNode> allNodes)
+        public static Stack<Node> CalculatePath(Node startNode, Node endNode, IEnumerable<Node> allNodes)
         {
-            var priorityQueue = new PriorityQueue<BaseNode>();
-            var containsInQueue = new HashSet<BaseNode>();
-            var cameFrom = new Dictionary<BaseNode, BaseNode>();
+            var priorityQueue = new PriorityQueue<Node>();
+            var containsInQueue = new HashSet<Node>();
+            var cameFrom = new Dictionary<Node, Node>();
             ResetScores(allNodes);
             startNode.GScore = 0;
             startNode.FScore = HeuristicCost(startNode, endNode);
@@ -48,7 +48,7 @@ namespace PathFinding
                 }
             }
             
-            return new Stack<BaseNode>();
+            return new Stack<Node>();
         }
         /// <summary>
         ///  Calculates heuristicCost of the ndoe to the goal
@@ -57,7 +57,7 @@ namespace PathFinding
         /// <param name="startNode">Starting node</param>
         /// <param name="endNode">Goal node</param>
         /// <returns>distance between the nodes</returns>
-        private static float HeuristicCost(BaseNode startNode, BaseNode endNode)
+        private static float HeuristicCost(Node startNode, Node endNode)
         {
             var startingNodePosition = startNode.transform.position;
             var endNodePosition = endNode.transform.position;
@@ -71,9 +71,9 @@ namespace PathFinding
         /// <param name="cameFrom">Nodes in the path</param>
         /// <param name="current">End node</param>
         /// <returns>The path</returns>
-        private static Stack<BaseNode> ReconstructPath(Dictionary<BaseNode, BaseNode> cameFrom, BaseNode current)
+        private static Stack<Node> ReconstructPath(Dictionary<Node, Node> cameFrom, Node current)
         {
-            var path = new Stack<BaseNode>();
+            var path = new Stack<Node>();
             while (current is not null)
             {
                 path.Push(current);
@@ -82,7 +82,7 @@ namespace PathFinding
             return path;
         }
 
-        private static void ResetScores(IEnumerable<BaseNode> allNodes)
+        private static void ResetScores(IEnumerable<Node> allNodes)
         { ;
             foreach (var node in allNodes)
             {

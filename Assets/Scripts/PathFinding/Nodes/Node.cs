@@ -1,13 +1,18 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 namespace BaseScripts
 {
-    public abstract class BaseNode : MonoBehaviour
+
+    public class Node : MonoBehaviour
     {
-        [SerializeField] private List<BaseNode> neighbours;
+        [SerializeField] private NodeType nodeType = NodeType.Walk;
+        [SerializeField] private List<Node> neighbours;
+        [SerializeField] private bool isScipted = false;
+        public NodeType NodeType => nodeType;
         public float GScore { get;  set; }
-        protected abstract float Amplifier { get; }
+        private float Amplifier { get; set; }
         public float FScore { get; set; }
         void Start()
         {
@@ -16,14 +21,27 @@ namespace BaseScripts
             GScore = float.PositiveInfinity;
             FScore = float.NegativeInfinity;
         }
-        public List<BaseNode> Neighbours => neighbours;
+
+        private void OnValidate()
+        {
+            switch (nodeType)
+            {
+                case NodeType.Walk:
+                    Amplifier = 1f;
+                    break;
+                case NodeType.Jump:
+                    Amplifier = 1.2f;
+                    break;
+            }
+        }
+        public List<Node> Neighbours => neighbours;
 
         /// <summary>
         /// Calculates H score for A* algorithm
         /// </summary>
         /// <param name="otherNode">Other point for distance</param>
         /// <returns>Cost value based distance and amplifation</returns>
-        public float Cost(BaseNode otherNode)
+        public float Cost(Node otherNode)
         {
             return Vector2.Distance(transform.position, otherNode.transform.position) * Amplifier;
         }
