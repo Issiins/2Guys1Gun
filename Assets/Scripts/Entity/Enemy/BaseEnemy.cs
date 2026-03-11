@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using BaseScripts;
 using NUnit.Framework;
 using PathFinding;
@@ -16,15 +17,16 @@ namespace Entity.Enemy
         [SerializeField] private GameObject nodeGrid;
         [SerializeField] protected bool abilityToJump = true;
         [SerializeField] protected float waypointDistance = 0.5f;
-        [SerializeField] protected float pathUpdateRate = 0.2f;
-        private Vector3? _currentTargetPosition;
+        [SerializeField] protected float pathUpdateRate = 1f;
+        [SerializeField] protected float directChaseDistance = 3f;
+        [SerializeField] protected float pathAbandonDistance = 5f;
         protected Grounded groundCheck;
         protected EnemyStateMachine StateMachine { get; private set; }
         private bool _playerInRange = false;
-        private BaseNode[] _nodes;
+        private Node[] _nodes;
         private float _pathUpdateTimer;
-        private Stack<BaseNode> _currentPath;
-        private BaseNode _nextNode;
+        private Stack<Node> _currentPath;
+        private Node _nextNode;
         public abstract void Attack();
         public abstract void Move();
         public abstract void Jump();
@@ -46,8 +48,8 @@ namespace Entity.Enemy
         protected virtual void Update()
         {
             _pathUpdateTimer -= Time.deltaTime;
-            if (_pathUpdateTimer > 0f) return;
-            if (_currentPath == null || _currentPath.Count == 0 || _playerInRange || (_nextNode is not null && !HasReachedNode(_nextNode)))
+            if (_pathUpdateTimer > 0f) {;return;}
+            if (!_playerInRange && (_currentPath == null || _currentPath.Count == 0 || HasReachedNode(_nextNode)))
             {
                 FindPathToPlayer();
             }
@@ -57,14 +59,14 @@ namespace Entity.Enemy
         {
             if (nodeGrid != null)
             {
-                _nodes = nodeGrid.GetComponentsInChildren<BaseNode>();
+                _nodes = nodeGrid.GetComponentsInChildren<Node>();
             }
         }
 
         protected void FindPathToPlayer()
         {
             float distanceToPlayer= Vector3.Distance(transform.position, targetPlayer.position);
-            if (distanceToPlayer < waypointDistance)
+            if (distanceToPlayer < directChaseDistance)
             {
                 _playerInRange = true;
                 _currentPath = null;
@@ -72,21 +74,16 @@ namespace Entity.Enemy
             }
             
             _playerInRange = false;
-            
             var closestNodeToPlayer = FindClosestNode(targetPlayer);
             var closestNodeToEnemy = FindClosestNode(transform);
             
-            if(closestNodeToEnemy is null || closestNodeToPlayer is null) return;
-            
-            
-            _currentPath = AStar.CalculatePath(closestNodeToEnemy, closestNodeToPlayer, _nodes);
+            var newPath = AStar.CalculatePath(closestNodeToEnemy, closestNodeToPlayer, _nodes);
 
-            if (_currentPath == null || _currentPath.Count == 0)
-                return;
-            _currentPath.Pop();
-            if (_currentPath.Count == 0)
-                return;
+            if (newPath is null || newPath.Count == 0) return;
+            _currentPath = newPath;
             _nextNode = _currentPath.Peek();
+            _playerInRange = false;
+            
         }
         private float CalculateTargetSpeed(float direction)
         {
@@ -102,15 +99,15 @@ namespace Entity.Enemy
         }
         protected void FollowPath()
         {
+            var closestNode = FindClosestNode(transform);
             if (_currentPath is null || _currentPath.Count == 0 || _playerInRange) 
             {
                 ChaseDirectly();
-                var closestNode = FindClosestNode(transform);
-                if (Vector2.Distance(transform.position, closestNode.transform.position) <
-                    Vector2.Distance(transform.position, targetPlayer.transform.position))
-                {
-                    _playerInRange = false;
-                }
+                var distanceToTheNode = Vector2.Distance(transform.position, closestNode.transform.position);
+                var distanceToPlayer = Vector2.Distance(transform.position, targetPlayer.position);
+                if (!(distanceToTheNode < distanceToPlayer)) return;
+                _playerInRange = false;
+                FindPathToPlayer();
                 return;
             }
 
@@ -118,13 +115,13 @@ namespace Entity.Enemy
             if (_nextNode is JumpNode && abilityToJump && IsGrounded) 
             {
                 float distanceToJumpNode = Vector3.Distance(transform.position, _nextNode.transform.position);
-                if (distanceToJumpNode < waypointDistance) 
+                if (distanceToJumpNode <= waypointDistance) 
                 {
                     StateMachine?.TransitionToJump();
+                    TryPopTheNode();
                     return;
                 }
             }
-
             var targetPosition = _nextNode.transform.position;
             var directionToNode = targetPosition - transform.position;
             ApplySpeed(directionToNode);
@@ -132,6 +129,10 @@ namespace Entity.Enemy
             float distanceToNode = Vector3.Distance(transform.position, targetPosition);
             
             if (distanceToNode >= waypointDistance) return;
+            TryPopTheNode();
+        }
+        private void TryPopTheNode()
+        {
             _currentPath.Pop();
             if (_currentPath.Count > 0)
             {
@@ -153,7 +154,7 @@ namespace Entity.Enemy
             float clampedSpeed = Mathf.Clamp(targetSpeed, -maxStats.speed, maxStats.speed);
             Rigidbody.linearVelocity = new Vector2(clampedSpeed, Rigidbody.linearVelocity.y);
         }
-        protected BaseNode FindClosestNode(Transform target)
+        protected Node FindClosestNode(Transform target)
         {
             if(_nodes == null || _nodes.Length == 0) return null; 
             return _nodes.OrderBy(node => Vector3.Distance(node.transform.position, target.position)).FirstOrDefault();
@@ -164,7 +165,7 @@ namespace Entity.Enemy
             currentStats.acceleration = maxStats.acceleration;
             currentStats.deceleration = maxStats.deceleration; 
         }
-        private bool HasReachedNode(BaseNode node)
+        private bool HasReachedNode(Node node)
         {
             if (node is null) return true;
             float distanceToNode = Vector3.Distance(transform.position, node.transform.position);
