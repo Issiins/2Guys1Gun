@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using BaseScripts;
@@ -23,7 +24,6 @@ namespace Entity.Enemy
         protected EnemyStateMachine StateMachine { get; private set; }
         private bool _playerInRange = false;
         private Node[] _nodes;
-        private float _pathUpdateTimer;
         private Stack<Node> _currentPath;
         private Node _nextNode;
         public abstract void Attack();
@@ -40,23 +40,26 @@ namespace Entity.Enemy
         {
             InitNodes();
             InitStats();
-            FindPathToPlayer();
+            StartCoroutine(StartPathfindingRoutine());
             groundCheck = GetComponentInChildren<Grounded>();
         }
 
-        protected virtual void Update()
+        private IEnumerator StartPathfindingRoutine()
         {
-            _pathUpdateTimer -= Time.deltaTime;
-            if (_pathUpdateTimer > 0f) {;return;}
-            if (!_playerInRange && (_currentPath == null || _currentPath.Count == 0 || HasReachedNode(_nextNode)))
+            while (true)
             {
                 FindPathToPlayer();
-            }
-            _pathUpdateTimer = pathUpdateRate;
+                yield return new WaitForSeconds(pathUpdateRate);
+            } 
+        }
+        // Character loop
+        protected virtual void Update()
+        {
+            
         }
         private void InitNodes()
         {
-            if (nodeGrid != null)
+            if (nodeGrid is not null)
             {
                 _nodes = nodeGrid.GetComponentsInChildren<Node>();
             }
@@ -76,13 +79,12 @@ namespace Entity.Enemy
             var closestNodeToPlayer = FindClosestNode(targetPlayer);
             var closestNodeToEnemy = FindClosestNode(transform);
             
-            var newPath = AStar.CalculatePath(closestNodeToEnemy, closestNodeToPlayer, _nodes);
-
+            var newPath = AStar.CalculatePath(closestNodeToEnemy, closestNodeToPlayer);
             if (newPath is null || newPath.Count == 0) return;
             _currentPath = newPath;
             _nextNode = _currentPath.Peek();
             _playerInRange = false;
-            
+
         }
         private float CalculateTargetSpeed(float direction)
         {
@@ -106,7 +108,6 @@ namespace Entity.Enemy
                 var distanceToPlayer = Vector2.Distance(transform.position, targetPlayer.position);
                 if (!(distanceToTheNode < distanceToPlayer)) return;
                 _playerInRange = false;
-                FindPathToPlayer();
                 return;
             }
 
@@ -163,12 +164,6 @@ namespace Entity.Enemy
             currentStats.jumpPower = maxStats.jumpPower;
             currentStats.acceleration = maxStats.acceleration;
             currentStats.deceleration = maxStats.deceleration; 
-        }
-        private bool HasReachedNode(Node node)
-        {
-            if (node is null) return true;
-            float distanceToNode = Vector3.Distance(transform.position, node.transform.position);
-            return distanceToNode < waypointDistance;
         }
         
         public Transform TargetPlayer => targetPlayer;
