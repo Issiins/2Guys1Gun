@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
@@ -6,6 +7,7 @@ using BaseScripts;
 using NUnit.Framework;
 using PathFinding;
 using PlayerScripts;
+using TMPro;
 using UnityEngine;
 
 namespace Entity.Enemy
@@ -112,10 +114,11 @@ namespace Entity.Enemy
             }
 
             _nextNode = _currentPath.Peek();
+            
             if (_nextNode.NodeType == NodeType.Jump && abilityToJump && IsGrounded) 
             {
                 float distanceToJumpNode = Vector3.Distance(transform.position, _nextNode.transform.position);
-                if (distanceToJumpNode <= waypointDistance) 
+                if (distanceToJumpNode <= waypointDistance && ShouldItJump(_nextNode)) 
                 {
                     StateMachine?.TransitionToJump();
                     TryPopTheNode();
@@ -138,6 +141,18 @@ namespace Entity.Enemy
             {
                 _nextNode = _currentPath.Peek();
             }
+        }
+
+        private bool ShouldItJump(Node jumpNode)
+        {
+            int currentNodeIndex = _currentPath.ToList().IndexOf(jumpNode);
+            if (currentNodeIndex < 0 || currentNodeIndex >= _currentPath.Count - 1)
+                return false;
+            var currentNode = _currentPath.ElementAt(currentNodeIndex);
+            var nextNode = _currentPath.ElementAt(currentNodeIndex + 1);
+            
+            float heightDistance = nextNode.transform.position.y - currentNode.transform.position.y;
+            return Mathf.Abs(heightDistance) > 0.5f;
         }
         protected void ChaseDirectly()
         {
