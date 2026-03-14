@@ -43,7 +43,7 @@ namespace Entity.Enemy
             InitNodes();
             InitStats();
             StartCoroutine(StartPathfindingRoutine());
-            groundCheck = GetComponentInChildren<Grounded>();
+            groundCheck = GetComponentInChildren<Grounded>(); // TODO Add memory clean up to restart level
         }
 
         private IEnumerator StartPathfindingRoutine()
@@ -112,9 +112,8 @@ namespace Entity.Enemy
                 _playerInRange = false;
                 return;
             }
-
             _nextNode = _currentPath.Peek();
-            
+            // TODO Add node skipping if there is node than _nextNode
             if (_nextNode.NodeType == NodeType.Jump && abilityToJump && IsGrounded) 
             {
                 float distanceToJumpNode = Vector3.Distance(transform.position, _nextNode.transform.position);
@@ -164,9 +163,10 @@ namespace Entity.Enemy
 
         private void ApplySpeed(Vector3 direction)
         {
+            var random = UnityEngine.Random.Range(0.9f, 1f);
             Vector3 moveDir = direction.normalized;
             float targetSpeed = CalculateTargetSpeed(moveDir.x);
-            float clampedSpeed = Mathf.Clamp(targetSpeed, -maxStats.speed, maxStats.speed);
+            float clampedSpeed = Mathf.Clamp(targetSpeed, -maxStats.speed*random, maxStats.speed*random);
             Rigidbody.linearVelocity = new Vector2(clampedSpeed, Rigidbody.linearVelocity.y);
         }
         protected Node FindClosestNode(Transform target)

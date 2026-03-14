@@ -11,15 +11,11 @@ namespace BaseScripts
         [SerializeField] private List<Node> neighbours;
         [SerializeField] private bool isScipted = false;
         public NodeType NodeType => nodeType;
-        public float GScore { get;  set; }
         private float Amplifier { get; set; }
-        public float FScore { get; set; }
         void Start()
         {
             SpriteRenderer spriteRenderer = GetComponent<SpriteRenderer>();
             spriteRenderer.enabled = false;
-            GScore = float.PositiveInfinity;
-            FScore = float.NegativeInfinity;
         }
 
         private void OnValidate()
