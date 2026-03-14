@@ -16,7 +16,7 @@ namespace PlayerScripts.States
         }
         public override void EnterState()
         {
-            Debug.Log("Entered IdleState");
+            //Debug.Log("Entered IdleState");
         }
 
         public override void ExitState()

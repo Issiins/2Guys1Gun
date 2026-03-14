@@ -18,7 +18,7 @@ namespace PlayerScripts.States
         }
         public override void EnterState()
         {
-            Debug.Log("Entered FallState");
+            //Debug.Log("Entered FallState");
         }
 
         public override void ExitState()

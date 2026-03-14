@@ -19,7 +19,7 @@ namespace Entity.Enemy.States
         
         public override void EnterState()
         {
-            Debug.Log("Entered AttackState");
+            //Debug.Log("Entered AttackState");
             _attackTimer = _attackDuration;
             _hasAttacked = false;
             
@@ -57,7 +57,7 @@ namespace Entity.Enemy.States
         }
         public override void ExitState()
         {
-            Debug.Log("Exited AttackState");
+            //Debug.Log("Exited AttackState");
         }
     }
 }

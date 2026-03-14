@@ -18,7 +18,7 @@ namespace Entity.Enemy.States
         
         public override void EnterState()
         {
-            Debug.Log("[ENEMY] Entered JumpState");
+            
             _jumpStartTime = Time.time;
             _hasJumped = false;
             _enemy.Jump();
@@ -41,7 +41,7 @@ namespace Entity.Enemy.States
         
         public override void ExitState()
         {
-            Debug.Log("[ENEMY] Exited JumpState");
+            
         }
         
     }

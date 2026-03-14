@@ -16,7 +16,7 @@ namespace Entity.Enemy.States
         
         public override void EnterState()
         {
-            Debug.Log("Entered ChaseState");
+            //Debug.Log("Entered ChaseState");
         }
         
         public override void UpdateState()
@@ -41,7 +41,7 @@ namespace Entity.Enemy.States
         
         public override void ExitState()
         {
-            Debug.Log("Exited ChaseState");
+            //Debug.Log("Exited ChaseState");
         }
         
     }

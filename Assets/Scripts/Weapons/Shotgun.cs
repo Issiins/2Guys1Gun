@@ -18,12 +18,10 @@ namespace Weapons
             for (var i = 0; i < 3; i++)
             {
                 var shootingDirection = direction.x * shootingPosition.right;
-                Debug.DrawRay(shootingPosition.position,  shootingDirection * bulletRange + offset, Color.red, 3f); /* TODO Delete this */
                 var hit = Physics2D.Raycast(shootingPosition.position, shootingDirection + offset, bulletRange,
                     LayerMask.GetMask("Enemy"));
                 offset.y += bulletGap; 
                 if (!hit) continue;
-                _shotObject = hit.collider.GetComponent<BaseEntity>();
                 _shotObject?.TakeDamageFromSource(this);
             }
             

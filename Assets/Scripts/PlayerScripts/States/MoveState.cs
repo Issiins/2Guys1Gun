@@ -15,7 +15,7 @@ namespace PlayerScripts.States
         }
         public override void EnterState()
         {
-            Debug.Log("Entered MoveState");
+            //Debug.Log("Entered MoveState");
         }
         public override void ExitState()
         {

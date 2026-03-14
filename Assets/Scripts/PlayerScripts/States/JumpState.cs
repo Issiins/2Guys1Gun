@@ -18,7 +18,7 @@ namespace PlayerScripts.States
 
         public override void EnterState()
         {
-            Debug.Log("Entered JumpState");
+           // Debug.Log("Entered JumpState");
             _movementHandler.Jump();
         }
 
