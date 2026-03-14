@@ -1,4 +1,5 @@
 ﻿#if UNITY_EDITOR
+using System;
 using UnityEditor;
 using UnityEngine;
 namespace BaseScripts
@@ -17,13 +18,20 @@ namespace BaseScripts
             _isScriptedProp = serializedObject.FindProperty("isScipted");
         }
 
+        private void OnDestroy()
+        {
+            _nodeTypeProp = null;
+            _neighboursProp = null;
+            _isScriptedProp = null;
+        }
+
         public override void OnInspectorGUI()
         {
             serializedObject.Update();
             EditorGUILayout.PropertyField(_nodeTypeProp);
             EditorGUILayout.PropertyField(_neighboursProp);
 
-            NodeType type = (NodeType)_nodeTypeProp.enumValueIndex;
+            NodeType type = (NodeType) _nodeTypeProp.enumValueIndex;
             
             if (type == NodeType.Jump)
             {
