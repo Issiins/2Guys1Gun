@@ -22,22 +22,19 @@ namespace Entity.Enemy.LittleAlien
         }
         public override void Attack()
         {
-            Debug.Log("Attack");
+            
         }
 
         public override void Move()
         {
-            if (Rigidbody.linearVelocityY <= 0)
-            {
-                FollowPath();
-            }
+            FollowPath();
         }
 
         public override void Jump()
         {
             if (abilityToJump)
             {
-                Rigidbody.AddForceY(currentStats.jumpPower, ForceMode2D.Impulse);   
+                Rigidbody.linearVelocityY = currentStats.jumpPower;
             }
         }
     }
