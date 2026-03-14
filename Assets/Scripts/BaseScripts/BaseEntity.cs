@@ -9,8 +9,9 @@ namespace BaseScripts
     [RequireComponent(typeof(Rigidbody2D),typeof(Collider2D), typeof(HealthManager))]
     public class BaseEntity : MonoBehaviour
     {
-        [Header("Current Stats")]
-        [SerializeField] protected RuntimeStats currentStats;
+        [Header("Current Stats")] [SerializeField]
+        protected RuntimeStats currentStats;
+        [SerializeField] private float gravityMultiplier = 2f;
         [Header("Max stats")]
         [SerializeField] protected MaxStats maxStats;
         private DamageCalculator _damageCalculator;
@@ -34,6 +35,11 @@ namespace BaseScripts
             {
                 _healthManager.Kill();
             }
+        }
+
+        protected virtual void FixedUpdate()
+        {
+            Rigidbody.AddForce(Physics2D.gravity*gravityMultiplier, ForceMode2D.Force);
         }
     }
 }
