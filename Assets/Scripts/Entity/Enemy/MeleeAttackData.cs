@@ -1,0 +1,31 @@
+﻿using BaseScripts;
+using PlayerScripts;
+using UnityEngine;
+
+namespace Entity.Enemy
+{
+    [CreateAssetMenu(fileName = "MeleeAttack", menuName = "Enemy/Attacks/Melee")]
+    public class MeleeAttackData : BaseEnemyAttackData
+    {
+        public override void PerformAttack(Transform attacker, LayerMask targetLayerMask)
+        {
+            Collider2D hit = Physics2D.OverlapCircle(attacker.position, AttackRange, targetLayerMask);
+            if(!hit) return;
+            var player = hit.GetComponent<Player>();
+            player.TakeDamageFromSource(this); // Take player damage
+            TakeKnockback(player.Rigidbody, attacker);
+        }
+
+        private void TakeKnockback(Rigidbody2D rb, Transform attacker)
+        {
+            var direction = (rb.transform.position - attacker.position).normalized;
+            rb.AddForce(direction * KnockbackForce, ForceMode2D.Impulse);
+        }
+
+        public override bool CanAttack(Transform attackerPos, Transform targetPos)
+        {
+            float distance = Vector2.Distance(attackerPos.position, targetPos.position);
+            return distance <= AttackRange;
+        }
+    }
+}
