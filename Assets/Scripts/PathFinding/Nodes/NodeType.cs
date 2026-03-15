@@ -1,4 +1,4 @@
-﻿namespace BaseScripts
+﻿namespace PathFinding.Nodes
 {
     public enum NodeType
     {

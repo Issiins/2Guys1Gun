@@ -1,8 +1,7 @@
-﻿
-using System;
+﻿using System;
 using UnityEngine;
 
-namespace PlayerScripts
+namespace Entity
 {
     [Serializable]
     public class RuntimeStats

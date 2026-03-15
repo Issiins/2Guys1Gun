@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using PathFinding.Nodes;
 using UnityEngine;
 
 namespace BaseScripts

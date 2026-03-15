@@ -1,4 +1,5 @@
-﻿using BaseScripts;
+﻿using System;
+using BaseScripts;
 using Entity;
 using JetBrains.Annotations; 
 using PlayerScripts.States;
@@ -21,7 +22,7 @@ namespace PlayerScripts
             base.Awake();
             InitStats();
         }
-
+        
         void InitStats()
         {
             currentStats.jumpPower = maxStats.jumpPower;

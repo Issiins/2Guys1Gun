@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-namespace PlayerScripts
+namespace Entity
 
 {
     public class Grounded : MonoBehaviour

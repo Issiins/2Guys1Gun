@@ -1,8 +1,7 @@
-﻿using UnityEngine;
-using System;
-using Entity;
+﻿using System;
+using UnityEngine;
 
-namespace PlayerScripts
+namespace Entity
 {
     [Serializable]
     public class MaxStats

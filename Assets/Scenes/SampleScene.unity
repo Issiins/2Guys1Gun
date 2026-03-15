@@ -693,7 +693,7 @@ GameObject:
   - component: {fileID: 62775569}
   - component: {fileID: 62775568}
   - component: {fileID: 62775567}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Square (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1576,11 +1576,12 @@ MonoBehaviour:
     jumpPower: 0
     acceleration: 0
     deceleration: 0
+  gravityMultiplier: 2
   maxStats:
-    speed: 5
-    jumpPower: 15
+    speed: 10
+    jumpPower: 16
     acceleration: 40
-    deceleration: 30
+    deceleration: 50
   targetPlayer: {fileID: 955133667}
   nodeGrid: {fileID: 408163479}
   abilityToJump: 1
@@ -1978,7 +1979,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_RenderShadows: 1
+  m_RenderShadows: 0
   m_RequiresDepthTextureOption: 2
   m_RequiresOpaqueTextureOption: 2
   m_CameraType: 0
@@ -1995,7 +1996,7 @@ MonoBehaviour:
   m_StopNaN: 0
   m_Dithering: 0
   m_ClearDepth: 1
-  m_AllowXRRendering: 1
+  m_AllowXRRendering: 0
   m_AllowHDROutput: 1
   m_UseScreenCoordOverride: 0
   m_ScreenSizeOverride: {x: 0, y: 0, z: 0, w: 0}
@@ -2045,7 +2046,7 @@ Camera:
   far clip plane: 800
   field of view: 50
   orthographic: 1
-  orthographic size: 8
+  orthographic size: 10
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -2054,7 +2055,7 @@ Camera:
   m_TargetTexture: {fileID: 0}
   m_TargetDisplay: 0
   m_TargetEye: 0
-  m_HDR: 1
+  m_HDR: 0
   m_AllowMSAA: 0
   m_AllowDynamicResolution: 0
   m_ForceIntoRT: 0
@@ -3045,11 +3046,12 @@ MonoBehaviour:
     jumpPower: 0
     acceleration: 0
     deceleration: 0
+  gravityMultiplier: 2
   maxStats:
-    speed: 8
-    jumpPower: 50
-    acceleration: 50
-    deceleration: 50
+    speed: 12
+    jumpPower: 80
+    acceleration: 80
+    deceleration: 30
   constants:
     movementVelocityThreshold: 0.1
   groundCheck: {fileID: 219227384}
@@ -3121,7 +3123,7 @@ Rigidbody2D:
   m_Mass: 3
   m_LinearDamping: 0
   m_AngularDamping: 0.05
-  m_GravityScale: 1
+  m_GravityScale: 4
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -4009,6 +4011,7 @@ MonoBehaviour:
     jumpPower: 0
     acceleration: 0
     deceleration: 0
+  gravityMultiplier: 2
   maxStats:
     speed: 8
     jumpPower: 15
@@ -4258,11 +4261,12 @@ MonoBehaviour:
     jumpPower: 0
     acceleration: 0
     deceleration: 0
+  gravityMultiplier: 2
   maxStats:
-    speed: 5
-    jumpPower: 30
+    speed: 10
+    jumpPower: 16
     acceleration: 40
-    deceleration: 30
+    deceleration: 50
   targetPlayer: {fileID: 955133667}
   nodeGrid: {fileID: 408163479}
   abilityToJump: 1
@@ -4741,11 +4745,12 @@ MonoBehaviour:
     jumpPower: 0
     acceleration: 0
     deceleration: 0
+  gravityMultiplier: 2
   maxStats:
-    speed: 5
-    jumpPower: 15
+    speed: 10
+    jumpPower: 16
     acceleration: 40
-    deceleration: 30
+    deceleration: 50
   targetPlayer: {fileID: 955133667}
   nodeGrid: {fileID: 408163479}
   abilityToJump: 1
@@ -4882,10 +4887,10 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 10
   m_MaskInteraction: 0
   m_Sprite: {fileID: -9095717837082945937, guid: 207ee8102dd4143d288186ef0be518ee, type: 3}
-  m_Color: {r: 0.052663174, g: 0.4433962, b: 0, a: 1}
+  m_Color: {r: 0.44313726, g: 0, b: 0.01262818, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -5546,7 +5551,7 @@ MonoBehaviour:
   m_StopNaN: 0
   m_Dithering: 0
   m_ClearDepth: 1
-  m_AllowXRRendering: 1
+  m_AllowXRRendering: 0
   m_AllowHDROutput: 1
   m_UseScreenCoordOverride: 0
   m_ScreenSizeOverride: {x: 0, y: 0, z: 0, w: 0}

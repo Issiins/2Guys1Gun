@@ -6,6 +6,7 @@ using System.Net;
 using BaseScripts;
 using NUnit.Framework;
 using PathFinding;
+using PathFinding.Nodes;
 using PlayerScripts;
 using TMPro;
 using UnityEngine;

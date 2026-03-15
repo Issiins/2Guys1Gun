@@ -1,8 +1,8 @@
 ﻿#if UNITY_EDITOR
-using System;
+using BaseScripts;
 using UnityEditor;
-using UnityEngine;
-namespace BaseScripts
+
+namespace PathFinding.Nodes
 {
     [CustomEditor(typeof(Node), true)]
     public class NodeEditor : Editor
@@ -40,5 +40,5 @@ namespace BaseScripts
             serializedObject.ApplyModifiedProperties();
         }
     }
-#endif
 }
+#endif
