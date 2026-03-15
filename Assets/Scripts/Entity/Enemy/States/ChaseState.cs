@@ -30,11 +30,11 @@ namespace Entity.Enemy.States
             if (_enemy.TargetPlayer is null)
             {
                 float distance = Vector3.Distance(_enemy.transform.position, _enemy.TargetPlayer.position);
-                float attackRange = 2f; // TODO Remove hardcode
+                float attackRange = _enemy.CurrentAttack.AttackRange;
                 
                 if (distance <= attackRange)
                 {
-                    _stateMachine.TransitionToAttack();
+                    _stateMachine.QueueNextState(new AttackState(_enemy, _stateMachine, _enemy.CurrentAttack));
                 }
             }
         }

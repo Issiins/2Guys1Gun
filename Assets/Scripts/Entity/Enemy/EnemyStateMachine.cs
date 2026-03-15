@@ -36,35 +36,6 @@ namespace Entity.Enemy
         private void InitializeStates()
         {
             _chaseState = new ChaseState(enemy, this);
-            _attackState = new AttackState(enemy, this);
-            _jumpState = new JumpState(enemy, this);
-        }
-        
-        public void TransitionToChase()
-        {
-            if (_chaseState != null && currentState != _chaseState)
-            {
-                QueueNextState(_chaseState);
-            }
-        }
-        
-        public void TransitionToAttack()
-        {
-            if (_attackState != null && currentState != _attackState)
-            {
-                QueueNextState(_attackState);
-            }
-        }
-        public void TransitionToJump()
-        {
-            if (_jumpState == null) 
-            {
-                return;
-            }
-            if (currentState != _jumpState)
-            {
-                QueueNextState(_jumpState);
-            }
         }
     }
 }

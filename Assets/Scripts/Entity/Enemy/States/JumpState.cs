@@ -30,7 +30,7 @@ namespace Entity.Enemy.States
             _enemy.Move();
             if (_enemy.IsGrounded && _hasJumped)
             {
-                _stateMachine.TransitionToChase();
+                _stateMachine.QueueNextState(new ChaseState(_enemy, _stateMachine));
                 return;
             }
             if (!_hasJumped && Time.time > _jumpStartTime + 0.1f)

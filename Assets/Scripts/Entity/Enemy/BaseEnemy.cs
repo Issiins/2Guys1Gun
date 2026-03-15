@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using BaseScripts;
+using Entity.Enemy.States;
 using NUnit.Framework;
 using PathFinding;
 using PathFinding.Nodes;
@@ -23,8 +24,10 @@ namespace Entity.Enemy
         [SerializeField] protected float pathUpdateRate = 1f;
         [SerializeField] protected float directChaseDistance = 3f;
         [SerializeField] protected float pathAbandonDistance = 5f;
+        [SerializeField] protected BaseEnemyAttackData[] possibleAttacks;
         protected Grounded groundCheck;
         protected EnemyStateMachine StateMachine { get; private set; }
+        private BaseEnemyAttackData _currentAttack;
         private bool _playerInRange = false;
         private Node[] _nodes;
         private Stack<Node> _currentPath;
@@ -32,8 +35,10 @@ namespace Entity.Enemy
         public abstract void Attack();
         public abstract void Move();
         public abstract void Jump();
-
         public bool IsGrounded => groundCheck.IsGrounded;
+
+        public BaseEnemyAttackData CurrentAttack => _currentAttack;
+
         protected override void Awake()
         {
             base.Awake();
@@ -52,6 +57,7 @@ namespace Entity.Enemy
             while (true)
             {
                 FindPathToPlayer();
+                SelectAttack(); // TODO improve attack swithcing and create a dedicated function 
                 yield return new WaitForSeconds(pathUpdateRate);
             } 
         }
@@ -120,7 +126,7 @@ namespace Entity.Enemy
                 float distanceToJumpNode = Vector3.Distance(transform.position, _nextNode.transform.position);
                 if (distanceToJumpNode <= waypointDistance && ShouldItJump(_nextNode)) 
                 {
-                    StateMachine?.TransitionToJump();
+                    StateMachine?.QueueNextState(new JumpState(this, StateMachine));
                     TryPopTheNode();
                     return;
                 }
@@ -181,6 +187,16 @@ namespace Entity.Enemy
             currentStats.acceleration = maxStats.acceleration;
             currentStats.deceleration = maxStats.deceleration; 
         }
+
+        private void SelectAttack()
+        {
+           foreach (var attack in possibleAttacks)
+           {
+               if (attack.CanAttack(transform, targetPlayer.transform)) continue;
+               _currentAttack = attack;
+               break;
+           }
+        } 
         
         public Transform TargetPlayer => targetPlayer;
     }

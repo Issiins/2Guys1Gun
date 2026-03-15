@@ -857,7 +857,7 @@ GameObject:
   m_Component:
   - component: {fileID: 76126671}
   - component: {fileID: 76126672}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: MovementStateMachine
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1219,7 +1219,7 @@ GameObject:
   m_Component:
   - component: {fileID: 219227385}
   - component: {fileID: 219227384}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Grounded
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1377,7 +1377,7 @@ GameObject:
   m_Component:
   - component: {fileID: 301724291}
   - component: {fileID: 301724292}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: MovementStateMachine
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1558,7 +1558,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b42e56c29de74c42a70031fb62d2a700, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Entity.Enemy.EnemyStateMachine
-  enemy: {fileID: 0}
+  enemy: {fileID: 405318662}
 --- !u!114 &405318662
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1589,8 +1589,8 @@ MonoBehaviour:
   pathUpdateRate: 0.5
   directChaseDistance: 5
   pathAbandonDistance: 5
-  attackDamage: 0
-  attackRange: 2
+  possibleAttacks:
+  - {fileID: 11400000, guid: d85bc1bbfd8bc2044a46299ad5b133ac, type: 2}
 --- !u!50 &405318663
 Rigidbody2D:
   serializedVersion: 5
@@ -1808,7 +1808,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 449755694}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: ShootingBarrel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2944,7 +2944,7 @@ GameObject:
   - component: {fileID: 955133670}
   - component: {fileID: 955133672}
   - component: {fileID: 955133671}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Player 1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3395,7 +3395,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1060212692}
   - component: {fileID: 1060212691}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Grounded
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3557,7 +3557,7 @@ GameObject:
   - component: {fileID: 1209678143}
   - component: {fileID: 1209678144}
   - component: {fileID: 1209678145}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Gun
   m_TagString: Weapon
   m_Icon: {fileID: 0}
@@ -3857,7 +3857,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1233374171}
   - component: {fileID: 1233374170}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: WeaponSlot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3909,7 +3909,7 @@ GameObject:
   - component: {fileID: 1297609356}
   - component: {fileID: 1297609358}
   - component: {fileID: 1297609357}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Player 2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4243,7 +4243,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b42e56c29de74c42a70031fb62d2a700, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Entity.Enemy.EnemyStateMachine
-  enemy: {fileID: 0}
+  enemy: {fileID: 1475821869}
 --- !u!114 &1475821869
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4274,8 +4274,8 @@ MonoBehaviour:
   pathUpdateRate: 0.5
   directChaseDistance: 5
   pathAbandonDistance: 5
-  attackDamage: 0
-  attackRange: 2
+  possibleAttacks:
+  - {fileID: 11400000, guid: d85bc1bbfd8bc2044a46299ad5b133ac, type: 2}
 --- !u!50 &1475821870
 Rigidbody2D:
   serializedVersion: 5
@@ -4441,7 +4441,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1535093106}
   - component: {fileID: 1535093107}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: InputHandler
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4727,7 +4727,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b42e56c29de74c42a70031fb62d2a700, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Entity.Enemy.EnemyStateMachine
-  enemy: {fileID: 0}
+  enemy: {fileID: 1639366747}
 --- !u!114 &1639366747
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4758,8 +4758,8 @@ MonoBehaviour:
   pathUpdateRate: 0.5
   directChaseDistance: 5
   pathAbandonDistance: 5
-  attackDamage: 0
-  attackRange: 2
+  possibleAttacks:
+  - {fileID: 11400000, guid: d85bc1bbfd8bc2044a46299ad5b133ac, type: 2}
 --- !u!50 &1639366748
 Rigidbody2D:
   serializedVersion: 5
@@ -4925,7 +4925,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1681530425}
   - component: {fileID: 1681530426}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: InputHandler
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5018,7 +5018,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1805990403}
   - component: {fileID: 1805990404}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: WeaponSlot
   m_TagString: Untagged
   m_Icon: {fileID: 0}

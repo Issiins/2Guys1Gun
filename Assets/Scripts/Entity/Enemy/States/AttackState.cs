@@ -7,53 +7,45 @@ namespace Entity.Enemy.States
     {
         private readonly BaseEnemy _enemy;
         private readonly EnemyStateMachine _stateMachine;
+        private readonly BaseEnemyAttackData _currentAttack;
         private float _attackTimer;
-        private float _attackDuration = 1f;
         private bool _hasAttacked;
         
-        public AttackState(BaseEnemy enemy, EnemyStateMachine stateMachine)
+        public AttackState(BaseEnemy enemy, EnemyStateMachine stateMachine, BaseEnemyAttackData attack)
         {
             _enemy = enemy;
             _stateMachine = stateMachine;
+            _currentAttack = attack;
         }
         
         public override void EnterState()
         {
-            //Debug.Log("Entered AttackState");
-            _attackTimer = _attackDuration;
+            _attackTimer = 0f;
             _hasAttacked = false;
-            
-            if (_enemy.Rigidbody is not null)
-                _enemy.Rigidbody.linearVelocity = Vector2.zero;
         }
         
         public override void UpdateState()
         {
-            if (_enemy is null) return;
-            
-            _attackTimer -= Time.deltaTime;
-            
-            if (!_hasAttacked)
-            {
-                _enemy.Attack();
-                _hasAttacked = true;
-            }
+            _attackTimer += Time.deltaTime;
             
             if (_enemy.TargetPlayer is not null)
             {
                 float distance = Vector3.Distance(_enemy.transform.position, _enemy.TargetPlayer.position);
-                float attackRange = 2f;
-                
-                if (distance > attackRange)
+                if (distance > _enemy.CurrentAttack.AttackRange)
                 {
-                    _stateMachine.TransitionToChase();
-                    return;
+                    _stateMachine.QueueNextState(new ChaseState(_enemy, _stateMachine));
                 }
             }
-            if (_attackTimer <= 0)
+            if (_attackTimer < _currentAttack.WindupTime)
+                return;
+            if (!_hasAttacked)
             {
-                _stateMachine.TransitionToChase();
+                _currentAttack.PerformAttack(_enemy.transform, LayerMask.GetMask("Player"));
+                _hasAttacked = true;
             }
+            if (_attackTimer < _currentAttack.WindupTime + _currentAttack.AttackCooldown)
+                return;
+            _stateMachine.QueueNextState(new ChaseState(_enemy, _stateMachine));
         }
         public override void ExitState()
         {

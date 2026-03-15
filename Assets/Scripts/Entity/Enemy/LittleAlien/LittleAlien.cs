@@ -6,23 +6,19 @@ namespace Entity.Enemy.LittleAlien
 {
     public class LittleAlien : BaseEnemy
     {
-        [Header("Little Alien Stats")] 
-        [SerializeField] private float attackDamage = 5f;
-        [SerializeField] private float attackRange = 2f;
-        
         protected override void Update()
         {
             base.Update();
             if (!targetPlayer) return;
             float distanceToPlayer = Vector3.Distance(transform.position, targetPlayer.position);
-            if (distanceToPlayer <= attackRange)
+            if (distanceToPlayer <= CurrentAttack?.AttackRange)
             {
-                StateMachine?.QueueNextState(new AttackState(this,StateMachine));
+                Attack();
             }
         }
         public override void Attack()
         {
-            
+            StateMachine?.QueueNextState(new AttackState(this,StateMachine, CurrentAttack));
         }
 
         public override void Move()
