@@ -609,7 +609,7 @@
                 },
                 {
                     "name": "",
-                    "id": "278b6cd2-0047-4e63-8955-6565ec2b32aa",
+                    "id": "3fbdc219-76f0-4232-a202-167271e5d664",
                     "path": "<Mouse>/leftButton",
                     "interactions": "",
                     "processors": "",
@@ -808,7 +808,7 @@
                 {
                     "name": "",
                     "id": "b8601071-f992-4e7f-814a-0c3d8e99efc3",
-                    "path": "<Mouse>/rightButton",
+                    "path": "<Mouse>/middleButton",
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard&Mouse",

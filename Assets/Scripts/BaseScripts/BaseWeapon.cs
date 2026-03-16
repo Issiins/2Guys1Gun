@@ -29,6 +29,7 @@ namespace BaseScripts
         private float _nextFireTime;
         private Transform _playerObjectTransform;
         protected Vector3 direction;
+        private bool _isInTranfer;
         public float DamageAmount => damage;
         public GameObject Owner => gameObject;
 
@@ -64,7 +65,11 @@ namespace BaseScripts
         }
         private void HandleShootingInput(bool inputPressed, bool inputHeld)
         {
-            if (!IsAutomatic() && inputPressed)
+            if (_isInTranfer || input is null)
+            {
+                return; 
+            }
+            if (!IsAutomatic() && inputPressed) 
             {
                 Shoot();
             }
@@ -79,6 +84,11 @@ namespace BaseScripts
             if (BulletCount != 0) return false;
             Reload();
             return true;
+        }
+        public void ChangeTransferStatus(bool currentStatus, InputHandler inputHandler)
+        {
+            _isInTranfer = currentStatus;
+            input = inputHandler;
         }
     }
 }
