@@ -14,7 +14,7 @@ namespace BaseScripts
     {
         [SerializeField, CanBeNull] protected GameObject _render;
         protected BaseEntity _shotObject;
-        [SerializeField] protected InputHandler input;
+        protected InputHandler input;
         [Header("Weapon stats")]
         [SerializeField] protected WeaponStats stats;
         public abstract WeaponType Type { get; }
@@ -88,6 +88,11 @@ namespace BaseScripts
         public void ChangeTransferStatus(bool currentStatus, InputHandler inputHandler)
         {
             _isInTranfer = currentStatus;
+            ChangeInputHandler(inputHandler);
+        }
+
+        public void ChangeInputHandler(InputHandler inputHandler)
+        {
             input = inputHandler;
         }
     }

@@ -36,7 +36,8 @@ namespace Network
                 cameraFollower.SetTarget(player.transform);
                 if (numPlayers == 0) 
                 {
-                    SetGunToPlayer(weaponTransfer.gameObject.transform); // Sets the gun for the host
+                    var hostInputHandler = player.GetComponentInChildren<InputHandler>();
+                    SetGunToPlayer(weaponTransfer.transform, hostInputHandler);
                 } 
                 if (numPlayers == 1)
                 {
@@ -48,7 +49,15 @@ namespace Network
             
         }
 
-        private void SetGunToPlayer(Transform weaponSlot) => weaponSlot.SetParent(gunPrefab.transform);
+        private void SetGunToPlayer(Transform weaponSlot, InputHandler inputHandler)
+        {
+            BaseWeapon gun = Instantiate(gunPrefab, weaponSlot.position, weaponSlot.rotation);
+            gun.ChangeInputHandler(inputHandler);
+            NetworkServer.Spawn(gun.gameObject);
+            gun.transform.SetParent(weaponSlot);
+            gun.transform.localPosition = Vector3.zero;
+            gun.transform.localRotation = Quaternion.identity;
+        }
 
         private void SetWeaponTransfers()
         {
@@ -56,10 +65,8 @@ namespace Network
   
             WeaponTransfer player1 = _playersWeaponTransfer[0];
             WeaponTransfer player2 = _playersWeaponTransfer[1];
-
             player1.SetWeaponSlot(player2);
             player2.SetWeaponSlot(player1);
-            
         }
     }
 }
