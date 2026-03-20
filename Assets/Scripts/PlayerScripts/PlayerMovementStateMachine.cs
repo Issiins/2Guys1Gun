@@ -8,7 +8,6 @@ namespace PlayerScripts
     public class PlayerMovementStateMachine : BaseStateMachine
     {
         [SerializeField] private InputActionAsset inputActionAsset;
-        [SerializeField] private string nameOfMap;
         [SerializeField] private Player player;
         [SerializeField] private InputHandler input;
         private PlayerMovement _movement;
@@ -26,7 +25,7 @@ namespace PlayerScripts
         
         private void Awake()
         {
-            _actionMap = inputActionAsset.FindActionMap(nameOfMap);
+            _actionMap = inputActionAsset.FindActionMap("Player");
             input.SetActionMap(_actionMap);
         }
         private void Start()
