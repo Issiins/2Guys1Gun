@@ -10,7 +10,7 @@ namespace PlayerScripts
         private bool InTransfer { get; set; }
         private BaseWeapon _target;
         private BaseWeapon _weaponInTransfer;
-        [SerializeField] [Tooltip("Reference to other weapon slot")] private WeaponTransfer receiver;
+        private WeaponTransfer _receiver;
         [SerializeField] private InputHandler input;
         [SerializeField] private float transferSpeed = 5f; // Speed of weapon flying
         private Vector3 _startPosition;
@@ -39,7 +39,7 @@ namespace PlayerScripts
             _weaponInTransfer.transform.SetParent(null);
             _target = null;
             _startPosition = _weaponInTransfer.transform.position;
-            _endPosition = receiver.transform.position;
+            _endPosition = _receiver.transform.position;
 
             StartCoroutine(TransferWeapon());
         }
@@ -56,7 +56,7 @@ namespace PlayerScripts
                 yield return null;
             }
 
-            PickupWeapon(_weaponInTransfer, receiver);
+            PickupWeapon(_weaponInTransfer, _receiver);
         }
 
         private void PickupWeapon(BaseWeapon weapon, WeaponTransfer slot)
@@ -69,5 +69,6 @@ namespace PlayerScripts
             slot._target = weapon;
             slot.Handling = true;
         }
+        public void SetWeaponSlot(WeaponTransfer slot) => _receiver = slot;
     }
 }
