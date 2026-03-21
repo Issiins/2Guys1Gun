@@ -2,19 +2,22 @@
 using System.Collections.Generic;
 using System;
 using BaseScripts;
+using Mirror;
 
 namespace BaseScripts
 {
-    public abstract class BaseStateMachine : MonoBehaviour 
+    public abstract class BaseStateMachine : NetworkBehaviour
     {
         protected BaseState currentState;
         private BaseState _queuedState;
         private void Start()
         {
-            currentState.EnterState();
+            if (!isLocalPlayer) return;
+            currentState?.EnterState();
         }
         private void Update()
         {
+            if (!isLocalPlayer) return;
             if (_queuedState != null)
             {
                 currentState.ExitState();
@@ -22,11 +25,12 @@ namespace BaseScripts
                 currentState.EnterState();
                 _queuedState = null;
             }
-            currentState.UpdateState();
+            currentState?.UpdateState();
         }
         private void FixedUpdate()
         {
-            currentState.FixedUpdateState();
+            if (!isLocalPlayer) return;
+            currentState?.FixedUpdateState();
         }
         private void OnTriggerEnter2D(Collider2D other)
         {
@@ -44,6 +48,7 @@ namespace BaseScripts
         }
         public void QueueNextState(BaseState state)
         {
+            if (!isLocalPlayer) return;
             if (state.GetType() != currentState.GetType())
             {
                 _queuedState = state;

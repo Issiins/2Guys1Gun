@@ -90,6 +90,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 36e9a47591a94d249a53b3a96a57e419, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player_Scripts.MovementStateMachine
+  syncMethod: 0
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
   inputActionAsset: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   player: {fileID: 2898513517477066140}
   input: {fileID: 7619542810339410060}
@@ -137,6 +141,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c379658d518403489cbcbf28b8061e5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player_Scripts.InputHandler
+  syncMethod: 0
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
 --- !u!1 &7523123150185284308
 GameObject:
   m_ObjectHideFlags: 0
@@ -374,7 +382,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Mirror.Components::Mirror.NetworkTransformReliable
   syncMethod: 0
-  syncDirection: 0
+  syncDirection: 1
   syncMode: 0
   syncInterval: 0
   target: {fileID: 339538727308473801}
@@ -385,9 +393,9 @@ MonoBehaviour:
   onlySyncOnChange: 1
   compressRotation: 1
   interpolatePosition: 1
-  interpolateRotation: 1
-  interpolateScale: 1
-  coordinateSpace: 0
+  interpolateRotation: 0
+  interpolateScale: 0
+  coordinateSpace: 1
   timelineOffset: 1
   showGizmos: 0
   showOverlay: 0

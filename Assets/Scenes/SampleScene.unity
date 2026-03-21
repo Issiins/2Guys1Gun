@@ -2487,7 +2487,7 @@ MonoBehaviour:
   offlineSceneLoadDelay: 0
   playerPrefab: {fileID: 7523123150185284308, guid: c56ebdeba0c7f21428d13de4a2c585e8, type: 3}
   autoCreatePlayer: 1
-  playerSpawnMethod: 0
+  playerSpawnMethod: 1
   spawnPrefabs:
   - {fileID: 869284004059651663, guid: 5fcd3840758885e4098a09594e548b6c, type: 3}
   snapshotSettings:

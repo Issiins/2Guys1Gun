@@ -1,9 +1,11 @@
 ﻿using Entity;
+using Mirror;
 using UnityEngine;
 using UnityEngine.InputSystem;
+
 namespace PlayerScripts
 {
-    public class InputHandler : MonoBehaviour
+    public class InputHandler : NetworkBehaviour
     {
         public Vector2 Move { get; private set; }
         public bool JumpPressed { get; private set; }
@@ -14,10 +16,10 @@ namespace PlayerScripts
         private InputAction _jumpAction;
         private InputAction _attackAction;
         private InputAction _transferAction;
-        
         private InputActionMap _actionMap;
         void Update()
         {
+            if (!isLocalPlayer) return;
             Move = _moveAction.ReadValue<Vector2>();
             JumpPressed = _jumpAction.WasPressedThisFrame();
             AttackPressed = _attackAction.WasPressedThisFrame();
@@ -35,6 +37,11 @@ namespace PlayerScripts
             _jumpAction = _actionMap.FindAction("Jump");
             _attackAction = _actionMap.FindAction("Attack");
             _transferAction = _actionMap.FindAction("Transfer");
+        }
+        private void OnDisable()
+        {
+            if (!isLocalPlayer || _actionMap == null) return;
+            _actionMap.Disable();
         }
     }
 }

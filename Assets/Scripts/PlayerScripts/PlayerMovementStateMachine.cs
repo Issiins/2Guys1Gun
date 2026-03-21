@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using BaseScripts;
+using Mirror;
 using PlayerScripts.States;
 using UnityEngine.InputSystem;
 
@@ -18,29 +19,42 @@ namespace PlayerScripts
         private JumpState _jumpState;
         private FallState _fallState;
         private IdleState _idleState;
+        
         public MoveState MoveState => _moveState;
         public JumpState JumpState => _jumpState;
         public FallState FallState => _fallState;
         public IdleState IdleState => _idleState;
         
-        private void Awake()
+        public override void OnStartLocalPlayer()
         {
+            base.OnStartLocalPlayer();
             _actionMap = inputActionAsset.FindActionMap("Player");
             input.SetActionMap(_actionMap);
-        }
-        private void Start()
-        {
             _movement = new PlayerMovement(player);
             _transition = new StateTransition(this, player, input);
             InitStates();
             currentState = _idleState;
         }
-        private void OnEnable() => _actionMap.Enable();
-        private void OnDisable() => _actionMap.Disable();
+        
+        private void OnEnable()
+        {
+            if (isLocalPlayer && _actionMap != null)
+            {
+                _actionMap.Enable();
+            }
+        }
+        private void OnDisable()
+        {
+            if (isLocalPlayer && _actionMap != null)
+            {
+                _actionMap.Disable();
+            }
+        }
+        
         private void InitStates()
         {
             _moveState = new MoveState(input, _movement, _transition);
-            _jumpState = new JumpState(input ,_movement, _transition);
+            _jumpState = new JumpState(input, _movement, _transition);
             _idleState = new IdleState(_movement, _transition);
             _fallState = new FallState(input, _movement, _transition);
         }
