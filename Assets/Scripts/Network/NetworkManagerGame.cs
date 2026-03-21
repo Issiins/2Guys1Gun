@@ -3,6 +3,7 @@ using BaseScripts;
 using Mirror;
 using PlayerScripts;
 using UnityEngine;
+
 namespace Network
 {
     public class NetworkManagerGame : NetworkManager
@@ -13,6 +14,7 @@ namespace Network
         [SerializeField] private CamaraFollower rightCamaraFollower;
         [SerializeField] private BaseWeapon gunPrefab;
         private List<WeaponTransfer> _playersWeaponTransfer = new List<WeaponTransfer>();
+        private List<GameObject> _players = new List<GameObject>();
         public override void OnServerAddPlayer(NetworkConnectionToClient conn)
         {
             Transform transformStart;
@@ -28,6 +30,7 @@ namespace Network
                 cameraFollower = rightCamaraFollower;
             }
             GameObject player = Instantiate(playerPrefab, transformStart.position, transformStart.rotation);
+            _players.Add(player);
             WeaponTransfer weaponTransfer = player.GetComponentInChildren<WeaponTransfer>();
             if (weaponTransfer is not null)
             {
@@ -46,13 +49,38 @@ namespace Network
             }
 
             NetworkServer.AddPlayerForConnection(conn, player);
+        }
+        public override void OnStartClient()
+        {
+            base.OnStartClient();
+            Invoke(nameof(AssignCamerasToPlayers), 0.5f);
+        }
+        private void AssignCamerasToPlayers()
+        {
+            GameObject[] players = GameObject.FindGameObjectsWithTag("Player");
             
+            if (players.Length < 2) 
+                Invoke(nameof(AssignCamerasToPlayers), 0.5f);
+            else
+            {
+                players = TrySwap(players);
+                leftCamaraFollower?.SetTarget(players[0].transform);
+                rightCamaraFollower?.SetTarget(players[1].transform);
+            }
+        }
+        private static GameObject[] TrySwap(GameObject[] players)
+        {
+            if (players[0].transform.position.x > players[1].transform.position.x)
+            {
+                (players[0], players[1]) = (players[1], players[0]);
+            }
+            return players;
         }
 
         private void SetGunToPlayer(Transform weaponSlot, InputHandler inputHandler)
         {
+            gunPrefab.ChangeInputHandler(inputHandler);
             BaseWeapon gun = Instantiate(gunPrefab, weaponSlot.position, weaponSlot.rotation);
-            gun.ChangeInputHandler(inputHandler);
             NetworkServer.Spawn(gun.gameObject);
             gun.transform.SetParent(weaponSlot);
             gun.transform.localPosition = Vector3.zero;

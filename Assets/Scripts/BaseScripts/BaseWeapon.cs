@@ -35,6 +35,7 @@ namespace BaseScripts
 
         private void Update()
         {
+            if(!input) return;
             HandleShootingInput(input.AttackPressed, input.AttackHeld);
             UpdateDirection();
         }
@@ -53,7 +54,7 @@ namespace BaseScripts
             damageReductionDistance = stats.DamageReductionDistance;
             fireRate = stats.FireRate;
             BulletCount = magazineSize;
-            _playerObjectTransform = transform.parent.parent;
+            
         }
         private void UpdateDirection()
         {
@@ -94,6 +95,7 @@ namespace BaseScripts
         public void ChangeInputHandler(InputHandler inputHandler)
         {
             input = inputHandler;
+            _playerObjectTransform ??= inputHandler.transform.parent;
         }
     }
 }

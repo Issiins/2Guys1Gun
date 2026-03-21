@@ -1,4 +1,5 @@
 using System;
+using Mirror;
 using UnityEngine;
 
 public class CamaraFollower : MonoBehaviour
@@ -13,7 +14,6 @@ public class CamaraFollower : MonoBehaviour
    private void Start()
    {
       _cam = GetComponent<Camera>();
-      _cam.enabled = false;
       _halfHeight = _cam.orthographicSize; 
       _halfWidth = _halfHeight * _cam.aspect;
       _worldBounds = worldBoundsObject.GetBounds();
@@ -46,7 +46,6 @@ public class CamaraFollower : MonoBehaviour
    {
       _target = target;
       _offset = transform.position - _target.position;
-      _cam.enabled = true;
       enabled = true;
    }
 }

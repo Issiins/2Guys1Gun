@@ -877,12 +877,44 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 619394802}
-  - {fileID: 2068169942}
-  - {fileID: 519420032}
   - {fileID: 1218654655}
   - {fileID: 968060284}
   - {fileID: 408163480}
+  - {fileID: 130177563}
   m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &130177561
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 130177563}
+  m_Layer: 0
+  m_Name: Cameras
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &130177563
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 130177561}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2068169942}
+  - {fileID: 519420032}
+  m_Father: {fileID: 114806682}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &163523637
 GameObject:
@@ -1766,7 +1798,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 114806682}
+  m_Father: {fileID: 130177563}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &519420033
 MonoBehaviour:
@@ -1781,7 +1813,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CamaraLimiter
   worldBoundsObject: {fileID: 29889046}
-  target: {fileID: 0}
 --- !u!1 &533928707
 GameObject:
   m_ObjectHideFlags: 0
@@ -2444,7 +2475,7 @@ MonoBehaviour:
   sendRate: 30
   unreliableBaselineRate: 1
   unreliableRedundancy: 0
-  transport: {fileID: 0}
+  transport: {fileID: 739771252}
   networkAddress: localhost
   maxConnections: 100
   disconnectInactiveConnections: 0
@@ -2454,10 +2485,11 @@ MonoBehaviour:
   offlineScene: 
   onlineScene: 
   offlineSceneLoadDelay: 0
-  playerPrefab: {fileID: 0}
+  playerPrefab: {fileID: 7523123150185284308, guid: c56ebdeba0c7f21428d13de4a2c585e8, type: 3}
   autoCreatePlayer: 1
   playerSpawnMethod: 0
-  spawnPrefabs: []
+  spawnPrefabs:
+  - {fileID: 869284004059651663, guid: 5fcd3840758885e4098a09594e548b6c, type: 3}
   snapshotSettings:
     bufferTimeMultiplier: 2
     bufferLimit: 32
@@ -2472,8 +2504,11 @@ MonoBehaviour:
   evaluationMethod: 0
   evaluationInterval: 3
   timeInterpolationGui: 0
-  leftSideStartPosition: {fileID: 0}
-  rightSideStartPosition: {fileID: 0}
+  leftSideStartPosition: {fileID: 477614789}
+  rightSideStartPosition: {fileID: 662862676}
+  leftCamaraFollower: {fileID: 519420033}
+  rightCamaraFollower: {fileID: 2068169946}
+  gunPrefab: {fileID: 2797844781478551453, guid: 5fcd3840758885e4098a09594e548b6c, type: 3}
 --- !u!1 &799336580
 GameObject:
   m_ObjectHideFlags: 0
@@ -4047,7 +4082,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 114806682}
+  m_Father: {fileID: 130177563}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2068169943
 MonoBehaviour:
@@ -4157,7 +4192,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CamaraFollower
   worldBoundsObject: {fileID: 533928709}
-  target: {fileID: 0}
 --- !u!1 &2080002547
 GameObject:
   m_ObjectHideFlags: 0
@@ -4271,6 +4305,6 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 114806682}
-  - {fileID: 739771254}
   - {fileID: 477614789}
   - {fileID: 662862676}
+  - {fileID: 739771254}
