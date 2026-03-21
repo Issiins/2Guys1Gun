@@ -1,10 +1,11 @@
 ﻿using System.Collections;
 using BaseScripts;
+using Mirror;
 using UnityEngine;
 
 namespace PlayerScripts
 {
-    public class WeaponTransfer : MonoBehaviour
+    public class WeaponTransfer : NetworkBehaviour
     {
         public bool Handling { get; private set; }
         private bool InTransfer { get; set; }
@@ -25,11 +26,12 @@ namespace PlayerScripts
 
         private void Update()
         {
-            if (input is not null && input.Transfer && _target is not null && !InTransfer)
+            if (isLocalPlayer && input is not null && input.Transfer && _target is not null && !InTransfer)
             {
                 SendWeapon();
             }
         }
+        [Command]
         private void SendWeapon()
         {
             Handling = false;
@@ -41,24 +43,26 @@ namespace PlayerScripts
             _startPosition = _weaponInTransfer.transform.position;
             _endPosition = _receiver.transform.position;
 
-            StartCoroutine(TransferWeapon());
+            RpcStartTransfer(_weaponInTransfer.gameObject, _startPosition, _endPosition);
         }
-
-        private IEnumerator TransferWeapon()
+        [ClientRpc]
+        private void RpcStartTransfer(GameObject weaponObj, Vector3 start, Vector3 end)
         {
-            _transferProgress = 0f;
-            GameObject weaponObj = _weaponInTransfer.gameObject;
-
-            while (_transferProgress < 1f)
+            StartCoroutine(TransferWeapon(weaponObj, start, end));
+        }
+        private IEnumerator TransferWeapon(GameObject weaponObj, Vector3 start, Vector3 end)
+        {
+            float progress = 0f;
+            while (progress < 1f)
             {
-                _transferProgress += Time.deltaTime * transferSpeed;
-                weaponObj.transform.position = Vector3.Lerp(_startPosition, _endPosition, _transferProgress);
+                progress += Time.deltaTime * transferSpeed;
+                weaponObj.transform.position = Vector3.Lerp(start, end, progress);
                 yield return null;
             }
-
-            PickupWeapon(_weaponInTransfer, _receiver);
+            if (isServer)
+                PickupWeapon(_weaponInTransfer, _receiver);
         }
-
+        [ClientRpc]
         private void PickupWeapon(BaseWeapon weapon, WeaponTransfer slot)
         {
             InTransfer = false;

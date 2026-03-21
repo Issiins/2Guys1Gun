@@ -44,6 +44,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 55c653d4f5f84c9994d532f454e1dbd1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerScripts.WeaponTransfer
+  syncMethod: 0
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
   input: {fileID: 7619542810339410060}
   transferSpeed: 0.5
 --- !u!1 &4744496004240394686

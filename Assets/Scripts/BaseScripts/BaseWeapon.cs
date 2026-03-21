@@ -2,6 +2,7 @@
 using System.Collections;
 using Entity;
 using JetBrains.Annotations;
+using Mirror;
 using PlayerScripts;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -10,7 +11,7 @@ using Weapons;
 
 namespace BaseScripts
 {
-    public abstract class BaseWeapon : MonoBehaviour, IDamageSource
+    public abstract class BaseWeapon : NetworkBehaviour, IDamageSource
     {
         [SerializeField, CanBeNull] protected GameObject _render;
         protected BaseEntity _shotObject;
@@ -32,6 +33,8 @@ namespace BaseScripts
         private bool _isInTranfer;
         public float DamageAmount => damage;
         public GameObject Owner => gameObject;
+        [SyncVar(hook = nameof(OnOwnerChanged))]
+        private NetworkIdentity _ownerIdentity;
 
         private void Update()
         {
@@ -96,6 +99,20 @@ namespace BaseScripts
         {
             input = inputHandler;
             _playerObjectTransform ??= inputHandler.transform.parent;
+        }
+        [Server]
+        public void ServerSetOwner(NetworkIdentity playerIdentity, InputHandler inputHandler)
+        {
+            _ownerIdentity = playerIdentity;
+            ChangeInputHandler(inputHandler);
+        }
+        private void OnOwnerChanged(NetworkIdentity oldOwner, NetworkIdentity newOwner)
+        {
+            WeaponTransfer slot = newOwner?.GetComponentInChildren<WeaponTransfer>();
+            if (slot is null) return;
+            transform.SetParent(slot.transform);
+            transform.localPosition = Vector3.zero;
+            transform.localRotation = Quaternion.identity;
         }
     }
 }

@@ -29,26 +29,27 @@ namespace Network
                 transformStart = rightSideStartPosition;
                 cameraFollower = rightCamaraFollower;
             }
+
             GameObject player = Instantiate(playerPrefab, transformStart.position, transformStart.rotation);
             _players.Add(player);
+            cameraFollower.SetTarget(player.transform);
+            
+            NetworkServer.AddPlayerForConnection(conn, player);
+            
             WeaponTransfer weaponTransfer = player.GetComponentInChildren<WeaponTransfer>();
             if (weaponTransfer is not null)
             {
                 _playersWeaponTransfer.Add(weaponTransfer);
-                
-                cameraFollower.SetTarget(player.transform);
-                if (numPlayers == 0) 
+                if (_players.Count == 1)
                 {
                     var hostInputHandler = player.GetComponentInChildren<InputHandler>();
-                    SetGunToPlayer(weaponTransfer.transform, hostInputHandler);
-                } 
-                if (numPlayers == 1)
+                    SetGunToPlayer(weaponTransfer.transform, hostInputHandler, 0);
+                }
+                if (_players.Count == 2)
                 {
                     SetWeaponTransfers();
                 }
             }
-
-            NetworkServer.AddPlayerForConnection(conn, player);
         }
         public override void OnStartClient()
         {
@@ -77,14 +78,12 @@ namespace Network
             return players;
         }
 
-        private void SetGunToPlayer(Transform weaponSlot, InputHandler inputHandler)
+        private void SetGunToPlayer(Transform weaponSlot, InputHandler inputHandler, int playerIndex)
         {
-            gunPrefab.ChangeInputHandler(inputHandler);
             BaseWeapon gun = Instantiate(gunPrefab, weaponSlot.position, weaponSlot.rotation);
             NetworkServer.Spawn(gun.gameObject);
-            gun.transform.SetParent(weaponSlot);
-            gun.transform.localPosition = Vector3.zero;
-            gun.transform.localRotation = Quaternion.identity;
+            NetworkIdentity playerIdentity = _players[playerIndex].GetComponent<NetworkIdentity>();
+            gun.ServerSetOwner(playerIdentity, inputHandler);
         }
 
         private void SetWeaponTransfers()
@@ -96,5 +95,6 @@ namespace Network
             player1.SetWeaponSlot(player2);
             player2.SetWeaponSlot(player1);
         }
+        
     }
 }
