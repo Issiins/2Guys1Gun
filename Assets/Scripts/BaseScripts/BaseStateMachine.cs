@@ -17,7 +17,7 @@ namespace BaseScripts
         }
         private void Update()
         {
-            if (!isLocalPlayer) return;
+            if (!isServer) return;
             if (_queuedState != null)
             {
                 currentState.ExitState();
@@ -29,7 +29,7 @@ namespace BaseScripts
         }
         private void FixedUpdate()
         {
-            if (!isLocalPlayer) return;
+            if (!isServer) return;
             currentState?.FixedUpdateState();
         }
         private void OnTriggerEnter2D(Collider2D other)
@@ -48,7 +48,7 @@ namespace BaseScripts
         }
         public void QueueNextState(BaseState state)
         {
-            if (!isLocalPlayer) return;
+            if (!isServer) return;
             if (state.GetType() != currentState.GetType())
             {
                 _queuedState = state;

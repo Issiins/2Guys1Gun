@@ -17,8 +17,8 @@ namespace Entity.Enemy
     public abstract class BaseEnemy : BaseEntity
     {
         [Header("Enemy settings")] 
-        [SerializeField] protected Transform targetPlayer; 
-        [SerializeField] private GameObject nodeGrid;
+        protected Transform targetPlayer; 
+        private GameObject nodeGrid;
         [SerializeField] protected bool abilityToJump = true;
         [SerializeField] protected float waypointDistance = 0.5f;
         [SerializeField] protected float pathUpdateRate = 1f;
@@ -43,6 +43,8 @@ namespace Entity.Enemy
         {
             base.Awake();
             StateMachine = GetComponent<EnemyStateMachine>();
+            InitGrid();
+            InitTargetPlayer();
         }
         protected virtual void Start()
         {
@@ -120,7 +122,7 @@ namespace Entity.Enemy
                 return;
             }
             _nextNode = _currentPath.Peek();
-            // TODO Add node skipping if there is node than _nextNode
+
             if (_nextNode.NodeType == NodeType.Jump && abilityToJump && IsGrounded) 
             {
                 float distanceToJumpNode = Vector3.Distance(transform.position, _nextNode.transform.position);
@@ -148,7 +150,6 @@ namespace Entity.Enemy
                 _nextNode = _currentPath.Peek();
             }
         }
-
         private bool ShouldItJump(Node jumpNode)
         {
             int currentNodeIndex = _currentPath.ToList().IndexOf(jumpNode);
@@ -196,8 +197,32 @@ namespace Entity.Enemy
                _currentAttack = attack;
                break;
            }
-        } 
-        
+        }
+        private void InitGrid()
+        {
+            GameObject[] allGrids = GameObject.FindGameObjectsWithTag("Grid");
+            var enemyPos = transform.position.x;
+            foreach (var grid in allGrids)
+            {
+                if (!HaveSameSign(enemyPos, grid.transform.position.x)) continue;
+                nodeGrid = grid;
+            }
+        }
+
+        private void InitTargetPlayer()
+        {
+            GameObject[] playerObjects = GameObject.FindGameObjectsWithTag("Player");
+            var enemyPos = transform.position.x;
+            foreach (var player in playerObjects)
+            {
+                if (!HaveSameSign(enemyPos, player.transform.position.x)) continue;
+                targetPlayer = player.transform;
+            }
+        }
+        bool HaveSameSign(float a, float b)
+        {
+            return Math.Sign(a) == Math.Sign(b);
+        }
         public Transform TargetPlayer => targetPlayer;
     }
 }

@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using BaseScripts;
+using Entity.Enemy;
 using Mirror;
 using PlayerScripts;
 using UnityEngine;
@@ -13,6 +14,7 @@ namespace Network
         [SerializeField ]private CamaraFollower leftCamaraFollower;
         [SerializeField] private CamaraFollower rightCamaraFollower;
         [SerializeField] private BaseWeapon gunPrefab;
+        [SerializeField] private BaseEnemy alien;
         private List<WeaponTransfer> _playersWeaponTransfer = new List<WeaponTransfer>();
         private List<GameObject> _players = new List<GameObject>();
         public override void OnServerAddPlayer(NetworkConnectionToClient conn)
@@ -48,6 +50,8 @@ namespace Network
                 if (_players.Count == 2)
                 {
                     SetWeaponTransfers();
+                    BaseEnemy alienobj = Instantiate(alien, alien.transform.position, alien.transform.rotation);
+                    NetworkServer.Spawn(alienobj.gameObject);
                 }
             }
         }
