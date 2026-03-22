@@ -1,4 +1,5 @@
 ﻿using Entity;
+using Mirror;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -20,8 +21,12 @@ namespace BaseScripts
         public float AttackRange => attackRange;
         public float WindupTime => windupTime;
         public string AttackName => attackName;
-
         public GameObject Owner { get; set; }
+        protected NetworkIdentity GetOwnerIdentity()
+        {
+            if (Owner == null) return null;
+            return Owner.GetComponent<NetworkIdentity>();
+        }
         public abstract void PerformAttack(Transform attacker, LayerMask targetLayerMask);
         public abstract bool CanAttack(Transform attackerPos, Transform targetPos);
         

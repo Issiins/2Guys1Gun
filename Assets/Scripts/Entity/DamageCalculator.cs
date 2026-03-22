@@ -44,7 +44,6 @@ namespace Entity
             }
             return damage;
         }
-
         public void ProcessHit(IDamageSource source, RuntimeStats stats)
         {
             float damageOutput = CalculateDamage(source, stats);

@@ -1,5 +1,7 @@
 ﻿using BaseScripts;
+using Mirror;
 using PlayerScripts;
+using Unity.VisualScripting;
 using UnityEngine;
 
 namespace Entity.Enemy
@@ -12,7 +14,8 @@ namespace Entity.Enemy
             Collider2D hit = Physics2D.OverlapCircle(attacker.position, AttackRange, targetLayerMask);
             if(!hit) return;
             var player = hit.GetComponent<Player>();
-            player.TakeDamageFromSource(this); // Take player damage
+            NetworkIdentity attackerIdentity = GetOwnerIdentity();
+            player.TakeDamageFromSource(attackerIdentity); // Take player damage
             TakeKnockback(player.Rigidbody, attacker);
         }
 
