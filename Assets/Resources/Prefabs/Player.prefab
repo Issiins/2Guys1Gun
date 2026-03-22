@@ -262,6 +262,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc9fc8fd0d60442a8acbaee982d27249, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player_Scripts.Player
+  syncMethod: 0
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
   currentStats:
     defence: 0
     jumpPower: 0
@@ -288,6 +292,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 12144f3c0ef3421e94ec8e9dd163c06e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Entity.HealthManager
+  syncMethod: 0
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
   health: 100
   maxHealth: 100
   shieldAmount: 0

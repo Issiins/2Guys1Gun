@@ -1,14 +1,16 @@
 ﻿using System;
 using UnityEngine;
+using Mirror;
 
 namespace Entity
 {
-    public class HealthManager : MonoBehaviour, IHealthManager, IShield, IInvicibility
+    public class HealthManager : NetworkBehaviour, IHealthManager, IShield, IInvicibility
     {
-        [SerializeField] private float health = 100f;
+        [SerializeField] [SyncVar(hook = nameof(OnHealthChanged))] private float health = 100f;
         [SerializeField] private float maxHealth = 100f;
         [SerializeField] private float shieldAmount = 0f;
         [SerializeField] private bool isInvincible = false;
+        [Server]
         public void TakeDamage(float damage) 
         { 
             if (isInvincible) return; 
@@ -20,14 +22,14 @@ namespace Entity
             }
             health -= damage;
         }
-
-        public bool IsAlive()
-        {
-            return health > 0;
-        }
         public void Heal(float amount) 
         { 
             health = Mathf.Min(maxHealth, health + amount); 
+        }
+        private void OnHealthChanged(float oldValue, float newValue)
+        {
+            if (newValue <= 0)
+                Kill();
         }
         public void Kill() 
         { 

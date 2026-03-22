@@ -1,13 +1,15 @@
 ﻿using System;
 using Entity;
 using JetBrains.Annotations;
+using Mirror;
+using Network;
 using PlayerScripts;
 using UnityEngine;
 
 namespace BaseScripts
 {
-    [RequireComponent(typeof(Rigidbody2D),typeof(Collider2D), typeof(HealthManager))]
-    public class BaseEntity : MonoBehaviour
+    [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D), typeof(HealthManager))]
+    public class BaseEntity : NetworkBehaviour
     {
         [Header("Current Stats")] [SerializeField]
         protected RuntimeStats currentStats;
@@ -25,16 +27,17 @@ namespace BaseScripts
             _healthManager = GetComponent<HealthManager>();
             SpriteRenderer = GetComponent<SpriteRenderer>();
             Animator = GetComponent<Animator>();
+            _damageCalculator = new DamageCalculator(_healthManager); 
         }
-        public void TakeDamageFromSource(IDamageSource source)
+        public void TakeDamageFromSource(NetworkIdentity attackerID)
         {
-            DamageCalculator calculator = new DamageCalculator(_healthManager);
-            calculator.ProcessHit(source, currentStats);
-            
-            if (!_healthManager.IsAlive())
-            {
-                _healthManager.Kill();
-            }
+            CmdTakeDamageFromSource(attackerID);
+        }
+        [Command]
+        private void CmdTakeDamageFromSource(NetworkIdentity attackerID)
+        {
+            var source = attackerID.GetComponent<IDamageSource>();
+            _damageCalculator.ProcessHit(source, currentStats);
         }
 
         protected virtual void FixedUpdate()
