@@ -1,5 +1,6 @@
 ﻿using System;
 using BaseScripts;
+using Mirror;
 using UnityEngine;
 
 namespace Weapons
@@ -11,7 +12,7 @@ namespace Weapons
         {
             _render = GetComponent<GameObject>();
         }
-        
+        [Server]
         protected override void Shoot()
         {
             if (TryReload())
@@ -24,7 +25,8 @@ namespace Weapons
             if (!hit) return;
             _shotObject = hit.collider.GetComponent<BaseEntity>();
             // Tell the entity it was hit by this weapon
-            _shotObject?.TakeDamageFromSource(this);
+            // TODO Add bullet particles
+            _shotObject?.TakeDamageFromSource(Owner.GetComponent<NetworkIdentity>());
         }
     }
 }

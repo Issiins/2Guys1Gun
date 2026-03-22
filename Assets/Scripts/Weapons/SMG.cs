@@ -1,6 +1,8 @@
 ﻿using System;
 using BaseScripts;
+using Mirror;
 using UnityEngine;
+using UnityEngine.PlayerLoop;
 
 namespace Weapons
 {
@@ -12,13 +14,14 @@ namespace Weapons
         {
             _render = GetComponent<GameObject>();
         }
-
+        [Server]
         protected override void Shoot()
         {
             if (TryReload())
             {
                 return;
             }
+            BulletCount--;
             float randomOffset = UnityEngine.Random.Range(-shootingRandomness, shootingRandomness);
             var shootingDirection = direction.x * shootingPosition.right;
             shootingDirection.y = randomOffset;
@@ -26,7 +29,7 @@ namespace Weapons
             if (!hit) return;
             _shotObject = hit.collider.GetComponent<BaseEntity>();
             // Tell the entity it was hit by this weapon
-            _shotObject?.TakeDamageFromSource(this);
+            _shotObject?.TakeDamageFromSource(Owner.GetComponent<NetworkIdentity>());
         }
     }
 }

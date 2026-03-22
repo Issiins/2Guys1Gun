@@ -1,4 +1,5 @@
 ﻿using BaseScripts;
+using Mirror;
 using UnityEngine;
 
 namespace Weapons
@@ -7,6 +8,7 @@ namespace Weapons
     {
         [SerializeField] private float bulletGap = 0.10f;
         public override WeaponType Type  => WeaponType.Shotgun;
+        [Server]
         protected override void Shoot()
         {
             if (TryReload())
@@ -22,7 +24,7 @@ namespace Weapons
                     LayerMask.GetMask("Enemy"));
                 offset.y += bulletGap; 
                 if (!hit) continue;
-                _shotObject?.TakeDamageFromSource(this);
+                _shotObject?.TakeDamageFromSource(Owner.GetComponent<NetworkIdentity>());
             }
             
         }

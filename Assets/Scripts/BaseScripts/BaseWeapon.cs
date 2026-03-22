@@ -19,6 +19,7 @@ namespace BaseScripts
         [Header("Weapon stats")]
         [SerializeField] protected WeaponStats stats;
         public abstract WeaponType Type { get; }
+        [SyncVar]
         protected int BulletCount;
         [SerializeField] protected Transform shootingPosition;
         [SerializeField] protected int magazineSize;
@@ -67,7 +68,13 @@ namespace BaseScripts
         {
             return fireRate > 0;
         }
+
         private void HandleShootingInput(bool inputPressed, bool inputHeld)
+        {
+            CmdHandleShootingInput(inputPressed, inputHeld);
+        }
+        [Command]
+        private void CmdHandleShootingInput(bool inputPressed, bool inputHeld)
         {
             if (_isInTranfer || input is null)
             {
@@ -86,8 +93,13 @@ namespace BaseScripts
         protected bool TryReload()
         {
             if (BulletCount != 0) return false;
-            Reload();
+            CmdTryReload();
             return true;
+        }
+        [Command]
+        private void CmdTryReload()
+        {
+            Reload();
         }
         public void ChangeTransferStatus(bool currentStatus, InputHandler inputHandler)
         {

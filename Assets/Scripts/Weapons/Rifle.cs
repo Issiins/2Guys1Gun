@@ -1,4 +1,5 @@
 ﻿using BaseScripts;
+using Mirror;
 using UnityEngine;
 
 namespace Weapons
@@ -6,6 +7,7 @@ namespace Weapons
     public class Rifle : BaseWeapon
     {
         public override WeaponType Type => WeaponType.Rifle;
+        [Server]
         protected override void Shoot()
         {
             if (TryReload())
@@ -18,7 +20,7 @@ namespace Weapons
             if (!hit) return;
             _shotObject = hit.collider.GetComponent<BaseEntity>();
             // Tell the entity it was hit by this weapon
-            _shotObject?.TakeDamageFromSource(this);
+            _shotObject?.TakeDamageFromSource(Owner.GetComponent<NetworkIdentity>());
         }
 
         private void Awake()
