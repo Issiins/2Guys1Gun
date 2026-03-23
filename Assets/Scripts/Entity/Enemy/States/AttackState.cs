@@ -40,6 +40,7 @@ namespace Entity.Enemy.States
                 return;
             if (!_hasAttacked)
             {
+                _enemy.DamageSourceAdapter.SetAttack(_currentAttack);
                 _currentAttack.PerformAttack(_enemy.transform, LayerMask.GetMask("Player"));
                 _hasAttacked = true;
             }

@@ -1,5 +1,6 @@
 ﻿using System;
 using Entity;
+using Entity.Enemy;
 using JetBrains.Annotations;
 using Mirror;
 using Network;
@@ -32,6 +33,10 @@ namespace BaseScripts
         public void TakeDamageFromSource(NetworkIdentity attackerID)
         {
             CmdTakeDamageFromSource(attackerID);
+        }
+        public void TakeDamageFromSource(EnemyDamageSourceAdapter adapter)
+        {
+            CmdTakeDamageFromSource(adapter.netIdentity);
         }
         [Command]
         private void CmdTakeDamageFromSource(NetworkIdentity attackerID)

@@ -25,6 +25,7 @@ namespace Entity.Enemy
         [SerializeField] protected float directChaseDistance = 3f;
         [SerializeField] protected float pathAbandonDistance = 5f;
         [SerializeField] protected BaseEnemyAttackData[] possibleAttacks;
+        public EnemyDamageSourceAdapter DamageSourceAdapter { get; private set; }
         protected Grounded groundCheck;
         protected EnemyStateMachine StateMachine { get; private set; }
         private BaseEnemyAttackData _currentAttack;
@@ -43,6 +44,7 @@ namespace Entity.Enemy
         {
             base.Awake();
             StateMachine = GetComponent<EnemyStateMachine>();
+            DamageSourceAdapter = GetComponent<EnemyDamageSourceAdapter>();
             InitGrid();
             InitTargetPlayer();
         }

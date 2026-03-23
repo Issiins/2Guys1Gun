@@ -14,8 +14,8 @@ namespace Entity.Enemy
             Collider2D hit = Physics2D.OverlapCircle(attacker.position, AttackRange, targetLayerMask);
             if(!hit) return;
             var player = hit.GetComponent<Player>();
-            NetworkIdentity attackerIdentity = GetOwnerIdentity();
-            player.TakeDamageFromSource(attackerIdentity); // Take player damage
+            var adapter = attacker.GetComponent<EnemyDamageSourceAdapter>();
+            player.TakeDamageFromSource(adapter); // Take player damage
             TakeKnockback(player.Rigidbody, attacker);
         }
 
