@@ -34,10 +34,6 @@ namespace BaseScripts
         {
             CmdTakeDamageFromSource(attackerID);
         }
-        public void TakeDamageFromSource(EnemyDamageSourceAdapter adapter)
-        {
-            CmdTakeDamageFromSource(adapter.netIdentity);
-        }
         [Command]
         private void CmdTakeDamageFromSource(NetworkIdentity attackerID)
         {

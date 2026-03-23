@@ -28,15 +28,16 @@ namespace BaseScripts
         [SerializeField] protected float bulletRange;
         [SerializeField] protected float damageReductionDistance;
         [SerializeField] protected int fireRate;
+        protected ShootingEffect BulletLineEffect;
         private float _nextFireTime;
         private Transform _playerObjectTransform;
-        protected Vector3 direction;
-        private bool _isInTranfer;
+        [SyncVar] protected Vector3 Direction;
+        [SyncVar] private bool _isInTranfer;
         public float DamageAmount => damage;
         public GameObject Owner => gameObject;
         [SyncVar(hook = nameof(OnOwnerChanged))]
         private NetworkIdentity _ownerIdentity;
-
+        
         private void Update()
         {
             if(!input) return;
@@ -58,11 +59,17 @@ namespace BaseScripts
             damageReductionDistance = stats.DamageReductionDistance;
             fireRate = stats.FireRate;
             BulletCount = magazineSize;
-            
+            BulletLineEffect = GetComponent<ShootingEffect>();
         }
         private void UpdateDirection()
         {
-            direction = _playerObjectTransform.localScale;
+            CmdUpdateDirection(_playerObjectTransform.localScale);
+        }
+        
+        [Command]
+        private void CmdUpdateDirection(Vector3 direction)
+        {
+            Direction = direction;
         }
         private bool IsAutomatic()
         {

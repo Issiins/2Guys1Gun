@@ -14,7 +14,7 @@ namespace Weapons
             {
                 return;
             }
-            var shootingDirection = direction.x * shootingPosition.right;
+            var shootingDirection = Direction.x * shootingPosition.right;
             var hit = Physics2D.Raycast(shootingPosition.position, shootingDirection, bulletRange, LayerMask.GetMask("Enemy"));
             BulletCount--;
             if (!hit) return;

@@ -58,6 +58,7 @@ namespace Entity.Enemy
 
         private IEnumerator StartPathfindingRoutine()
         {
+            if(!isServer) yield break;
             while (true)
             {
                 FindPathToPlayer();
@@ -68,7 +69,7 @@ namespace Entity.Enemy
         // Character loop
         protected virtual void Update()
         {
-            
+            if(!isServer) return;
         }
         private void InitNodes()
         {

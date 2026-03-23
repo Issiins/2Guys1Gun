@@ -15,7 +15,7 @@ namespace Entity.Enemy
             if(!hit) return;
             var player = hit.GetComponent<Player>();
             var adapter = attacker.GetComponent<EnemyDamageSourceAdapter>();
-            player.TakeDamageFromSource(adapter); // Take player damage
+            player.TakeDamageFromSource(adapter.netIdentity); // Take player damage
             TakeKnockback(player.Rigidbody, attacker);
         }
 

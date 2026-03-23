@@ -19,7 +19,7 @@ namespace Weapons
             Vector3 offset = new Vector3(0F, -bulletGap, 0F);
             for (var i = 0; i < 3; i++)
             {
-                var shootingDirection = direction.x * shootingPosition.right;
+                var shootingDirection = Direction.x * shootingPosition.right;
                 var hit = Physics2D.Raycast(shootingPosition.position, shootingDirection + offset, bulletRange,
                     LayerMask.GetMask("Enemy"));
                 offset.y += bulletGap; 
