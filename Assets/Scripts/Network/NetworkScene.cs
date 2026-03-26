@@ -5,22 +5,22 @@ namespace Network
     public class NetworkScene : MonoBehaviour
     {
         // Setters
-        [SerializeField] private Transform leftSideStartPosition;
-        [SerializeField] private Transform rightSideStartPosition;
-        [SerializeField] private CamaraFollower leftCamaraFollower;
-        [SerializeField] private CamaraFollower rightCamaraFollower;
+        private Transform _leftSideStartPosition;
+        private Transform _rightSideStartPosition;
+        private CamaraFollower _leftCamaraFollower;
+        private CamaraFollower _rightCamaraFollower;
         // Getters
-        public Transform LeftSpawn => leftSideStartPosition;
-        public Transform RightSpawn => rightSideStartPosition;
-        public CamaraFollower LeftCamera => leftCamaraFollower;
-        public CamaraFollower RightCamera => rightCamaraFollower;
+        public Transform LeftSpawn => _leftSideStartPosition;
+        public Transform RightSpawn => _rightSideStartPosition;
+        public CamaraFollower LeftCamera => _leftCamaraFollower;
+        public CamaraFollower RightCamera => _rightCamaraFollower;
         
         public void OnSceneChanged()
         {
-            leftSideStartPosition = GameObject.Find("LeftStartPosition").transform;
-            rightSideStartPosition = GameObject.Find("RightStartPosition").transform;
-            leftCamaraFollower = GameObject.Find("LeftCamera").GetComponent<CamaraFollower>();
-            rightCamaraFollower = GameObject.Find("RightCamera").GetComponent<CamaraFollower>();
+            _leftSideStartPosition = GameObject.Find("LeftStartPosition").transform;
+            _rightSideStartPosition = GameObject.Find("RightStartPosition").transform;
+            _leftCamaraFollower = GameObject.Find("LeftCamera").GetComponent<CamaraFollower>();
+            _rightCamaraFollower = GameObject.Find("RightCamera").GetComponent<CamaraFollower>();
         }
     }
 }
