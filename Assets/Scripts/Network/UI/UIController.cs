@@ -5,6 +5,8 @@ using UnityEngine;
 public class UIController : NetworkBehaviour
 {
     private NetworkManagerGame _networkManagerGame;
+    private bool _readyStatus;
+    private NetworkRoomPlayerGame _roomPlayer;
     [SerializeField] private GameObject hostUI;      // host panel (has start button)
     [SerializeField] private GameObject clientUI;    // client panel (waiting text)
     [SerializeField] private GameObject readyButton;
@@ -19,10 +21,15 @@ public class UIController : NetworkBehaviour
     
     public void OnReadyClicked()
     {
-        var roomPlayer = GetComponent<NetworkRoomPlayerGame>();
-        roomPlayer?.SetReady();
-        readyButton.SetActive(false);
-        waitingText.SetActive(true);
+        _readyStatus = !_readyStatus;
+        Debug.Log($"is player null: {_roomPlayer is null}");
+        Debug.Log($"Ready status changed to: {_readyStatus}");
+        _roomPlayer?.CmdChangeReadyState(_readyStatus);
+        readyButton.SetActive(!_readyStatus);
+        waitingText.SetActive(_readyStatus);
     }
-    
+    public void Setup(NetworkRoomPlayerGame roomPlayer)
+    {
+        _roomPlayer = roomPlayer;
+    }
 }

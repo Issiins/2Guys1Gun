@@ -26,7 +26,6 @@ namespace Network
         {
             var spawnHandler = GetComponent<NetworkStartGame>();
             spawnHandler.HandlePlayerSpawn(conn, gamePlayer, _players, _playersWeaponTransfer);
-            spawnHandler.TryAssignCameras();
             return true;
         }
         
@@ -45,8 +44,8 @@ namespace Network
 
             if (networkSceneName != GameplayScene) return;
             GetComponent<NetworkScene>().OnSceneChanged();
+            GetComponent<NetworkStartGame>().TryAssignCameras();
         }
-        
         public override void OnServerConnect(NetworkConnectionToClient conn)
         {
             base.OnServerConnect(conn);
@@ -79,5 +78,6 @@ namespace Network
         {
             ServerChangeScene(GameplayScene);
         }
+        public override void OnRoomServerPlayersReady(){} // override, so the game won't start immediatly after both players are ready.
     }
 }

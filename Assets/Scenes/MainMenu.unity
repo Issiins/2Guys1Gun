@@ -427,7 +427,7 @@ MonoBehaviour:
   evaluationInterval: 3
   timeInterpolationGui: 0
   showRoomGUI: 0
-  minPlayers: 0
+  minPlayers: 2
   roomPlayerPrefab: {fileID: 899491130873375654, guid: cba0c86bbb240df479b538d693ca0012, type: 3}
   RoomScene: Assets/Scenes/Room.unity
   GameplayScene: Assets/Scenes/SampleScene.unity
@@ -502,10 +502,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 61c751b40cbc443babd31a2a69c370de, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Network.NetworkStartGame
-  syncMethod: 0
-  syncDirection: 0
-  syncMode: 0
-  syncInterval: 0
 --- !u!114 &914182804
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -4,14 +4,10 @@ namespace Network
 {
     public class NetworkRoomPlayerGame : NetworkRoomPlayer
     {
-        public void SetReady()
+        public override void OnStartLocalPlayer()
         {
-            CmdChangeReadyState(true);
-        }
-
-        public void SetNotReady()
-        {
-            CmdChangeReadyState(false);
+            var ui = FindFirstObjectByType<UIController>();
+            ui?.Setup(this);
         }
     }
 }
