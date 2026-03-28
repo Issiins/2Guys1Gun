@@ -13,7 +13,6 @@ namespace Network.UI
         }
         public void StartTheGame()
         {
-            Debug.Log($"Server active: {NetworkServer.active}, All ready: {networkManager.allPlayersReady}");
             if (!NetworkServer.active) return;
             if(!networkManager.allPlayersReady) return;
             networkManager.StartGame();

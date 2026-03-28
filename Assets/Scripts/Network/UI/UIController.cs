@@ -22,8 +22,6 @@ public class UIController : NetworkBehaviour
     public void OnReadyClicked()
     {
         _readyStatus = !_readyStatus;
-        Debug.Log($"is player null: {_roomPlayer is null}");
-        Debug.Log($"Ready status changed to: {_readyStatus}");
         _roomPlayer?.CmdChangeReadyState(_readyStatus);
         readyButton.SetActive(!_readyStatus);
         waitingText.SetActive(_readyStatus);
