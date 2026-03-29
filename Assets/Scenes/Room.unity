@@ -235,7 +235,7 @@ GameObject:
   - component: {fileID: 49130647}
   - component: {fileID: 49130646}
   m_Layer: 0
-  m_Name: Button
+  m_Name: Disconnect
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -356,7 +356,7 @@ GameObject:
   - component: {fileID: 53677971}
   - component: {fileID: 53677970}
   m_Layer: 0
-  m_Name: Button (2)
+  m_Name: Ready
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -581,7 +581,7 @@ GameObject:
   - component: {fileID: 264846400}
   - component: {fileID: 264846399}
   m_Layer: 0
-  m_Name: Button (1)
+  m_Name: StartToPlay
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -848,8 +848,6 @@ MonoBehaviour:
   syncInterval: 0
   hostUI: {fileID: 370608339}
   clientUI: {fileID: 342703785}
-  readyButton: {fileID: 808335247}
-  waitingText: {fileID: 2083622922}
 --- !u!1 &899493267
 GameObject:
   m_ObjectHideFlags: 0
@@ -1401,7 +1399,7 @@ GameObject:
   - component: {fileID: 1528607293}
   - component: {fileID: 1528607292}
   m_Layer: 0
-  m_Name: Button (2)
+  m_Name: Ready
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1534,7 +1532,7 @@ GameObject:
   - component: {fileID: 1547287584}
   - component: {fileID: 1547287583}
   m_Layer: 0
-  m_Name: Button
+  m_Name: Disconnect
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

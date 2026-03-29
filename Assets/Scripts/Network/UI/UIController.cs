@@ -1,5 +1,6 @@
 using Mirror;
 using Network;
+using TMPro;
 using UnityEngine;
 
 public class UIController : NetworkBehaviour
@@ -9,22 +10,27 @@ public class UIController : NetworkBehaviour
     private NetworkRoomPlayerGame _roomPlayer;
     [SerializeField] private GameObject hostUI;      // host panel (has start button)
     [SerializeField] private GameObject clientUI;    // client panel (waiting text)
-    [SerializeField] private GameObject readyButton;
-    [SerializeField] private GameObject waitingText;
-
+    private GameObject _readyButtonObj;
+    private GameObject _waitingTextObj;
+    private TMP_Text _readyText;
+    private TMP_Text _waitingText;
+    private GameObject _currentLoadedUI;
     private void Start()
     {
         _networkManagerGame = FindFirstObjectByType<NetworkManagerGame>();
-        hostUI.SetActive(isServer);
-        clientUI.SetActive(!isServer);
+        _currentLoadedUI = isServer ? hostUI : clientUI;
+        _currentLoadedUI.SetActive(true);
+        _readyButtonObj = _currentLoadedUI.transform.Find("Ready").gameObject;
+        _waitingTextObj = _currentLoadedUI.transform.Find("Status text").gameObject;
+        _readyText = _readyButtonObj.GetComponentInChildren<TMP_Text>();
+        _waitingText = _waitingTextObj.GetComponent<TMP_Text>();
     }
     
     public void OnReadyClicked()
     {
         _readyStatus = !_readyStatus;
         _roomPlayer?.CmdChangeReadyState(_readyStatus);
-        readyButton.SetActive(!_readyStatus);
-        waitingText.SetActive(_readyStatus);
+        _readyText.text = !_readyStatus ? "Ready" : "Unready";
     }
     public void Setup(NetworkRoomPlayerGame roomPlayer)
     {
