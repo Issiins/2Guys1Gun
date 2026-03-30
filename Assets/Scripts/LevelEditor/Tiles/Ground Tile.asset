@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f323312c4a22fbb4f91ed174b18565d9, type: 3}
   m_Name: Ground Tile
   m_EditorClassIdentifier: Assembly-CSharp::LevelEditor.Tiles.GroundTIle
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 21300000, guid: b730d0270b635244caeb6b7c68087c0f, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_Transform:
     e00: 1
