@@ -10,9 +10,11 @@ namespace LevelEditor
         private InputAction _addTile;
         private InputAction _removeTile;
         private InputAction _mousePosition;
+        private InputAction _cameraControl;
 
         public bool AddTile { get; private set; }
         public bool RemoveTile { get; private set; }
+        public bool CameraControl { get; private set; }
         public Vector2 MousePosition { get; private set; }
 
         private void Awake()
@@ -26,6 +28,7 @@ namespace LevelEditor
         {
             AddTile = _addTile.WasPerformedThisFrame();
             RemoveTile = _removeTile.WasPerformedThisFrame();
+            CameraControl = _cameraControl.IsPressed();
             MousePosition = _mousePosition.ReadValue<Vector2>();
         }
         private void SetActions()
@@ -33,6 +36,7 @@ namespace LevelEditor
             _addTile = _inputMap.FindAction("Put Tile");
             _removeTile = _inputMap.FindAction("Delete Tile");
             _mousePosition = _inputMap.FindAction("MousePosition");
+            _cameraControl = _inputMap.FindAction("CameraControl");
         }
 
         private void OnDisable()
