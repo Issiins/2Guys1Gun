@@ -9,23 +9,12 @@ namespace LevelEditor
     {
         [SerializeField] private Tilemap tilemap;
         [SerializeField] private GroundTile[] tiles;
-        [SerializeField] private InputActionAsset inputActionAsset;
-        private InputActionMap _inputMap;
-        private InputAction _addTile;
-        private InputAction _removeTile;
-        private InputAction _mousePosition;
+        [SerializeField] private EditorInputHandler input;
         private GroundTile _selectedTile;
         private Camera _camera;
 
         private void Start()
         {
-            _inputMap = inputActionAsset.FindActionMap("LevelEditor");
-            // Inputs
-            _addTile = _inputMap.FindAction("Put Tile");
-            _removeTile = _inputMap.FindAction("Delete Tile");
-            _mousePosition = _inputMap.FindAction("MousePosition");
-            _inputMap.Enable();
-            /////////
             _camera = Camera.main;
             if (tiles.Length > 0)
                 _selectedTile = tiles[0];
@@ -39,17 +28,16 @@ namespace LevelEditor
 
         private void HandleTilePlacement()
         {
-            if (_addTile.WasPerformedThisFrame())
+            if (input.AddTile)
             {
-                Vector3 worldPos = _camera.ScreenToWorldPoint(_mousePosition.ReadValue<Vector2>());
+                Vector3 worldPos = _camera.ScreenToWorldPoint(input.MousePosition);
                 worldPos.z = 0;
                 Vector3Int cellPos = tilemap.WorldToCell(worldPos);
                 tilemap.SetTile(cellPos, _selectedTile);
             }
-
-            if (!_removeTile.WasPerformedThisFrame()) return;
+            else if (input.RemoveTile)
             {
-                Vector3 worldPos = _camera.ScreenToWorldPoint(_mousePosition.ReadValue<Vector2>());
+                Vector3 worldPos = _camera.ScreenToWorldPoint(input.MousePosition);
                 worldPos.z = 0;
                 Vector3Int cellPos = tilemap.WorldToCell(worldPos);
                 tilemap.SetTile(cellPos, null);
@@ -76,11 +64,5 @@ namespace LevelEditor
             if (index >= 0 && index < tiles.Length)
                 _selectedTile = tiles[index];
         }
-
-        private void OnDisable()
-        {
-            _inputMap.Disable();
-        }
-        
     }
 }
