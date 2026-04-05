@@ -967,7 +967,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 0}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1720146244}
+        m_TargetAssemblyTypeName: LevelEditor.UIController, Assembly-CSharp
+        m_MethodName: OnClickSaveButton
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1147988177
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1386,7 +1398,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1615129905}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1720146244}
+        m_TargetAssemblyTypeName: LevelEditor.UIController, Assembly-CSharp
+        m_MethodName: OnClickLoadButton
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1615129905
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1434,6 +1458,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1720146243}
+  - component: {fileID: 1720146244}
   m_Layer: 0
   m_Name: UI
   m_TagString: Untagged
@@ -1457,6 +1482,20 @@ Transform:
   - {fileID: 29668924}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1720146244
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1720146242}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 257414ce3cb1435f981e7f18ff484b7c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelEditor.UIController
+  saveButton: {fileID: 1147988176}
+  loadButton: {fileID: 1615129904}
 --- !u!1 &1991250952
 GameObject:
   m_ObjectHideFlags: 0

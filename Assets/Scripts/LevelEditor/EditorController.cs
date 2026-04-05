@@ -38,14 +38,6 @@ namespace LevelEditor
         {
             HandleTilePlacement();
             HandleHotkeys();
-            if (Keyboard.current[Key.C].wasPressedThisFrame)
-            {
-                _levelSaveLoad.SaveLevel();
-            }
-            else if (Keyboard.current[Key.L].wasPressedThisFrame)
-            {
-                _levelSaveLoad.LoadLevel();
-            }
         }
 
         private void HandleTilePlacement()
