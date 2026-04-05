@@ -14,6 +14,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
+  - enabled: 1
+    path: Assets/Scenes/LevelEditorMenu.unity
+    guid: 0586e5f297636ac4494e48fbd7f9cbcc
+  - enabled: 1
+    path: Assets/Scenes/Level Editor.unity
+    guid: 903e22093ca32a9468e92f6f91989220
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0
