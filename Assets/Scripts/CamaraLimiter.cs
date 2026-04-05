@@ -11,18 +11,21 @@ public class CamaraFollower : MonoBehaviour
    private float _halfHeight; // // Lenght of the camera's half width
    private Bounds _worldBounds;
    private Camera _cam;
+   private bool _isBoundsSet = false;
    private void Start()
    {
       _cam = GetComponent<Camera>();
       _halfHeight = _cam.orthographicSize; 
       _halfWidth = _halfHeight * _cam.aspect;
       _worldBounds = worldBoundsObject.GetBounds();
-      enabled = false;
+      if(!_isBoundsSet)
+         enabled = false;
    }
    private void LateUpdate() => CameraLimits();
    private void FixedUpdate() => FollowThePlayer();
    private void FollowThePlayer()
    {
+      if (_target is null) return;
       transform.position = _target.position + _offset;
    }
    /// <summary>
@@ -30,7 +33,7 @@ public class CamaraFollower : MonoBehaviour
    /// </summary>
    private void CameraLimits()
    {
-      Vector3 targetPosition = _target.position; // Player's position
+      Vector3 targetPosition = _target?.position ?? transform.position; 
       float clampedX = Mathf.Clamp(
          targetPosition.x,
          _worldBounds.min.x + _halfWidth,
@@ -47,5 +50,10 @@ public class CamaraFollower : MonoBehaviour
       _target = target;
       _offset = transform.position - _target.position;
       enabled = true;
+   }
+   public void SetBounds(WorldBounds bounds)
+   {
+      _worldBounds = bounds.GetBounds();
+      _isBoundsSet = true;
    }
 }
