@@ -1,4 +1,6 @@
 ﻿using System;
+using LevelEditor.IO;
+using LevelEditor.IO.Data;
 using LevelEditor.Tiles;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -10,12 +12,24 @@ namespace LevelEditor
         [SerializeField] private Tilemap tilemap;
         [SerializeField] private GroundTile[] tiles;
         [SerializeField] private EditorInputHandler input;
+        [SerializeField] private WorldBounds worldBounds;
+        [SerializeField] private GameObject middleWallPrefab;
+        private LevelSaveLoad _levelSaveLoad;
         private GroundTile _selectedTile;
         private Camera _camera;
 
+        private void Awake()
+        {
+            SetWorldBounds();
+            _camera = Camera.main;
+            SetUpCamera();
+            SetWall();
+        }
+
         private void Start()
         {
-            _camera = Camera.main;
+            _levelSaveLoad = GetComponent<LevelSaveLoad>();
+            _levelSaveLoad.InitSaveLoad(tilemap, tiles);
             if (tiles.Length > 0)
                 _selectedTile = tiles[0];
         }
@@ -24,6 +38,14 @@ namespace LevelEditor
         {
             HandleTilePlacement();
             HandleHotkeys();
+            if (Keyboard.current[Key.C].wasPressedThisFrame)
+            {
+                _levelSaveLoad.SaveLevel();
+            }
+            else if (Keyboard.current[Key.L].wasPressedThisFrame)
+            {
+                _levelSaveLoad.LoadLevel();
+            }
         }
 
         private void HandleTilePlacement()
@@ -63,6 +85,22 @@ namespace LevelEditor
         {
             if (index >= 0 && index < tiles.Length)
                 _selectedTile = tiles[index];
+        }
+        private void SetWorldBounds()
+        {
+            int totalWidth = LevelSettings.Width * 2;
+            worldBounds.SetSize(new Vector2(totalWidth, LevelSettings.Height));
+        }
+        private void SetUpCamera()
+        {
+            var cameraLimiter = _camera.GetComponent<CamaraFollower>();
+            cameraLimiter.SetBounds(worldBounds);
+            cameraLimiter.enabled = true;
+        }
+        private void SetWall()
+        {
+            GameObject wall = Instantiate(middleWallPrefab, Vector3.zero, Quaternion.identity);
+            wall.transform.localScale = new Vector3(wall.transform.localScale.x, LevelSettings.Height, 1);
         }
     }
 }

@@ -9,5 +9,6 @@ namespace LevelEditor.IO
         public int x;
         public int y;
         public TileType tileType;
+        public string tileID;
     }
 }
