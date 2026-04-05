@@ -6,5 +6,6 @@ namespace LevelEditor.Tiles
     public class GroundTile : Tile
     {
         public TileType tileType;
+        public string tileID;
     }
 }
