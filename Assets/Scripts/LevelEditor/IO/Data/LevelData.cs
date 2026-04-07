@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using LevelEditor.IO.Data;
 
 namespace LevelEditor.IO
 {
@@ -7,5 +8,7 @@ namespace LevelEditor.IO
     public class LevelData
     {
         public List<TileData> tiles = new();
+        public List<PrefabData> prefabs = new();
+        public List<SpawnerData> spawners = new();
     }
 }

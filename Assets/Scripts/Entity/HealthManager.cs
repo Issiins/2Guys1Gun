@@ -66,5 +66,9 @@ namespace Entity
         { 
             isInvincible = false; 
         }
+        public float GetMaxHealth()
+        {
+            return maxHealth;
+        }
     }
 }
