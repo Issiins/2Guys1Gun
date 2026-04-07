@@ -56,8 +56,8 @@ namespace Network
         private void SpawnGunForPlayer(WeaponTransfer slot, GameObject player, List<GameObject> players)
         {
             BaseWeapon gun = Instantiate(_manager.GunPrefab, slot.transform.position, slot.transform.rotation);
-            NetworkServer.Spawn(gun.gameObject);
-            NetworkIdentity playerIdentity = players[0].GetComponent<NetworkIdentity>();
+            NetworkIdentity playerIdentity = player.GetComponent<NetworkIdentity>();
+            NetworkServer.Spawn(gun.gameObject, playerIdentity.connectionToClient);
             gun.ServerSetOwner(playerIdentity, player.GetComponentInChildren<InputHandler>());
         }
 

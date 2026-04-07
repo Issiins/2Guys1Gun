@@ -39,8 +39,8 @@ namespace BaseScripts
         private NetworkIdentity _ownerIdentity;
         
         private void Update()
-        {
-            if(!input) return;
+        { 
+            if (!input || !input.isLocalPlayer || _isInTranfer) return;
             HandleShootingInput(input.AttackPressed, input.AttackHeld);
             UpdateDirection();
         }
@@ -83,7 +83,7 @@ namespace BaseScripts
         [Command]
         private void CmdHandleShootingInput(bool inputPressed, bool inputHeld)
         {
-            if (_isInTranfer || input is null)
+            if (_isInTranfer)
             {
                 return; 
             }
@@ -113,17 +113,35 @@ namespace BaseScripts
             _isInTranfer = currentStatus;
             ChangeInputHandler(inputHandler);
         }
-
         public void ChangeInputHandler(InputHandler inputHandler)
         {
+            SetInput(inputHandler);
+        }
+        [ClientRpc]
+        private void RpcSetInput(InputHandler inputHandler)
+        {
+            if (!isOwned) return;
+            SetInput(inputHandler);
+        }
+        private void SetInput(InputHandler inputHandler){
             input = inputHandler;
-            _playerObjectTransform ??= inputHandler.transform.parent;
+            _playerObjectTransform = inputHandler.transform.parent;
         }
         [Server]
         public void ServerSetOwner(NetworkIdentity playerIdentity, InputHandler inputHandler)
         {
             _ownerIdentity = playerIdentity;
-            ChangeInputHandler(inputHandler);
+            NetworkIdentity weaponIdentity = GetComponent<NetworkIdentity>();
+            if (weaponIdentity.connectionToClient != playerIdentity.connectionToClient)
+            {
+                weaponIdentity.RemoveClientAuthority();
+                if (playerIdentity.connectionToClient != null)
+                    weaponIdentity.AssignClientAuthority(playerIdentity.connectionToClient);
+            }
+            RpcSetInput(inputHandler);
+            WeaponTransfer slot = playerIdentity.GetComponentInChildren<WeaponTransfer>();
+            if (slot is not null)
+                slot.SetTarget(GetComponent<NetworkIdentity>());
         }
         private void OnOwnerChanged(NetworkIdentity oldOwner, NetworkIdentity newOwner)
         {

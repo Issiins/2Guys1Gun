@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using BaseScripts;
 using Mirror;
 using UnityEngine;
@@ -8,8 +9,8 @@ namespace PlayerScripts
     public class WeaponTransfer : NetworkBehaviour
     {
         public bool Handling { get; private set; }
-        private bool InTransfer { get; set; }
-        private BaseWeapon _target;
+        [SyncVar] private bool _inTransfer;
+        [SyncVar] private NetworkIdentity _targetIdentity;
         private BaseWeapon _weaponInTransfer;
         private WeaponTransfer _receiver;
         [SerializeField] private InputHandler input;
@@ -20,26 +21,26 @@ namespace PlayerScripts
 
         private void Start()
         {
-            var weapon = GetComponentInChildren<BaseWeapon>();
-            _target = weapon;
         }
 
         private void Update()
         {
-            if (isLocalPlayer && input is not null && input.Transfer && _target is not null && !InTransfer)
+            if (!isLocalPlayer || input is null) return;
+            if (input.Transfer && _targetIdentity is not null && !_inTransfer)
             {
-                SendWeapon();
+                SendWeapon(_targetIdentity);
             }
         }
         [Command]
-        private void SendWeapon()
+        private void SendWeapon(NetworkIdentity weaponIdentity)
         {
+            BaseWeapon weapon = weaponIdentity.GetComponent<BaseWeapon>();
             Handling = false;
-            InTransfer = true;
-            _weaponInTransfer = _target;
+            _inTransfer = true;
+            _targetIdentity = null;
+            _weaponInTransfer = weapon;
             _weaponInTransfer.ChangeTransferStatus(true, input);
             _weaponInTransfer.transform.SetParent(null);
-            _target = null;
             _startPosition = _weaponInTransfer.transform.position;
             _endPosition = _receiver.transform.position;
 
@@ -59,20 +60,36 @@ namespace PlayerScripts
                 weaponObj.transform.position = Vector3.Lerp(start, end, progress);
                 yield return null;
             }
-            if (isServer)
-                PickupWeapon(_weaponInTransfer, _receiver);
+            if (isLocalPlayer)
+                CmdFinishTransfer();
+        }
+        
+        [Command]
+        private void CmdFinishTransfer()
+        {
+            NetworkIdentity weaponIdentity = _weaponInTransfer.GetComponent<NetworkIdentity>();
+            weaponIdentity.RemoveClientAuthority();
+            if (_receiver.connectionToClient != null)
+                weaponIdentity.AssignClientAuthority(_receiver.connectionToClient);
+            PickupWeapon(_weaponInTransfer, _receiver);
         }
         [ClientRpc]
         private void PickupWeapon(BaseWeapon weapon, WeaponTransfer slot)
         {
-            InTransfer = false;
             weapon.transform.SetParent(slot.transform);
             weapon.transform.localPosition = Vector3.zero;
             weapon.transform.localRotation = Quaternion.identity;
             weapon.ChangeTransferStatus(false, slot.input);
-            slot._target = weapon;
+            slot._targetIdentity = weapon.GetComponent<NetworkIdentity>();
             slot.Handling = true;
+            _inTransfer = false; 
         }
         public void SetWeaponSlot(WeaponTransfer slot) => _receiver = slot;
+
+        public void SetTarget(NetworkIdentity weaponIdentity)
+        {
+            _targetIdentity = weaponIdentity;
+            Handling = true;
+        }
     }
 }

@@ -45,5 +45,8 @@ namespace BaseScripts
         {
             Rigidbody.AddForce(Physics2D.gravity*gravityMultiplier, ForceMode2D.Force);
         }
+        public HealthManager GetHealthManager(){
+            return _healthManager;
+        }
     }
 }

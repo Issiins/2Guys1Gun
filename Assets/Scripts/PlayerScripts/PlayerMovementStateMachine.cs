@@ -34,14 +34,7 @@ namespace PlayerScripts
             _transition = new StateTransition(this, player, input);
             InitStates();
             currentState = _idleState;
-        }
-        
-        private void OnEnable()
-        {
-            if (isLocalPlayer && _actionMap != null)
-            {
-                _actionMap.Enable();
-            }
+            _actionMap.Enable();
         }
         private void OnDisable()
         {
@@ -50,7 +43,6 @@ namespace PlayerScripts
                 _actionMap.Disable();
             }
         }
-        
         private void InitStates()
         {
             _moveState = new MoveState(input, _movement, _transition);

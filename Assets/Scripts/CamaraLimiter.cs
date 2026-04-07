@@ -47,7 +47,7 @@ public class CamaraFollower : MonoBehaviour
 
    public void SetTarget(Transform target)
    {
-      _target = target;
+      _target = target ?? transform;
       _offset = transform.position - _target.position;
       enabled = true;
    }
