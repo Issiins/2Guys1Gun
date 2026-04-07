@@ -6,6 +6,8 @@ TagManager:
   tags:
   - Weapon
   - Grid
+  - SpawnPoint
+  - EnviromentObject
   layers:
   - Default
   - TransparentFX
