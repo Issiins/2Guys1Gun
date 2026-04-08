@@ -21,7 +21,7 @@ namespace LevelEditor
         {
             _inputMap = inputActionAsset.FindActionMap("LevelEditor");
             SetActions();
-            _inputMap.Enable();
+            EnableInputs();
         }
 
         private void Update()
@@ -43,7 +43,9 @@ namespace LevelEditor
 
         private void OnDisable()
         {
-            _inputMap.Disable();
+            DisableInputs();
         }
+        public void DisableInputs() => _inputMap.Disable();
+        public void EnableInputs() => _inputMap.Enable();
     }
 }

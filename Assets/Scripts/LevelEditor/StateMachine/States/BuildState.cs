@@ -8,9 +8,9 @@ namespace LevelEditor.StateMachine.States
     {
         private readonly EditorStateMachine _machine;
         private readonly EditorController _controller;
-        private readonly GameObject _ui;
+        private readonly UIController _ui;
 
-        public BuildState(EditorStateMachine machine, EditorController controller, GameObject ui)
+        public BuildState(EditorStateMachine machine, EditorController controller, UIController ui)
         {
             _machine = machine;
             _controller = controller;
@@ -19,7 +19,7 @@ namespace LevelEditor.StateMachine.States
 
         public override void EnterState()
         {
-            _ui.SetActive(false);
+            _ui.gameObject.SetActive(false);
         }
 
         public override void UpdateState()
@@ -36,7 +36,7 @@ namespace LevelEditor.StateMachine.States
 
         public override void ExitState()
         {
-            _ui.SetActive(true);
+            _ui.SetActivePanel(true);
         }
     }
 }

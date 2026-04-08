@@ -106,7 +106,6 @@ namespace LevelEditor
             {
                 if (!Keyboard.current[_digitKeys[i]].wasPressedThisFrame) continue;
                 SelectIndex(i);
-                Debug.Log("Selected: " + _selectedIndex);
                 break;
             }
             if (input.SwitchMode)
@@ -142,13 +141,7 @@ namespace LevelEditor
         {
             return GameObject.FindGameObjectsWithTag("SpawnPoint").Length >= 2;
         }
-        public void SaveLevel()
-        {
-            _levelSaveLoad.SaveLevel();
-        }
-        public void LoadLevel()
-        {
-            _levelSaveLoad.LoadLevel();
-        }
+        public void DisableInputs() => input.DisableInputs();
+        public void EnableInputs() => input.EnableInputs();
     }
 }

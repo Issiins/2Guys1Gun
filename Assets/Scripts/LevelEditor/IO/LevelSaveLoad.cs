@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using Entity;
+using JetBrains.Annotations;
 using LevelEditor.IO.Data;
 using LevelEditor.Tiles;
 using UnityEngine;
@@ -17,13 +19,12 @@ namespace LevelEditor.IO
         private GameObject[] _prefabs;
         private List<GameObject> _loadingPrefabs;
         private LevelData _originalState;
-        private string SavePath => Application.persistentDataPath + "/level.json";
+        private string _savePath;
 
         private void Awake()
         {
             _editorController = GetComponent<EditorController>();
         }
-
         # region save methods        
         private void SavePrefabs(LevelData levelData)
         {
@@ -79,18 +80,13 @@ namespace LevelEditor.IO
         }
         private void SaveWorldBorder(LevelData levelData)
         {
-            if (levelData is null)
-            {
-                Debug.Log("Level data is null");
-                return;
-            }
             levelData.worldBounds = new WorldBorderData()
             {
                 x = LevelSettings.Width,
                 y = LevelSettings.Height
             };
         }
-        public void SaveLevel()
+        public void SaveLevel(string savePath)
         {
             LevelData levelData = new();
             SaveTiles(levelData);
@@ -98,11 +94,12 @@ namespace LevelEditor.IO
             SaveSpawners(levelData);
             SaveWorldBorder(levelData);
             string json = JsonUtility.ToJson(levelData, false);
-            Debug.Log(SavePath);
-            File.WriteAllText(SavePath, json);
+            _savePath = PathBuilder(savePath);
+            Debug.Log($"Saved to: {_savePath}");
+            File.WriteAllText(_savePath, json);
         }
         #endregion
-        #region state restoration
+        #region level restoration
         public void SaveOriginalState()
         {
             _originalState = new LevelData();
@@ -185,13 +182,12 @@ namespace LevelEditor.IO
             _editorController.SetWorldBounds();
             _editorController.SetUpCamera();
         }
-        public void LoadLevel()
+        public void LoadLevel([CanBeNull] string path)
         {
-            if (!File.Exists(SavePath))
-            {
+            var loadPath = string.IsNullOrEmpty(path) ? _savePath : PathBuilder(path);
+            if (string.IsNullOrEmpty(loadPath) || !File.Exists(loadPath))
                 return;
-            }
-            string json = File.ReadAllText(SavePath);
+            string json = File.ReadAllText(loadPath);
             LevelData levelData = JsonUtility.FromJson<LevelData>(json);
             LoadTiles(levelData);
             LoadPrefabs(levelData);
@@ -214,8 +210,15 @@ namespace LevelEditor.IO
                 cache.TryAdd(prefab.name, prefab);
             return cache;
         }
-        #endregion 
-        
+        #endregion
+        private string PathBuilder(string path)
+        {
+            string saveBase = Path.Combine(Application.dataPath, "Levels");
+            string fileEnd = ".json";
+            if (!Directory.Exists(saveBase))
+                Directory.CreateDirectory(saveBase);
+            return Path.Combine(saveBase, path + fileEnd);
+        }
         public void InitSaveLoad(Tilemap tilemap, GroundTile[] tiles, GameObject[] prefabs, List<GameObject> placedPrefabs)
         {
             this._tilemap = tilemap;
