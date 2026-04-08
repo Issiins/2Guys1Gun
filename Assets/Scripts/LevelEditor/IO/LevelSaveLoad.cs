@@ -11,12 +11,19 @@ namespace LevelEditor.IO
 {
     public class LevelSaveLoad : MonoBehaviour
     {
+        private EditorController  _editorController;
         private Tilemap _tilemap;
         private GroundTile[] _tiles;
         private GameObject[] _prefabs;
         private List<GameObject> _loadingPrefabs;
         private LevelData _originalState;
         private string SavePath => Application.persistentDataPath + "/level.json";
+
+        private void Awake()
+        {
+            _editorController = GetComponent<EditorController>();
+        }
+
         # region save methods        
         private void SavePrefabs(LevelData levelData)
         {
@@ -70,51 +77,52 @@ namespace LevelEditor.IO
                 });
             }
         }
+        private void SaveWorldBorder(LevelData levelData)
+        {
+            if (levelData is null)
+            {
+                Debug.Log("Level data is null");
+                return;
+            }
+            levelData.worldBounds = new WorldBorderData()
+            {
+                x = LevelSettings.Width,
+                y = LevelSettings.Height
+            };
+        }
         public void SaveLevel()
         {
             LevelData levelData = new();
             SaveTiles(levelData);
             SavePrefabs(levelData);
             SaveSpawners(levelData);
+            SaveWorldBorder(levelData);
             string json = JsonUtility.ToJson(levelData, false);
             Debug.Log(SavePath);
             File.WriteAllText(SavePath, json);
         }
         #endregion
-        #region state restoration (NEW)
-        
+        #region state restoration
         public void SaveOriginalState()
         {
             _originalState = new LevelData();
             SaveTiles(_originalState);
             SavePrefabs(_originalState);
             SaveSpawners(_originalState);
-            Debug.Log("Original state saved");
         }
         
         public void RestoreOriginalState()
         {
-            if (_originalState == null)
+            if (_originalState is null)
             {
-                Debug.LogWarning("No original state to restore");
                 return;
             }
-            
-            // Clear current scene
             RemoveAllLevelObjects();
-            
-            // Restore from saved data
             LoadTiles(_originalState);
             LoadPrefabs(_originalState);
             LoadSpawners(_originalState);
-            
-            // Clear the list since new objects are created
-            if (_loadingPrefabs != null)
-                _loadingPrefabs.Clear();
-            
-            Debug.Log("Original state restored");
+            _loadingPrefabs?.Clear();
         }
-        
         private void RemoveAllLevelObjects()
         {
             foreach (LevelObject obj in FindObjectsByType<LevelObject>(FindObjectsSortMode.None))
@@ -170,6 +178,13 @@ namespace LevelEditor.IO
             }
         }
 
+        private void LoadWorldBounds(LevelData levelData)
+        {
+            LevelSettings.Width = levelData.worldBounds.x;
+            LevelSettings.Height = levelData.worldBounds.y;
+            _editorController.SetWorldBounds();
+            _editorController.SetUpCamera();
+        }
         public void LoadLevel()
         {
             if (!File.Exists(SavePath))
@@ -181,6 +196,7 @@ namespace LevelEditor.IO
             LoadTiles(levelData);
             LoadPrefabs(levelData);
             LoadSpawners(levelData);
+            LoadWorldBounds(levelData);
         }
         #endregion
         #region cache methods

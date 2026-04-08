@@ -118,11 +118,11 @@ namespace LevelEditor
             if (_isTileMode && index < tiles.Length)
                 _selectedTile = tiles[index];
         }
-        private void SetWorldBounds()
+        public void SetWorldBounds()
         {
             worldBounds.SetSize(new Vector2(LevelSettings.Width * 2, LevelSettings.Height));
         }
-        private void SetUpCamera()
+        public void SetUpCamera()
         {
             var cameraLimiter = _camera.GetComponent<CamaraFollower>();
             cameraLimiter.SetBounds(worldBounds);

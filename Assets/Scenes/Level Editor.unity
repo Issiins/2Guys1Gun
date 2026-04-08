@@ -590,6 +590,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a2b00566289b45aba0db71e6169f588e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelEditor.IO.LevelSaveLoad
+  worldBoundsSize: {fileID: 1180341365}
 --- !u!1 &828023440
 GameObject:
   m_ObjectHideFlags: 0
