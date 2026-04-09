@@ -2861,8 +2861,8 @@ MonoBehaviour:
   loadButton: {fileID: 1615129904}
   saveWindowUI: {fileID: 1531279946}
   loadWindowUI: {fileID: 1560419912}
-  savePathInput: {fileID: 1825173341}
-  loadPathInput: {fileID: 1160033950}
+  savePathInput: {fileID: 1358758032}
+  loadPathInput: {fileID: 1712411938}
 --- !u!1 &1722042448
 GameObject:
   m_ObjectHideFlags: 0

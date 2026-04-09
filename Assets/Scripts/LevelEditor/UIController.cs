@@ -14,8 +14,8 @@ namespace LevelEditor
         [SerializeField] private Button loadButton;
         [SerializeField] private GameObject saveWindowUI;
         [SerializeField] private GameObject loadWindowUI;
-        [SerializeField] private TMP_Text savePathInput;
-        [SerializeField] private TMP_Text loadPathInput;
+        [SerializeField] private TMP_InputField savePathInput;
+        [SerializeField] private TMP_InputField loadPathInput;
         private LevelSaveLoad _levelSaveLoad;
         private EditorController _controller;
         private bool _isInWindowMode;
@@ -45,7 +45,7 @@ namespace LevelEditor
         }
         public void OnClickLoadButton()
         {
-            _levelSaveLoad.LoadLevel(savePathInput.text);
+            _levelSaveLoad.LoadLevel(loadPathInput.text);
             ExitWindowMode();
         }
         private void Update()
