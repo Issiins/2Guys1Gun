@@ -1,6 +1,8 @@
 ﻿using BaseScripts;
+using Mirror;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 namespace LevelEditor.StateMachine.States
 {
@@ -19,6 +21,7 @@ namespace LevelEditor.StateMachine.States
         public override void EnterState()
         {
             _ui.gameObject.SetActive(true);
+            _ui.SetActivePanel(true);
             Physics2D.simulationMode = SimulationMode2D.Script;
         }
 
@@ -29,7 +32,6 @@ namespace LevelEditor.StateMachine.States
 
         public override void UpdateState()
         {
-            _controller.HandleHotkeys();
             if (_controller.HasSelection)
                 _machine.QueueNextState(_machine.BuildState);
             
@@ -40,6 +42,11 @@ namespace LevelEditor.StateMachine.States
                     return;
                 }
                 _machine.QueueNextState(_machine.TestState);
+            }
+            if (Keyboard.current[Key.Escape].wasPressedThisFrame)
+            {
+                Object.Destroy(NetworkManager.singleton.gameObject);
+                SceneManager.LoadScene("MainMenu");
             }
         }
     }
