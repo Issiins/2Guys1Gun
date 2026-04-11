@@ -19,13 +19,12 @@ namespace LevelEditor
 
         private readonly List<GameObject> _placedPrefabs = new();
 
-        private int _selectedIndex;
+        private int _selectedIndex = -1;
         private bool _isTileMode = true;
         private LevelSaveLoad _levelSaveLoad;
         private GroundTile _selectedTile;
         private Camera _camera;
         public bool HasSelection => _selectedIndex >= 0;
-
         private void Awake()
         {
             _camera = Camera.main;
@@ -74,13 +73,6 @@ namespace LevelEditor
             else
                 RemovePrefab(worldPos);
         }
-        // TODO Add better solution
-        private readonly Key[] _digitKeys =
-        {
-            Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4,
-            Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9
-        };
-
         private void PlacePrefab(Vector3 worldPos)
         {
             if (_selectedIndex >= prefabs.Length) return;
@@ -100,29 +92,30 @@ namespace LevelEditor
                 break;
             }
         }
-        public void HandleHotkeys()
-        {
-            for (int i = 0; i < _digitKeys.Length; i++)
-            {
-                if (!Keyboard.current[_digitKeys[i]].wasPressedThisFrame) continue;
-                SelectIndex(i);
-                Debug.Log("Selected: " + _selectedIndex);
-                break;
-            }
-            if (input.SwitchMode)
-                _isTileMode = !_isTileMode;
-        }
+        
         private void SelectIndex(int index)
         {
             _selectedIndex = index;
             if (_isTileMode && index < tiles.Length)
                 _selectedTile = tiles[index];
         }
-        private void SetWorldBounds()
+        public void SelectTile(int index)
+        {
+            _isTileMode = true;
+            _selectedIndex = index;
+            if (index < tiles.Length)
+                _selectedTile = tiles[index];
+        }
+        public void SelectPrefab(int index)
+        {
+            _isTileMode = false;
+            _selectedIndex = index;
+        }
+        public void SetWorldBounds()
         {
             worldBounds.SetSize(new Vector2(LevelSettings.Width * 2, LevelSettings.Height));
         }
-        private void SetUpCamera()
+        public void SetUpCamera()
         {
             var cameraLimiter = _camera.GetComponent<CamaraFollower>();
             cameraLimiter.SetBounds(worldBounds);
@@ -142,13 +135,7 @@ namespace LevelEditor
         {
             return GameObject.FindGameObjectsWithTag("SpawnPoint").Length >= 2;
         }
-        public void SaveLevel()
-        {
-            _levelSaveLoad.SaveLevel();
-        }
-        public void LoadLevel()
-        {
-            _levelSaveLoad.LoadLevel();
-        }
+        public void DisableInputs() => input.DisableInputs();
+        public void EnableInputs() => input.EnableInputs();
     }
 }

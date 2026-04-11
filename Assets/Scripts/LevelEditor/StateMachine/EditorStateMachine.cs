@@ -11,7 +11,7 @@ namespace LevelEditor.StateMachine
     {
         
         [SerializeField] private EditorController controller;
-        [SerializeField] private GameObject ui;
+        [SerializeField] private UIController ui;
         public IdleState IdleState { get; private set; }
         public BuildState BuildState { get; private set; }
         public TestState TestState { get; private set; }

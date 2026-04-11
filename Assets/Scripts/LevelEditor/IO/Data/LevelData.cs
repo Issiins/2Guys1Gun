@@ -10,5 +10,6 @@ namespace LevelEditor.IO
         public List<TileData> tiles = new();
         public List<PrefabData> prefabs = new();
         public List<SpawnerData> spawners = new();
+        public WorldBorderData worldBounds = new();
     }
 }
