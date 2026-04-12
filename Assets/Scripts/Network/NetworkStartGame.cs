@@ -5,6 +5,7 @@ using Mirror;
 using PlayerScripts;
 using BaseScripts;
 using Entity.Enemy;
+using LevelEditor.GameLoading;
 using Unity.VisualScripting;
 
 namespace Network
@@ -14,6 +15,9 @@ namespace Network
         private NetworkManagerGame _manager;
         private NetworkScene _sceneHandler;
         private NetworkCamera _camera;
+        private WorldBounds _leftWorldBounds;
+        private WorldBounds _rightWorldBounds;
+        private bool _isInGameplayScene = false;
 
         private void Awake()
         {
@@ -21,17 +25,44 @@ namespace Network
             _sceneHandler = GetComponent<NetworkScene>();
             _camera = GetComponent<NetworkCamera>();
         }
+        private void OnEnable()
+        {
+            _isInGameplayScene = false;
+            _leftWorldBounds = null;
+            _rightWorldBounds = null;
+            GameplayLevelLoader.OnClientLevelLoaded += OnClientLevelReady;
+        }
+        private void OnDisable()
+        {
+            GameplayLevelLoader.OnClientLevelLoaded -= OnClientLevelReady;
+        }
+        public void OnGameplaySceneLoaded() 
+        {
+            _isInGameplayScene = true;
+            FindWorldBorderObjects();
+        }
+        private void FindWorldBorderObjects()
+        {
+            var allBounds = FindObjectsByType<WorldBounds>(FindObjectsSortMode.None);
 
+            foreach (var wb in allBounds)
+            {
+                if (wb.gameObject.name.Contains("Left") || wb.gameObject.name.ToLower().Contains("left"))
+                    _leftWorldBounds = wb;
+                else if (wb.gameObject.name.Contains("Right") || wb.gameObject.name.ToLower().Contains("right"))
+                    _rightWorldBounds = wb;
+            }
+        }
         public void HandlePlayerSpawn(NetworkConnectionToClient conn, GameObject gamePlayer, List<GameObject> players, List<WeaponTransfer> weaponTransfers)
         {
             var (spawnPoint, camera) = GetSpawnData(players.Count);
-
             // position the already-spawned player
             gamePlayer.transform.position = spawnPoint.position;
             gamePlayer.transform.rotation = spawnPoint.rotation;
             players.Add(gamePlayer);
             camera.SetTarget(gamePlayer.transform);
             NetworkServer.Spawn(gamePlayer, conn);
+            
             WeaponTransfer weaponTransfer = gamePlayer.GetComponentInChildren<WeaponTransfer>();
             if (weaponTransfer is null) return;
 
@@ -60,19 +91,10 @@ namespace Network
             NetworkServer.Spawn(gun.gameObject, playerIdentity.connectionToClient);
             gun.ServerSetOwner(playerIdentity, player.GetComponentInChildren<InputHandler>());
         }
-
         private void OnBothPlayersJoined(List<WeaponTransfer> weaponTransfers, List<GameObject> players)
         {
             SetWeaponTransfers(weaponTransfers);
-            SpawnEnemy();
         }
-
-        private void SpawnEnemy()
-        {
-            BaseEnemy enemy = Instantiate(_manager.Alien, _manager.Alien.transform.position, _manager.Alien.transform.rotation);
-            NetworkServer.Spawn(enemy.gameObject);
-        }
-
         private void SetWeaponTransfers(List<WeaponTransfer> weaponTransfers)
         {
             if (weaponTransfers.Count != 2) return;
@@ -89,6 +111,26 @@ namespace Network
             {
                 yield return new WaitForSeconds(0.5f);
             }
+        }
+        public void OnServerLevelReady()
+        {
+            FindWorldBorderObjects();
+            AssignBoundsTocameras();
+        }
+        private void OnClientLevelReady()
+        {
+            _sceneHandler.OnSceneChanged();
+            FindWorldBorderObjects();
+            AssignBoundsTocameras();
+            TryAssignCameras();
+        }
+
+        private void AssignBoundsTocameras()
+        {
+            if (_leftWorldBounds != null)
+                _sceneHandler.LeftCamera.SetBounds(_leftWorldBounds);
+            if (_rightWorldBounds != null)
+                _sceneHandler.RightCamera.SetBounds(_rightWorldBounds);
         }
     }
 }
