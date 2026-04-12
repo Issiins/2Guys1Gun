@@ -4041,7 +4041,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2063870929749681306, guid: e0f0a29c98ee8ac4dbbc14d3dc21e129, type: 3}
       propertyPath: m_Name
-      value: StartPosition
+      value: LeftStartPosition
       objectReference: {fileID: 0}
     - target: {fileID: 6929973994509561904, guid: e0f0a29c98ee8ac4dbbc14d3dc21e129, type: 3}
       propertyPath: m_LocalPosition.x

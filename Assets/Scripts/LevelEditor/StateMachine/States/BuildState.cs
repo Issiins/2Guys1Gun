@@ -30,7 +30,6 @@ namespace LevelEditor.StateMachine.States
                 _machine.QueueNextState(_machine.IdleState);
                 return;
             }
-            _controller.HandleHotkeys();
             _controller.HandlePlacement();
         }
 

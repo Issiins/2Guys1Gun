@@ -19,13 +19,12 @@ namespace LevelEditor
 
         private readonly List<GameObject> _placedPrefabs = new();
 
-        private int _selectedIndex;
+        private int _selectedIndex = -1;
         private bool _isTileMode = true;
         private LevelSaveLoad _levelSaveLoad;
         private GroundTile _selectedTile;
         private Camera _camera;
         public bool HasSelection => _selectedIndex >= 0;
-
         private void Awake()
         {
             _camera = Camera.main;
@@ -74,13 +73,6 @@ namespace LevelEditor
             else
                 RemovePrefab(worldPos);
         }
-        // TODO Add better solution
-        private readonly Key[] _digitKeys =
-        {
-            Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4,
-            Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9
-        };
-
         private void PlacePrefab(Vector3 worldPos)
         {
             if (_selectedIndex >= prefabs.Length) return;
@@ -100,6 +92,7 @@ namespace LevelEditor
                 break;
             }
         }
+
         public void HandleHotkeys()
         {
             for (int i = 0; i < _digitKeys.Length; i++)
@@ -116,6 +109,18 @@ namespace LevelEditor
             _selectedIndex = index;
             if (_isTileMode && index < tiles.Length)
                 _selectedTile = tiles[index];
+        }
+        public void SelectTile(int index)
+        {
+            _isTileMode = true;
+            _selectedIndex = index;
+            if (index < tiles.Length)
+                _selectedTile = tiles[index];
+        }
+        public void SelectPrefab(int index)
+        {
+            _isTileMode = false;
+            _selectedIndex = index;
         }
         public void SetWorldBounds()
         {
