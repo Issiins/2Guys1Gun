@@ -92,24 +92,6 @@ namespace LevelEditor
                 break;
             }
         }
-
-        public void HandleHotkeys()
-        {
-            for (int i = 0; i < _digitKeys.Length; i++)
-            {
-                if (!Keyboard.current[_digitKeys[i]].wasPressedThisFrame) continue;
-                SelectIndex(i);
-                break;
-            }
-            if (input.SwitchMode)
-                _isTileMode = !_isTileMode;
-        }
-        private void SelectIndex(int index)
-        {
-            _selectedIndex = index;
-            if (_isTileMode && index < tiles.Length)
-                _selectedTile = tiles[index];
-        }
         public void SelectTile(int index)
         {
             _isTileMode = true;
