@@ -11,7 +11,11 @@ namespace BaseScripts
         [SerializeField] private NodeType nodeType = NodeType.Walk;
         [SerializeField] private List<Node> neighbours;
         [SerializeField] private bool isScipted = false;
-        public NodeType NodeType => nodeType;
+        public NodeType NodeType 
+        { 
+            get => nodeType;
+            set => nodeType = value;
+        }
         private float Amplifier { get; set; }
         void Start()
         {
