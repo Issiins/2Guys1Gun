@@ -92,6 +92,12 @@ namespace LevelEditor
                 break;
             }
         }
+        
+        private void SelectIndex(int index)
+        {
+            _isTileMode = false;
+            _selectedIndex = index;
+        }
         public void SelectTile(int index)
         {
             _isTileMode = true;
