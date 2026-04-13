@@ -516,6 +516,7 @@ GameObject:
   - component: {fileID: 914182805}
   - component: {fileID: 914182804}
   - component: {fileID: 914182803}
+  - component: {fileID: 914182806}
   m_Layer: 0
   m_Name: NetworkManager
   m_TagString: Untagged
@@ -544,7 +545,7 @@ MonoBehaviour:
   unreliableRedundancy: 0
   transport: {fileID: 914182801}
   networkAddress: localhost
-  maxConnections: 3
+  maxConnections: 2
   disconnectInactiveConnections: 0
   disconnectInactiveTimeout: 60
   exceptionsDisconnect: 1
@@ -559,6 +560,7 @@ MonoBehaviour:
   - {fileID: 869284004059651663, guid: 5fcd3840758885e4098a09594e548b6c, type: 3}
   - {fileID: 7603537617413656546, guid: b488bb5f1aae69b46a68da42751360c5, type: 3}
   - {fileID: 1025901165370865897, guid: 79d5649988f1b624c81d6669221ee43b, type: 3}
+  - {fileID: 2063870929749681306, guid: e0f0a29c98ee8ac4dbbc14d3dc21e129, type: 3}
   snapshotSettings:
     bufferTimeMultiplier: 2
     bufferLimit: 32
@@ -577,11 +579,10 @@ MonoBehaviour:
   minPlayers: 2
   roomPlayerPrefab: {fileID: 899491130873375654, guid: cba0c86bbb240df479b538d693ca0012, type: 3}
   RoomScene: Assets/Scenes/Room.unity
-  GameplayScene: Assets/Scenes/SampleScene.unity
+  GameplayScene: Assets/Scenes/GameplayScene.unity
   _allPlayersReady: 0
   clientIndex: 0
   gunPrefab: {fileID: 2797844781478551453, guid: 5fcd3840758885e4098a09594e548b6c, type: 3}
-  alien: {fileID: 3734835431130312026, guid: b488bb5f1aae69b46a68da42751360c5, type: 3}
 --- !u!114 &914182800
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -673,6 +674,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 86bfbd6cf8054813a94c465b6c79817d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Network.NetworkCamera
+--- !u!114 &914182806
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 914182797}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 038fb2b39bef440988e6fa0bff455d9c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Network.AplicatationQuit
 --- !u!1 &1129085303
 GameObject:
   m_ObjectHideFlags: 0

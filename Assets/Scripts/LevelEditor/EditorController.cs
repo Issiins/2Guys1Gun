@@ -95,9 +95,8 @@ namespace LevelEditor
         
         private void SelectIndex(int index)
         {
+            _isTileMode = false;
             _selectedIndex = index;
-            if (_isTileMode && index < tiles.Length)
-                _selectedTile = tiles[index];
         }
         public void SelectTile(int index)
         {

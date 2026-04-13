@@ -17,10 +17,17 @@ namespace Network
         
         public void OnSceneChanged()
         {
-            _leftSideStartPosition = GameObject.Find("LeftStartPosition").transform;
-            _rightSideStartPosition = GameObject.Find("RightStartPosition").transform;
-            _leftCamaraFollower = GameObject.Find("LeftCamera").GetComponent<CamaraFollower>();
-            _rightCamaraFollower = GameObject.Find("RightCamera").GetComponent<CamaraFollower>();
+            var spawnPoints = GameObject.FindGameObjectsWithTag("SpawnPoint");
+            System.Array.Sort(spawnPoints, (a, b) => 
+                a.transform.position.x.CompareTo(b.transform.position.x));
+            _leftSideStartPosition  = spawnPoints[0].transform;
+            _rightSideStartPosition = spawnPoints[1].transform;
+            var leftCamObj  = GameObject.Find("LeftCamera");
+            var rightCamObj = GameObject.Find("RightCamera");
+            _leftCamaraFollower  = leftCamObj.GetComponent<CamaraFollower>();
+            _rightCamaraFollower = rightCamObj.GetComponent<CamaraFollower>();
+            Physics2D.simulationMode = SimulationMode2D.FixedUpdate;
+            GetComponent<NetworkStartGame>()?.OnGameplaySceneLoaded();
         }
     }
 }

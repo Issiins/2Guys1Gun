@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using BaseScripts;
 using Entity.Enemy;
+using LevelEditor.GameLoading;
 using Mirror;
 using Network;
 using PlayerScripts;
@@ -13,38 +14,55 @@ namespace Network
     public class NetworkManagerGame : NetworkRoomManager
     {
         [SerializeField] private BaseWeapon gunPrefab;
-        [SerializeField] private BaseEnemy alien;
 
         private List<WeaponTransfer> _playersWeaponTransfer = new();
         private List<GameObject> _players = new();
-
+        private string _pendingLevelName;
         public BaseWeapon GunPrefab => gunPrefab;
-        public BaseEnemy Alien => alien;
-
-        // Called when each player is spawned in game scene
+        private GameplayLevelLoader _pendingLoader;
         public override bool OnRoomServerSceneLoadedForPlayer(NetworkConnectionToClient conn, GameObject roomPlayer, GameObject gamePlayer)
         {
             var spawnHandler = GetComponent<NetworkStartGame>();
             spawnHandler.HandlePlayerSpawn(conn, gamePlayer, _players, _playersWeaponTransfer);
             return true;
         }
-        
+        private void OnEnable()
+        {
+            GameplayLevelLoader.OnLoaderReady += HandleLoaderReady;
+        }
+
+        private void OnDisable()
+        {
+            GameplayLevelLoader.OnLoaderReady -= HandleLoaderReady;
+        }
+        private void HandleLoaderReady(GameplayLevelLoader loader)
+        {
+            Debug.Log($"[HandleLoaderReady] pendingLevelName: '{_pendingLevelName}' loader: {loader}");
+            if (!string.IsNullOrEmpty(_pendingLevelName))
+            {
+                loader.LoadLevel(_pendingLevelName);
+                _pendingLevelName = null;
+            }
+            else
+            {
+                _pendingLoader = loader;
+            }
+        }
         public override void OnServerSceneChanged(string sceneName)
         {
             base.OnServerSceneChanged(sceneName);
-            if (sceneName == GameplayScene)
+            Debug.Log($"[OnServerSceneChanged] scene: {sceneName} | GameplayScene: {GameplayScene}");
+            if (sceneName != GameplayScene) return;
+
+            _pendingLevelName = "NewLevel";
+            Debug.Log($"[OnServerSceneChanged] pendingLoader: {_pendingLoader}");
+
+            if (_pendingLoader != null)
             {
-                GetComponent<NetworkScene>().OnSceneChanged();
+                _pendingLoader.LoadLevel(_pendingLevelName);
+                _pendingLevelName = null;
+                _pendingLoader = null;
             }
-        }
-
-        public override void OnRoomClientSceneChanged()
-        {
-            if (NetworkServer.active) return;
-
-            if (networkSceneName != GameplayScene) return;
-            GetComponent<NetworkScene>().OnSceneChanged();
-            GetComponent<NetworkStartGame>().TryAssignCameras();
         }
         public override void OnServerConnect(NetworkConnectionToClient conn)
         {

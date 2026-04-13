@@ -10,6 +10,7 @@ namespace LevelEditor
     
     public class UIController : MonoBehaviour
     {
+
         [Header("Bottom Panel")]
         [SerializeField] private GameObject bottomPanel;
         [SerializeField] private Button saveButton;
@@ -74,7 +75,7 @@ namespace LevelEditor
             loadWindowUI.SetActive(false);
             bottomPanel.SetActive(true);
         }
-
+        
         public void SetActivePanel(bool active) => bottomPanel.SetActive(active);
     }
 }
