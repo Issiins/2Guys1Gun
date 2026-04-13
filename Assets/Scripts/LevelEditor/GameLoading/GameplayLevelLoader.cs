@@ -24,22 +24,21 @@ namespace LevelEditor.GameLoading
         [Header("World Border References")]
         [SerializeField] private WorldBounds leftWorldBounds;
         [SerializeField] private WorldBounds rightWorldBounds;
+        [SerializeField] private NodeGenerator nodeGenerator;
 
         [SyncVar] private string _levelJson;
         private bool _levelBuilt = false;
         private Dictionary<string, GroundTile> _tileCache;
         private Dictionary<string, GameObject> _prefabCache;
-
+        
+        public static System.Action OnClientLevelLoaded;
         public static System.Action<GameplayLevelLoader> OnLoaderReady;
-        public static System.Action OnClientLevelLoaded; // Add this
-        public static System.Action OnClientLevelReady;
         private void Awake()
         {
             BuildCaches();
         }
         private void Start()
         {
-
             if (isServer)
                 OnLoaderReady?.Invoke(this);
         }
@@ -112,6 +111,7 @@ namespace LevelEditor.GameLoading
                 NetworkServer.Spawn(instance);
             }
             SetupDividedWorldBorders(levelData.worldBounds.x, levelData.worldBounds.y);
+            nodeGenerator?.GenerateNodes();
             var networkScene = FindFirstObjectByType<NetworkScene>();
             if (networkScene != null)
                 networkScene.OnSceneChanged();
@@ -142,8 +142,9 @@ namespace LevelEditor.GameLoading
                 }
                 _tilemap.SetTile(new Vector3Int(tileData.x, tileData.y, 0), tile);
             }
-
+        
             SetupDividedWorldBorders(levelData.worldBounds.x, levelData.worldBounds.y);
+            nodeGenerator?.GenerateNodes();
             OnClientLevelLoaded?.Invoke();
         }
         private void SetupDividedWorldBorders(float fullWidth, float fullHeight)

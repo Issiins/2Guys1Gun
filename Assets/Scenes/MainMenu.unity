@@ -515,8 +515,8 @@ GameObject:
   - component: {fileID: 914182805}
   - component: {fileID: 914182804}
   - component: {fileID: 914182803}
-  - component: {fileID: 914182806}
   - component: {fileID: 914182807}
+  - component: {fileID: 914182808}
   m_Layer: 0
   m_Name: NetworkManager
   m_TagString: Untagged
@@ -650,18 +650,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 86bfbd6cf8054813a94c465b6c79817d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Network.NetworkCamera
---- !u!114 &914182806
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 914182797}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 038fb2b39bef440988e6fa0bff455d9c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Network.AplicatationQuit
 --- !u!114 &914182807
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -691,6 +679,18 @@ MonoBehaviour:
   debugLog: 0
   statisticsGUI: 0
   statisticsLog: 0
+--- !u!114 &914182808
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 914182797}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 038fb2b39bef440988e6fa0bff455d9c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Network.AplicatationQuit
 --- !u!1 &1129085303
 GameObject:
   m_ObjectHideFlags: 0
