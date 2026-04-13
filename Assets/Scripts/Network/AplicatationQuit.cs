@@ -11,9 +11,10 @@ namespace Network
                 NetworkManager.singleton.StopHost();
             else if (NetworkClient.isConnected)
                 NetworkManager.singleton.StopClient();
-            
-            Application.Quit();
-            System.Diagnostics.Process.GetCurrentProcess().Kill();
+#if !UNITY_EDITOR
+Application.Quit();
+System.Diagnostics.Process.GetCurrentProcess().Kill();
+#endif
         }
     }
 }

@@ -29,8 +29,6 @@ public class CamaraFollower : MonoBehaviour
    /// </summary>
    private void CameraLimits()
    {
-      if (worldBoundsObject is null || _target is null) return;
-      _worldBounds = worldBoundsObject.GetBounds();
       Vector3 targetPosition = _target?.position ?? transform.position; 
       float clampedX = Mathf.Clamp(
          targetPosition.x,
@@ -52,7 +50,7 @@ public class CamaraFollower : MonoBehaviour
    public void SetBounds(WorldBounds bounds)
    {
       worldBoundsObject = bounds;
-      //_worldBounds = worldBoundsObject.GetBounds();
+      _worldBounds = worldBoundsObject.GetBounds();
       enabled = true;
    }
 }
