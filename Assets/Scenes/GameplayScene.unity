@@ -1100,8 +1100,9 @@ MonoBehaviour:
   leftGrid: {fileID: 324246104}
   rightGrid: {fileID: 299004552}
   nodeHeightOffset: 1
-  connectDistance: 3
-  showGizmos: 1
+  walkConnectDistance: 1.5
+  jumpConnectDistance: 4
+  maxWalkGapHeight: 4
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

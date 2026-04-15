@@ -2,6 +2,7 @@
 using BaseScripts;
 using PathFinding.Nodes;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.Tilemaps;
 
 namespace LevelEditor
@@ -18,19 +19,19 @@ namespace LevelEditor
         [SerializeField] private Transform leftGrid;
         [SerializeField] private Transform rightGrid;
         [Header("Settings")] 
-        [SerializeField] private float nodeHeightOffset = 0.55f;
-        [SerializeField] private float walkConnectDistance = 1.5f;
+        // Default values
+        [SerializeField] private float nodeHeightOffset = 0.6f;
+        [SerializeField] private float walkConnectDistance = 1.8f;
         [SerializeField] private float jumpConnectDistance = 5f;
+        [SerializeField] private int maxWalkGapHeight = 4;
         private const float CenterX = 0f;
         private readonly List<Node> _leftNodes = new();
         private readonly List<Node> _rightNodes = new();
-        
         public List<Node> GetNodes(Side side) => side == Side.Left ? _leftNodes : _rightNodes;
-        
         public void GenerateNodes()
         {
             ClearExistingNodes();
-            ScanAndCreateNodes();
+            CreateNodes();
             ConnectNeighboursByProximity();
         }
 
@@ -39,29 +40,29 @@ namespace LevelEditor
             ClearList(_leftNodes, leftGrid);
             ClearList(_rightNodes, rightGrid);
         }
+
         private void ClearList(List<Node> nodes, Transform parent)
         {
-            foreach (var n in nodes) 
-                if (n != null) 
-                    Destroy(n.gameObject);
+            foreach (var node in nodes)
+                if (node)
+                    Destroy(node.gameObject);
             nodes.Clear();
         }
-        private void ScanAndCreateNodes()
+        private void CreateNodes()
         {
             BoundsInt bounds = tilemap.cellBounds;
-            for (int x = bounds.xMin; x < bounds.xMax; x++)
+            for (int y = bounds.yMin; y < bounds.yMax; y++)
             {
-                for (int y = bounds.yMin; y < bounds.yMax; y++)
+                for (int x = bounds.xMin; x < bounds.xMax; x++)
                 {
                     Vector3Int pos = new Vector3Int(x, y, 0);
-                    if (!tilemap.HasTile(pos)) continue;
                     Vector3Int above = new Vector3Int(x, y + 1, 0);
-                    if (tilemap.HasTile(above)) continue;
-                    if (IsColumnTop(x, y)) continue;
+                    if (!tilemap.HasTile(pos)) continue; // No tile here
+                    if (tilemap.HasTile(above)) continue; // Not a surface 
                     Vector3 worldPos = tilemap.GetCellCenterWorld(pos);
                     worldPos.y += nodeHeightOffset;
                     bool isLeftSide = worldPos.x < CenterX;
-                    bool isJumpNode = IsRealPlatformEdge(x, y);
+                    bool isJumpNode = IsJumpNodeAt(x, y);
                     var parent = isLeftSide ? leftGrid : rightGrid;
                     var list = isLeftSide ? _leftNodes : _rightNodes;
                     GameObject obj = Instantiate(nodePrefab, worldPos, Quaternion.identity, parent);
@@ -71,23 +72,39 @@ namespace LevelEditor
                 }
             }
         }
-        private bool IsRealPlatformEdge(int x, int y)
+        private bool IsJumpNodeAt(int x, int y)
         {
-            return IsGapWithDrop(x - 1, y) || IsGapWithDrop(x + 1, y);
+            if(IsAWall(x, y + 1, -1) || IsAWall(x, y + 1, 1))
+                return true;
+            return IsFloatingTile(x, y + 1, -1) || IsFloatingTile(x, y + 1, 1);
         }
-        private bool IsGapWithDrop(int checkX, int checkY)
+        private bool IsAWall(int checkX, int checkY, int offset)
         {
-            bool noTileBeside = !tilemap.HasTile(new Vector3Int(checkX, checkY, 0));
-            bool noTileBelow  = !tilemap.HasTile(new Vector3Int(checkX, checkY - 1, 0));
-            bool neighbourHasWallAbove = tilemap.HasTile(new Vector3Int(checkX, checkY + 1, 0));
-            return noTileBeside && noTileBelow && !neighbourHasWallAbove;
+            int gap = GetGapHeight(checkX+offset, checkY);
+            return tilemap.HasTile(new Vector3Int(checkX, checkY,0)) && gap > maxWalkGapHeight;
+        }
+        private bool IsFloatingTile(int checkX, int checkY, int offset)
+        {
+            int offsetgap = GetGapHeight(checkX+offset, checkY);
+            int aboveGap = GetGapHeight(checkX, checkY);
+            return offsetgap <= maxWalkGapHeight &&  aboveGap > maxWalkGapHeight;
+        }
+        private int GetGapHeight(int x, int startY)
+        {
+            int depth = 0;
+            for (int i = 1; i < 10; i++)
+            {
+                if (tilemap.HasTile(new Vector3Int(x, startY + i, 0)))
+                    return depth;
+                depth++;
+            }
+            return 10;
         }
         private void ConnectNeighboursByProximity()
         {
             ConnectList(_leftNodes);
             ConnectList(_rightNodes);
         }
-
         private void ConnectList(List<Node> nodes)
         {
             foreach (Node a in nodes)
@@ -97,22 +114,30 @@ namespace LevelEditor
                 {
                     if (a == b) continue;
                     float dist = Vector2.Distance(a.transform.position, b.transform.position);
-                    float threshold = (a.NodeType == NodeType.Jump || b.NodeType == NodeType.Jump)
-                        ? jumpConnectDistance
-                        : walkConnectDistance;
-
-                    if (dist <= threshold)
+                    float maxDist = (a.NodeType == NodeType.Jump || b.NodeType == NodeType.Jump) 
+                        ? jumpConnectDistance : walkConnectDistance;
+                    if (dist > maxDist) continue;
+                    if (HasLineOfSight(a.transform.position, b.transform.position))
+                    {
                         a.Neighbours.Add(b);
+                    }
                 }
             }
         }
-        private bool IsColumnTop(int x, int y)
+        /// <summary>
+        /// Checks if node has line of sight
+        /// </summary>
+        /// <param name="start">staring node position</param>
+        /// <param name="end">node to check postion</param>
+        /// <returns>if node has line of sight</returns>
+        private bool HasLineOfSight(Vector3 start, Vector3 end)
         {
-            bool noLeft  = !tilemap.HasTile(new Vector3Int(x - 1, y, 0));
-            bool noRight = !tilemap.HasTile(new Vector3Int(x + 1, y, 0));
-            bool hasBelow = tilemap.HasTile(new Vector3Int(x, y - 1, 0));
-            return noLeft && noRight && hasBelow;
+            Vector2 direction = end - start;
+            float distance = direction.magnitude;
+            RaycastHit2D hit = Physics2D.Linecast(start, end, LayerMask.GetMask("Ground", "Default"));
+            if (!hit.collider) return true;
+            float hitDist = Vector2.Distance(start, hit.point);
+            return !(hitDist > 0.3f) || !(hitDist < distance - 0.3f);
         }
-        public void Regenerate() => GenerateNodes();
     }
 }
