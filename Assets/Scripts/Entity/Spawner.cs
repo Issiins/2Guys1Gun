@@ -1,32 +1,52 @@
-﻿using BaseScripts;
-using Entity.Enemy;
+﻿using System;
+using System.Collections;
+using BaseScripts;
 using UnityEngine;
 
 namespace Entity
 {
     public class Spawner : BaseEntity
     {
-        private float spawnRate = 1f;
-        private GameObject enemyPrefab;
-
-        public void SetSpawnrate(float rate)
+        [SerializeField] private float spawnRate = 1f;
+        [SerializeField] private GameObject enemyPrefab;
+        [Range(1,15)] 
+        [SerializeField] private int numOfEnemies;
+        private Coroutine spawnCoroutine;
+        public void StartSpawning()
         {
-            spawnRate = rate;
+            if (spawnCoroutine != null) 
+                StopSpawning(); 
+            spawnCoroutine = StartCoroutine(SpawnRoutine());
         }
-
-        public void SetEnemy(GameObject enemy)
+        public void StopSpawning()
         {
-            enemyPrefab = enemy;
+            if (spawnCoroutine == null) return;
+            StopCoroutine(spawnCoroutine);
+            spawnCoroutine = null;
         }
-
-        public float GetSpawnrate()
+        private IEnumerator SpawnRoutine()
         {
-            return spawnRate;
+            int count = 0;
+            while (count < numOfEnemies)
+            {
+                if (count == 0)
+                    yield return new WaitForSeconds(3f);
+                else
+                    yield return new WaitForSeconds(spawnRate);
+                
+                count++;
+                float randomXpos = UnityEngine.Random.Range(-1, 1);
+                float randomYpos = UnityEngine.Random.Range(0, 2);
+                Vector3 spawnPosOffset = new Vector3(randomXpos, randomYpos, 0); 
+                Instantiate(enemyPrefab, transform.position + spawnPosOffset, Quaternion.identity);
+            }
+            StopSpawning();
         }
-
-        public GameObject GetEnemyPrefab()
-        {
-            return enemyPrefab;
-        }
+        private void OnEnable()=> StartSpawning();
+        private void OnDisable() => StopSpawning();
+        public void SetSpawnrate(float rate) => spawnRate = rate;
+        public void SetEnemy(GameObject enemy) => enemyPrefab = enemy;
+        public float GetSpawnrate() => spawnRate;
+        public GameObject GetEnemyPrefab() => enemyPrefab;
     }
 }
