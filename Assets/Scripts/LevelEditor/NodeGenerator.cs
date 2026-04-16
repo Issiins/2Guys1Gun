@@ -28,7 +28,6 @@ namespace LevelEditor
         private const float CenterX = 0f;
         private readonly List<Node> _leftNodes = new();
         private readonly List<Node> _rightNodes = new();
-        public List<Node> GetNodes(Side side) => side == Side.Left ? _leftNodes : _rightNodes;
         public void GenerateNodes()
         {
             ClearExistingNodes();
@@ -114,31 +113,49 @@ namespace LevelEditor
                 {
                     if (a == b) continue;
                     float dist = Vector2.Distance(a.transform.position, b.transform.position);
-                    float maxDist = (a.NodeType == NodeType.Jump || b.NodeType == NodeType.Jump) 
+                    bool isJumpConnection = IsNodeTypeNode(a, NodeType.Jump) || IsNodeTypeNode(b, NodeType.Jump);
+                    float maxDist = isJumpConnection 
                         ? jumpConnectDistance : walkConnectDistance;
                     if (dist > maxDist) continue;
-                    if (HasLineOfSight(a.transform.position, b.transform.position))
+                    if (HasLineOfSight(a.transform.position, b.transform.position,isJumpConnection))
                     {
                         a.Neighbours.Add(b);
                     }
                 }
             }
         }
+
         /// <summary>
         /// Checks if node has line of sight
         /// </summary>
         /// <param name="start">staring node position</param>
         /// <param name="end">node to check postion</param>
+        /// <param name="isJumpConnection"></param>
         /// <returns>if node has line of sight</returns>
-        private bool HasLineOfSight(Vector3 start, Vector3 end)
+        private bool HasLineOfSight(Vector3 start, Vector3 end, bool isJumpConnection)
         {
+            if (isJumpConnection)
+                return HasJumpLineOfSight(start, end);
             Vector2 direction = end - start;
             float distance = direction.magnitude;
             var dirNormalized = direction.normalized;
             RaycastHit2D hit = Physics2D.Raycast(start,  dirNormalized, distance, LayerMask.GetMask("Ground"));
             return !hit;
         }
-
+        private bool HasJumpLineOfSight(Vector3 start, Vector3 end)
+        {
+            Vector3 midPoint = new Vector3(start.x, end.y, 0);
+            Vector2 upDir = midPoint - start;
+            RaycastHit2D hitUp = Physics2D.Raycast(start, upDir.normalized, upDir.magnitude, LayerMask.GetMask("Ground"));
+            if (hitUp) return false;
+            Vector2 acrossDir = (end - midPoint);
+            RaycastHit2D hitAcross = Physics2D.Raycast(midPoint, acrossDir.normalized, acrossDir.magnitude, LayerMask.GetMask("Ground"));
+            return !hitAcross;
+        }
+        private bool IsNodeTypeNode(Node node, NodeType type)
+        {
+            return node.NodeType == type;
+        }
         private IEnumerator StartCreatingNodes()
         {
             yield return new WaitForFixedUpdate();
