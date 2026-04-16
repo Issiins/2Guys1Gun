@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections;
 using BaseScripts;
+using Entity.Enemy;
+using Mirror;
 using UnityEngine;
 
 namespace Entity
@@ -8,7 +10,7 @@ namespace Entity
     public class Spawner : BaseEntity
     {
         [SerializeField] private float spawnRate = 1f;
-        [SerializeField] private GameObject enemyPrefab;
+        [SerializeField] private BaseEnemy enemyPrefab;
         [Range(1,15)] 
         [SerializeField] private int numOfEnemies;
         private Coroutine spawnCoroutine;
@@ -38,15 +40,16 @@ namespace Entity
                 float randomXpos = UnityEngine.Random.Range(-1, 1);
                 float randomYpos = UnityEngine.Random.Range(0, 2);
                 Vector3 spawnPosOffset = new Vector3(randomXpos, randomYpos, 0); 
-                Instantiate(enemyPrefab, transform.position + spawnPosOffset, Quaternion.identity);
+                GameObject enemy = Instantiate(enemyPrefab.gameObject, transform.position + spawnPosOffset, Quaternion.identity);
+                NetworkServer.Spawn(enemy); 
             }
             StopSpawning();
         }
         private void OnEnable()=> StartSpawning();
         private void OnDisable() => StopSpawning();
         public void SetSpawnrate(float rate) => spawnRate = rate;
-        public void SetEnemy(GameObject enemy) => enemyPrefab = enemy;
+        public void SetEnemy(BaseEnemy enemy) => enemyPrefab = enemy;
         public float GetSpawnrate() => spawnRate;
-        public GameObject GetEnemyPrefab() => enemyPrefab;
+        public GameObject GetEnemyPrefab() => enemyPrefab.gameObject;
     }
 }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using Entity;
+using Entity.Enemy;
 using JetBrains.Annotations;
 using LevelEditor.IO.Data;
 using LevelEditor.Tiles;
@@ -160,7 +161,7 @@ namespace LevelEditor.IO
                 if (spawner is null) continue;
                 spawner.SetSpawnrate(data.spawnRate);
                 spawner.GetHealthManager().UpdateMaxHealth(data.health);
-                spawner.SetEnemy(data.enemyPrefab);
+                spawner.SetEnemy(data.enemyPrefab.GetComponent<BaseEnemy>());
             }
         }
         private void LoadTiles(LevelData levelData)

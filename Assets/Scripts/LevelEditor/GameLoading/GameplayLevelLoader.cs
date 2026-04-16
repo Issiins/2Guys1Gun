@@ -3,6 +3,7 @@ using UnityEngine;
 using System.IO;
 using System.Collections.Generic;
 using Entity;
+using Entity.Enemy;
 using LevelEditor.IO;
 using LevelEditor.IO.Data;
 using LevelEditor.Tiles;
@@ -105,7 +106,7 @@ namespace LevelEditor.GameLoading
                 if (spawner != null)
                 {
                     spawner.SetSpawnrate(data.spawnRate);
-                    spawner.SetEnemy(data.enemyPrefab);
+                    spawner.SetEnemy(data.enemyPrefab.GetComponent<BaseEnemy>());
                 }
                 spawner?.GetHealthManager()?.UpdateMaxHealth(data.health);
                 NetworkServer.Spawn(instance);
