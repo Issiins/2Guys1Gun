@@ -4,6 +4,7 @@ using BaseScripts;
 using Entity.Enemy;
 using Mirror;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace Entity
 {
@@ -14,10 +15,15 @@ namespace Entity
         [Range(1,15)] 
         [SerializeField] private int numOfEnemies;
         private Coroutine spawnCoroutine;
+        private void Start()
+        {
+            StartSpawning();
+        }
         public void StartSpawning()
         {
-            if (spawnCoroutine != null) 
-                StopSpawning(); 
+            if (!isServer) return;
+            if (spawnCoroutine != null)
+                StopSpawning();
             spawnCoroutine = StartCoroutine(SpawnRoutine());
         }
         public void StopSpawning()
@@ -35,21 +41,19 @@ namespace Entity
                     yield return new WaitForSeconds(3f);
                 else
                     yield return new WaitForSeconds(spawnRate);
-                
                 count++;
-                float randomXpos = UnityEngine.Random.Range(-1, 1);
-                float randomYpos = UnityEngine.Random.Range(0, 2);
-                Vector3 spawnPosOffset = new Vector3(randomXpos, randomYpos, 0); 
-                GameObject enemy = Instantiate(enemyPrefab.gameObject, transform.position + spawnPosOffset, Quaternion.identity);
+                float randomXpos = Random.Range(-1f, 1f);
+                float randomYpos = Random.Range(0f, 2f);
+                Vector3 spawnPos = transform.position + new Vector3(randomXpos, randomYpos, 0);
+                GameObject enemy = Instantiate(enemyPrefab.gameObject, spawnPos, Quaternion.identity);
                 NetworkServer.Spawn(enemy); 
             }
-            StopSpawning();
+            spawnCoroutine = null;
         }
-        private void OnEnable()=> StartSpawning();
         private void OnDisable() => StopSpawning();
         public void SetSpawnrate(float rate) => spawnRate = rate;
         public void SetEnemy(BaseEnemy enemy) => enemyPrefab = enemy;
         public float GetSpawnrate() => spawnRate;
-        public GameObject GetEnemyPrefab() => enemyPrefab.gameObject;
+        public GameObject GetEnemyPrefab() =>enemyPrefab.gameObject;
     }
 }
