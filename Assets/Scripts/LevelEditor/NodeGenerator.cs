@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System.Collections;
+using System.Collections.Generic;
 using BaseScripts;
 using PathFinding.Nodes;
 using UnityEngine;
@@ -31,8 +32,7 @@ namespace LevelEditor
         public void GenerateNodes()
         {
             ClearExistingNodes();
-            CreateNodes();
-            ConnectNeighboursByProximity();
+            StartCoroutine(StartCreatingNodes());
         }
 
         private void ClearExistingNodes()
@@ -134,10 +134,16 @@ namespace LevelEditor
         {
             Vector2 direction = end - start;
             float distance = direction.magnitude;
-            RaycastHit2D hit = Physics2D.Linecast(start, end, LayerMask.GetMask("Ground", "Default"));
-            if (!hit.collider) return true;
-            float hitDist = Vector2.Distance(start, hit.point);
-            return !(hitDist > 0.3f) || !(hitDist < distance - 0.3f);
+            var dirNormalized = direction.normalized;
+            RaycastHit2D hit = Physics2D.Raycast(start,  dirNormalized, distance, LayerMask.GetMask("Ground"));
+            return !hit;
+        }
+
+        private IEnumerator StartCreatingNodes()
+        {
+            yield return new WaitForFixedUpdate();
+            CreateNodes();
+            ConnectNeighboursByProximity();
         }
     }
 }
