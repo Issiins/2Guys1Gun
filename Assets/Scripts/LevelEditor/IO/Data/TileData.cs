@@ -1,7 +1,7 @@
 ﻿using System;
 using LevelEditor.Tiles;
 
-namespace LevelEditor.IO
+namespace LevelEditor.IO.Data
 {
     [Serializable]
     public class TileData
