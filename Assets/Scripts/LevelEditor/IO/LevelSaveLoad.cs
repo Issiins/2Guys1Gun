@@ -9,6 +9,7 @@ using LevelEditor.IO.Data;
 using LevelEditor.Tiles;
 using UnityEngine;
 using UnityEngine.Tilemaps;
+using TileData = LevelEditor.IO.Data.TileData;
 
 namespace LevelEditor.IO
 {
@@ -16,9 +17,8 @@ namespace LevelEditor.IO
     {
         private EditorController  _editorController;
         private Tilemap _tilemap;
-        private GroundTile[] _tiles;
-        private GameObject[] _prefabs;
         private List<GameObject> _loadingPrefabs;
+        private LevelBuilder _levelBuilder;
         private LevelData _originalState;
         private string _savePath;
 
@@ -29,8 +29,7 @@ namespace LevelEditor.IO
         # region save methods        
         private void SavePrefabs(LevelData levelData)
         {
-            if (_loadingPrefabs != null)
-                _loadingPrefabs.RemoveAll(item => item is null);
+            _loadingPrefabs?.RemoveAll(item => item is null);
             LevelObject[] levelObjects = FindObjectsByType<LevelObject>(FindObjectsSortMode.None);
             foreach (LevelObject levelObject in levelObjects)
             {
@@ -65,8 +64,7 @@ namespace LevelEditor.IO
         }
         private void SaveTiles(LevelData levelData)
         {
-            BoundsInt bounds = _tilemap.cellBounds;
-            foreach (Vector3Int pos in bounds.allPositionsWithin)
+            foreach (Vector3Int pos in _tilemap.cellBounds.allPositionsWithin)
             {
                 GroundTile tile = _tilemap.GetTile<GroundTile>(pos);
                 if (tile is null) continue;
@@ -115,67 +113,11 @@ namespace LevelEditor.IO
             {
                 return;
             }
-            RemoveAllLevelObjects();
-            LoadTiles(_originalState);
-            LoadPrefabs(_originalState);
-            LoadSpawners(_originalState);
+            ApplyLevelData(_originalState);
             _loadingPrefabs?.Clear();
-        }
-        private void RemoveAllLevelObjects()
-        {
-            foreach (LevelObject obj in FindObjectsByType<LevelObject>(FindObjectsSortMode.None))
-                Destroy(obj.gameObject);
         }
         #endregion
         # region load methods
-        private void LoadPrefabs(LevelData levelData)
-        {
-            RemovePrefabs();
-            var cache = CachePrefabs(_prefabs);
-            foreach (PrefabData data in levelData.prefabs)
-            {
-                if (!cache.TryGetValue(data.prefabName, out GameObject prefab)) continue;
-                Instantiate(prefab,
-                    new Vector3(data.x, data.y, data.z),
-                    new Quaternion(data.rotX, data.rotY, data.rotZ, data.rotW));
-            }
-        }
-        private void RemovePrefabs()
-        {
-            var allLevelObjects = FindObjectsByType<LevelObject>(FindObjectsSortMode.None);
-            foreach (LevelObject old in allLevelObjects)
-                Destroy(old.gameObject);
-            _loadingPrefabs.Clear();
-        }
-        private void LoadSpawners(LevelData levelData)
-        {
-            var cache = CachePrefabs(_prefabs);
-            foreach (SpawnerData data in levelData.spawners)
-            {
-                if (!cache.TryGetValue(data.prefabName, out GameObject prefab)) continue;
-                GameObject instance = Instantiate(prefab,
-                    new Vector3(data.x, data.y, data.z),
-                    new Quaternion(data.rotX, data.rotY, data.rotZ, data.rotW));
-
-                Spawner spawner = instance.GetComponent<Spawner>();
-                if (spawner is null) continue;
-                spawner.SetSpawnrate(data.spawnRate);
-                spawner.GetHealthManager().UpdateMaxHealth(data.health);
-                spawner.SetEnemy(data.enemyPrefab.GetComponent<BaseEnemy>());
-            }
-        }
-        private void LoadTiles(LevelData levelData)
-        {
-            _tilemap.ClearAllTiles();
-            var cachedTiles = CacheTiles();
-            foreach (TileData tileData in levelData.tiles)
-            {
-                GroundTile tile = cachedTiles[tileData.tileID];
-                if (tile is null) continue;
-                _tilemap.SetTile(new Vector3Int(tileData.x, tileData.y, 0), tile);
-            }
-        }
-
         private void LoadWorldBounds(LevelData levelData)
         {
             LevelSettings.Width = levelData.worldBounds.x;
@@ -190,26 +132,8 @@ namespace LevelEditor.IO
                 return;
             string json = File.ReadAllText(loadPath);
             LevelData levelData = JsonUtility.FromJson<LevelData>(json);
-            LoadTiles(levelData);
-            LoadPrefabs(levelData);
-            LoadSpawners(levelData);
+            ApplyLevelData(levelData);
             LoadWorldBounds(levelData);
-        }
-        #endregion
-        #region cache methods
-        private Dictionary<string, GroundTile> CacheTiles()
-        {
-            var tileCache = new Dictionary<string, GroundTile>();
-            foreach (GroundTile tile in _tiles) 
-                tileCache.TryAdd(tile.tileID, tile);
-            return tileCache;
-        }
-        private Dictionary<string, GameObject> CachePrefabs(GameObject[] prefabs)
-        {
-            var cache = new Dictionary<string, GameObject>();
-            foreach (GameObject prefab in prefabs)
-                cache.TryAdd(prefab.name, prefab);
-            return cache;
         }
         #endregion
         private string PathBuilder(string path)
@@ -220,12 +144,25 @@ namespace LevelEditor.IO
                 Directory.CreateDirectory(saveBase);
             return Path.Combine(saveBase, path + fileEnd);
         }
+        private void ApplyLevelData(LevelData levelData)
+        {
+            DestroyAllLevelObjects();
+            _levelBuilder.ClearTiles();
+            _levelBuilder.PlaceTiles(levelData.tiles);
+            _levelBuilder.BuildPrefabs(levelData.prefabs);
+            _levelBuilder.BuildSpawners(levelData.spawners);
+        }
+        private void DestroyAllLevelObjects()
+        {
+            foreach (LevelObject obj in FindObjectsByType<LevelObject>(FindObjectsSortMode.None))
+                Destroy(obj.gameObject);
+            _loadingPrefabs?.Clear();
+        }
         public void InitSaveLoad(Tilemap tilemap, GroundTile[] tiles, GameObject[] prefabs, List<GameObject> placedPrefabs)
         {
             this._tilemap = tilemap;
-            this._tiles = tiles;
-            this._prefabs = prefabs;
             _loadingPrefabs = placedPrefabs;
+            _levelBuilder = new LevelBuilder(tilemap, tiles, prefabs);
         }
     }
 }
