@@ -105,6 +105,7 @@ namespace LevelEditor.GameLoading
             _levelBuilder.ClearTiles();
             _levelBuilder.PlaceTiles(levelData.tiles);
             SetupDividedWorldBorders(levelData.worldBounds.x, levelData.worldBounds.y);
+            SetWall();
             nodeGenerator?.GenerateNodes();
             OnClientLevelLoaded?.Invoke();
         }
@@ -125,7 +126,7 @@ namespace LevelEditor.GameLoading
         {
             _levelBuilder.ClearTiles();
             foreach (var netObj in FindObjectsByType<LevelObject>(FindObjectsSortMode.None))
-                if (netObj != null && netObj.gameObject.scene.IsValid())
+                if (netObj is not null && netObj.gameObject.scene.IsValid())
                     NetworkServer.Destroy(netObj.gameObject);
         }
         private void SetWall()
