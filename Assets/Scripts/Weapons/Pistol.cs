@@ -25,8 +25,14 @@ namespace Weapons
             if (!hit) return;
             _shotObject = hit.collider.GetComponent<BaseEntity>();
             // Tell the entity it was hit by this weapon
-            // TODO Add bullet particles
             _shotObject?.TakeDamageFromSource(Owner.GetComponent<NetworkIdentity>());
+        }
+        protected override void LinePrediction()
+        {
+            Vector3 start = shootingPosition.position;
+            Vector3 dir = Direction.x * shootingPosition.right;
+            Vector2 end = (Vector2)start + (Vector2)dir * bulletRange;
+            BulletLineEffect.Shoot(start, end);
         }
     }
 }

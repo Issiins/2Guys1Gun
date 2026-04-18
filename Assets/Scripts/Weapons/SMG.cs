@@ -31,12 +31,17 @@ namespace Weapons
             RpcShowBulletEffect(start, hit ? hit.point : start + shootingDirection * bulletRange);
             if (!hit) return;
             _shotObject = hit.collider.GetComponent<BaseEntity>();
-            // Tell the entity it was hit by this weapon
             _shotObject?.TakeDamageFromSource(Owner.GetComponent<NetworkIdentity>());
         }
         [ClientRpc]
-        public void RpcShowBulletEffect(Vector2 start, Vector2 end)
+        protected override void LinePrediction()
         {
+            Vector3 start = shootingPosition.position;
+            Vector3 dir = Direction.x * shootingPosition.right;
+            dir.y += UnityEngine.Random.Range(-shootingRandomness, shootingRandomness);
+            Vector2 end = (Vector2)start + (Vector2)dir * bulletRange;
+            RaycastHit2D hit = Physics2D.Raycast(start, dir, bulletRange, LayerMask.GetMask("Enemy"));
+            if (hit) end = hit.point;
             BulletLineEffect.Shoot(start, end);
         }
     }

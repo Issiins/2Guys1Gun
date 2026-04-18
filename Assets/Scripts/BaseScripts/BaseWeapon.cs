@@ -45,6 +45,7 @@ namespace BaseScripts
             UpdateDirection();
         }
         protected abstract void Shoot();
+        protected abstract void LinePrediction();
         private void Reload()
         {
             BulletCount = magazineSize;
@@ -65,7 +66,11 @@ namespace BaseScripts
         {
             CmdUpdateDirection(_playerObjectTransform.localScale);
         }
-        
+        [Command]
+        private void CmdShoot()
+        {
+            Shoot();
+        }
         [Command]
         private void CmdUpdateDirection(Vector3 direction)
         {
@@ -75,7 +80,6 @@ namespace BaseScripts
         {
             return fireRate > 0;
         }
-
         private void HandleShootingInput(bool inputPressed, bool inputHeld)
         {
             CmdHandleShootingInput(inputPressed, inputHeld);
@@ -83,19 +87,12 @@ namespace BaseScripts
         [Command]
         private void CmdHandleShootingInput(bool inputPressed, bool inputHeld)
         {
-            if (_isInTranfer)
-            {
-                return; 
-            }
-            if (!IsAutomatic() && inputPressed) 
-            {
-                Shoot();
-            }
-            else if (IsAutomatic() && inputHeld && Time.time >= _nextFireTime)
-            {
-                Shoot();
+            if ((IsAutomatic() || !inputPressed) &&
+                (!IsAutomatic() || !inputHeld || !(Time.time >= _nextFireTime))) return;
+            CmdShoot();
+
+            if (IsAutomatic())
                 _nextFireTime = Time.time + 1f / fireRate;
-            }
         }
         protected bool TryReload()
         {
@@ -150,6 +147,11 @@ namespace BaseScripts
             transform.SetParent(slot.transform);
             transform.localPosition = Vector3.zero;
             transform.localRotation = Quaternion.identity;
+        }
+        [ClientRpc]
+        public void RpcShowBulletEffect(Vector2 start, Vector2 end)
+        {
+            LinePrediction();
         }
     }
 }

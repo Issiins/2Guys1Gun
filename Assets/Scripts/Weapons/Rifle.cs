@@ -23,6 +23,14 @@ namespace Weapons
             _shotObject?.TakeDamageFromSource(Owner.GetComponent<NetworkIdentity>());
         }
 
+        protected override void LinePrediction()
+        {
+            Vector3 start = shootingPosition.position;
+            Vector3 dir = Direction.x * shootingPosition.right;
+            Vector2 end = (Vector2)start + (Vector2)dir * bulletRange;
+            BulletLineEffect.Shoot(start, end);
+        }
+
         private void Awake()
         {
             _render = GetComponent<GameObject>();
