@@ -5,6 +5,7 @@ using System.Linq;
 using System.Net;
 using BaseScripts;
 using Entity.Enemy.States;
+using LevelEditor;
 using NUnit.Framework;
 using PathFinding;
 using PathFinding.Nodes;
@@ -47,11 +48,19 @@ namespace Entity.Enemy
             DamageSourceAdapter = GetComponent<EnemyDamageSourceAdapter>();
             InitGrid();
             InitTargetPlayer();
+            InitStats();
+            //NodeGenerator.OnNodesGenerated += RefreshNodes;
         }
+
+        private void RefreshNodes()
+        {
+            InitGrid();
+            InitNodes();
+        }
+
         protected virtual void Start()
         {
-            InitNodes();
-            InitStats();
+            RefreshNodes();
             StartCoroutine(StartPathfindingRoutine());
             groundCheck = GetComponentInChildren<Grounded>(); // TODO Add memory clean up to restart level
         }
@@ -183,7 +192,7 @@ namespace Entity.Enemy
         protected Node FindClosestNode(Transform target)
         {
             if(_nodes == null || _nodes.Length == 0) return null; 
-            return _nodes.OrderBy(node => Vector3.Distance(node.transform.position, target.position)).FirstOrDefault();
+            return _nodes.Where(node => node != null).OrderBy(node => Vector3.Distance(node.transform.position, target.position)).FirstOrDefault();
         }
         void InitStats()
         {

@@ -18,6 +18,7 @@ namespace LevelEditor.GameLoading
         [SerializeField] private Tilemap _tilemap;
         [SerializeField] private GroundTile[] _availableTiles;
         [SerializeField] private GameObject[] _availablePrefabs;
+        [SerializeField] private BaseEnemy[] _availableEnemies;
         [SerializeField] private GameObject midWall;
 
         [Header("Scene References")]
@@ -36,7 +37,7 @@ namespace LevelEditor.GameLoading
         public static System.Action<GameplayLevelLoader> OnLoaderReady;
         private void Awake()
         {
-            _levelBuilder = new LevelBuilder(_tilemap, _availableTiles, _availablePrefabs);
+            _levelBuilder = new LevelBuilder(_tilemap, _availableTiles, _availablePrefabs, _availableEnemies);
         }
         private void Start()
         {

@@ -34,6 +34,7 @@ namespace LevelEditor.IO
             foreach (LevelObject levelObject in levelObjects)
             {
                 if (levelObject is null) continue;
+                if(levelObject.gameObject.GetComponent<Spawner>()) continue;
                 GameObject instance = levelObject.gameObject;
                 Transform t = instance.transform;
                 levelData.prefabs.Add(new PrefabData
@@ -56,9 +57,10 @@ namespace LevelEditor.IO
                     x = t.position.x, y = t.position.y, z = t.position.z,
                     rotX = t.rotation.x, rotY = t.rotation.y,
                     rotZ = t.rotation.z, rotW = t.rotation.w,
-                    spawnRate = spawner.GetSpawnrate(),
+                    spawnRate = 1f,
                     health = spawner.GetHealthManager().GetMaxHealth(),
-                    enemyPrefab = spawner.GetEnemyPrefab()
+                    numOfEnemies = 3,
+                    enemyPrefabName = spawner.GetEnemyPrefab().name
                 });
             }
         }

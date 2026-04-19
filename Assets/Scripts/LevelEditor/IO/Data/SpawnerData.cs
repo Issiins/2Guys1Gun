@@ -9,6 +9,7 @@ namespace LevelEditor.IO.Data
     {
         public float spawnRate;
         public float health;
-        public GameObject enemyPrefab;
+        public int numOfEnemies = 5;
+        public string enemyPrefabName;
     }
 }
