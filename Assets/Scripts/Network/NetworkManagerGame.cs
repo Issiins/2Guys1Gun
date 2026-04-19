@@ -14,6 +14,7 @@ namespace Network
     public class NetworkManagerGame : NetworkRoomManager
     {
         [SerializeField] private BaseWeapon gunPrefab;
+        [SerializeField] private float gameStartDelay = 1.0f;
 
         private List<WeaponTransfer> _playersWeaponTransfer = new();
         private List<GameObject> _players = new();
@@ -37,7 +38,6 @@ namespace Network
         }
         private void HandleLoaderReady(GameplayLevelLoader loader)
         {
-            Debug.Log($"[HandleLoaderReady] pendingLevelName: '{_pendingLevelName}' loader: {loader}");
             if (!string.IsNullOrEmpty(_pendingLevelName))
             {
                 loader.LoadLevel(_pendingLevelName);
@@ -51,11 +51,7 @@ namespace Network
         public override void OnServerSceneChanged(string sceneName)
         {
             base.OnServerSceneChanged(sceneName);
-            Debug.Log($"[OnServerSceneChanged] scene: {sceneName} | GameplayScene: {GameplayScene}");
             if (sceneName != GameplayScene) return;
-
-            _pendingLevelName = "NewLevel";
-            Debug.Log($"[OnServerSceneChanged] pendingLoader: {_pendingLoader}");
 
             if (_pendingLoader != null)
             {
@@ -94,7 +90,16 @@ namespace Network
         
         public void StartGame()
         {
+            Invoke(nameof(LoadSceneOnServer), gameStartDelay);
+        }
+
+        private void LoadSceneOnServer()
+        {
             ServerChangeScene(GameplayScene);
+        }
+        public void SetPendingLevel(string levelName)
+        {
+            _pendingLevelName = levelName;
         }
         public override void OnRoomServerPlayersReady(){} // override, so the game won't start immediatly after both players are ready.
     }

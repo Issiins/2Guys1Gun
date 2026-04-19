@@ -1,4 +1,7 @@
-﻿using Mirror;
+﻿using System.IO;
+using Game;
+using Mirror;
+using TMPro;
 using UnityEngine;
 
 namespace Network.UI
@@ -6,6 +9,8 @@ namespace Network.UI
     public class StartGame : MonoBehaviour
     {
         [SerializeField] private NetworkManagerGame networkManager;
+        [SerializeField] private TMP_InputField mapInputField;
+        [SerializeField] private Message errorMessage;
 
         public void Start()
         {
@@ -15,6 +20,20 @@ namespace Network.UI
         {
             if (!NetworkServer.active) return;
             if(!networkManager.allPlayersReady) return;
+            
+            string levelName = mapInputField.text.Trim();
+            if (string.IsNullOrEmpty(levelName))
+            {
+                errorMessage.Show("[Warning] Level input is empty");
+                return;
+            }
+            string levelPath = Path.Combine(Application.dataPath, "Levels", levelName + ".json");
+            if (!File.Exists(levelPath))
+            {
+                errorMessage.Show("[Warning] Level doesn't exist in the Level Folder");
+                return;
+            }
+            networkManager.SetPendingLevel(levelName);
             networkManager.StartGame();
         } 
     }

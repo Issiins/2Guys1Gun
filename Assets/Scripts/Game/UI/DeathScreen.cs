@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 namespace Game
 {
-    public class DeathScreen : MonoBehaviour
+    public class DeathScreen : MonoBehaviour, IUIWindow
     {
         [SerializeField] private Button voteRestartButton;
         [SerializeField] private Button backToLobbyButton;
@@ -13,7 +13,6 @@ namespace Game
         [SerializeField] private Sprite[] numberSprites;
         [SerializeField] private GameObject countdownPanel;
         [SerializeField] private Image countdownImage;
-
         public static DeathScreen Instance;
         
         private void Awake()
@@ -34,6 +33,8 @@ namespace Game
         {
             gameObject.SetActive(false);
         }
+        public void Show(string message) { }
+        public bool IsVisible => gameObject.activeSelf;
 
         public void ShowCountdown()
         {
