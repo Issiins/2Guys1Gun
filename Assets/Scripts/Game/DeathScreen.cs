@@ -1,0 +1,59 @@
+﻿using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+namespace Game
+{
+    public class DeathScreen : MonoBehaviour
+    {
+        [SerializeField] private Button voteRestartButton;
+        [SerializeField] private Button backToLobbyButton;
+        [SerializeField] private Image numberOfVotesImage;
+        [SerializeField] private Sprite[] numberSprites;
+        [SerializeField] private GameObject countdownPanel;
+        [SerializeField] private Image countdownImage;
+
+        public static DeathScreen Instance;
+        
+        private void Awake()
+        {
+            Instance = this;
+            gameObject.SetActive(false);
+        }
+
+        public void Show()
+        {
+            gameObject.SetActive(true);
+            countdownPanel.SetActive(false);
+            voteRestartButton.interactable = true;
+            numberOfVotesImage.sprite = numberSprites[0];
+        }
+
+        public void Hide()
+        {
+            gameObject.SetActive(false);
+        }
+
+        public void ShowCountdown()
+        {
+            countdownPanel.SetActive(true);
+            countdownImage.sprite = numberSprites[3];
+        }
+
+        public void UpdateVoteCount(int count)
+        {
+            if (count >= 0 && count < numberSprites.Length)
+                numberOfVotesImage.sprite = numberSprites[count];
+        }
+
+        public void UpdateCountdown(int value)
+        {
+            if (value > 0 && value < numberSprites.Length)
+                countdownImage.sprite = numberSprites[value];
+        }
+
+        public void OnVoteRestartClicked() => DeathScreenManager.Instance?.OnVoteRestartClicked();
+        public void OnBackToLobbyClicked() => DeathScreenManager.Instance?.OnBackToLobbyClicked();
+    }
+}

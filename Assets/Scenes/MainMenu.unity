@@ -561,6 +561,7 @@ MonoBehaviour:
   - {fileID: 7603537617413656546, guid: b488bb5f1aae69b46a68da42751360c5, type: 3}
   - {fileID: 1025901165370865897, guid: 79d5649988f1b624c81d6669221ee43b, type: 3}
   - {fileID: 2063870929749681306, guid: e0f0a29c98ee8ac4dbbc14d3dc21e129, type: 3}
+  - {fileID: 8611797035198195228, guid: 97f64c1b3df171545861cb44fc16a7d4, type: 3}
   snapshotSettings:
     bufferTimeMultiplier: 2
     bufferLimit: 32
@@ -583,6 +584,7 @@ MonoBehaviour:
   _allPlayersReady: 0
   clientIndex: 0
   gunPrefab: {fileID: 2797844781478551453, guid: 5fcd3840758885e4098a09594e548b6c, type: 3}
+  gameStartDelay: 1.5
 --- !u!114 &914182800
 MonoBehaviour:
   m_ObjectHideFlags: 0

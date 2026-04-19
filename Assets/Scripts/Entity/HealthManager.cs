@@ -10,6 +10,7 @@ namespace Entity
         [SerializeField] private float maxHealth = 100f;
         [SerializeField] private float shieldAmount = 0f;
         [SerializeField] private bool isInvincible = false;
+        public event Action OnDeath;
         [Server]
         public void TakeDamage(float damage) 
         { 
@@ -28,47 +29,30 @@ namespace Entity
         }
         private void OnHealthChanged(float oldValue, float newValue)
         {
+            if (!isServer) return;
             if (newValue <= 0)
                 Kill();
         }
+        [Server]
         public void Kill() 
-        { 
-            Destroy(gameObject); 
+        {
+            OnDeath?.Invoke();
         }
         public void UpdateMaxHealth(float health) 
         { 
             maxHealth = health; 
         }
-        public float SetDuration(float amount) 
-        { 
-            return amount; 
-        }
-        public float GetShieldAmount() 
-        { 
-            return shieldAmount; 
-        }
-        public void RemoveShield(float amount) 
-        { 
-            shieldAmount = Mathf.Max(0, shieldAmount - amount); 
-        }
-        public bool IsInvincible() 
-        { 
-            return isInvincible; 
-        }
-    
+        public float SetDuration(float amount) => amount;
+        public float GetShieldAmount() => shieldAmount;
+        public void RemoveShield(float amount) => shieldAmount = Mathf.Max(0, shieldAmount - amount);
+        public bool IsInvincible() => isInvincible;
         public void SetInvincible(float duration) 
         { 
             isInvincible = true;
             Invoke(nameof(ResetInvincibility), duration);
         }
-    
-        private void ResetInvincibility() 
-        { 
-            isInvincible = false; 
-        }
-        public float GetMaxHealth()
-        {
-            return maxHealth;
-        }
+        private void ResetInvincibility() => isInvincible = false;
+
+        public float GetMaxHealth() => maxHealth;
     }
 }

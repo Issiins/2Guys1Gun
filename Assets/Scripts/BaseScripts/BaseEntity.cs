@@ -18,9 +18,9 @@ namespace BaseScripts
         [Header("Max stats")]
         [SerializeField] protected MaxStats maxStats;
         private DamageCalculator _damageCalculator;
-        private HealthManager _healthManager;
+        protected HealthManager _healthManager;
         public Rigidbody2D Rigidbody { get; private set; }
-        public SpriteRenderer SpriteRenderer {get; private set;}
+        public SpriteRenderer SpriteRenderer { get; private set; }
         [CanBeNull] public Animator Animator { get; private set; }
         protected virtual void Awake()
         {
@@ -30,6 +30,17 @@ namespace BaseScripts
             Animator = GetComponent<Animator>();
             _damageCalculator = new DamageCalculator(_healthManager); 
         }
+        public override void OnStartServer()
+        {
+            base.OnStartServer();
+            _healthManager.OnDeath += OnDeath;
+        }
+        [Server]
+        protected virtual void OnDeath()
+        {
+            NetworkServer.Destroy(gameObject);
+        }
+
         public void TakeDamageFromSource(NetworkIdentity attackerID)
         {
             CmdTakeDamageFromSource(attackerID);
@@ -43,10 +54,8 @@ namespace BaseScripts
 
         protected virtual void FixedUpdate()
         {
-            Rigidbody.AddForce(Physics2D.gravity*gravityMultiplier, ForceMode2D.Force);
+            Rigidbody.AddForce(Physics2D.gravity * gravityMultiplier, ForceMode2D.Force);
         }
-        public HealthManager GetHealthManager(){
-            return _healthManager;
-        }
+        public HealthManager GetHealthManager() => _healthManager;
     }
 }
