@@ -149,7 +149,7 @@ namespace BaseScripts
             transform.localRotation = Quaternion.identity;
         }
         [ClientRpc]
-        public void RpcShowBulletEffect(Vector2 start, Vector2 end)
+        protected void RpcShowBulletEffect()
         {
             LinePrediction();
         }

@@ -41,7 +41,11 @@ namespace PlayerScripts
         private void OnDisable()
         {
             if (!isLocalPlayer || _actionMap == null) return;
-            _actionMap.Disable();
+            DisableInput();
         }
+
+        public void DisableInput() => _actionMap?.Disable();
+        public void EnableInput() => _actionMap?.Enable();
+        
     }
 }

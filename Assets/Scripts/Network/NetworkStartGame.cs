@@ -5,6 +5,7 @@ using Mirror;
 using PlayerScripts;
 using BaseScripts;
 using Entity.Enemy;
+using Game;
 using LevelEditor.GameLoading;
 using Unity.VisualScripting;
 
@@ -17,7 +18,6 @@ namespace Network
         private NetworkCamera _camera;
         private WorldBounds _leftWorldBounds;
         private WorldBounds _rightWorldBounds;
-        private bool _isInGameplayScene = false;
 
         private void Awake()
         {
@@ -27,7 +27,6 @@ namespace Network
         }
         private void OnEnable()
         {
-            _isInGameplayScene = false;
             _leftWorldBounds = null;
             _rightWorldBounds = null;
             GameplayLevelLoader.OnClientLevelLoaded += OnClientLevelReady;
@@ -38,7 +37,6 @@ namespace Network
         }
         public void OnGameplaySceneLoaded() 
         {
-            _isInGameplayScene = true;
             FindWorldBorderObjects();
         }
         private void FindWorldBorderObjects()
@@ -56,13 +54,11 @@ namespace Network
         public void HandlePlayerSpawn(NetworkConnectionToClient conn, GameObject gamePlayer, List<GameObject> players, List<WeaponTransfer> weaponTransfers)
         {
             var (spawnPoint, camera) = GetSpawnData(players.Count);
-            // position the already-spawned player
             gamePlayer.transform.position = spawnPoint.position;
             gamePlayer.transform.rotation = spawnPoint.rotation;
             players.Add(gamePlayer);
-            camera.SetTarget(gamePlayer.transform);
             NetworkServer.Spawn(gamePlayer, conn);
-            
+            camera.SetTarget(gamePlayer.transform);
             WeaponTransfer weaponTransfer = gamePlayer.GetComponentInChildren<WeaponTransfer>();
             if (weaponTransfer is null) return;
 
@@ -101,16 +97,14 @@ namespace Network
             weaponTransfers[0].SetWeaponSlot(weaponTransfers[1]);
             weaponTransfers[1].SetWeaponSlot(weaponTransfers[0]);
         }
-        public void TryAssignCameras()
+        private void TryAssignCameras()
         {
             StartCoroutine(AssignCamerasCoroutine());
         }
         private IEnumerator AssignCamerasCoroutine()
         {
-            while (!_camera.TryAssignCamerasToPlayers())
-            {
-                yield return new WaitForSeconds(0.5f);
-            }
+            yield return new WaitForSeconds(0.3f);
+            yield return new WaitUntil(() => _camera.TryAssignCamerasToPlayers());
         }
         public void OnServerLevelReady()
         {
@@ -132,5 +126,22 @@ namespace Network
             if (_rightWorldBounds != null)
                 _sceneHandler.RightCamera.SetBounds(_rightWorldBounds);
         }
+        public void RestartGame()
+        {
+            if (!NetworkServer.active) return;
+            var loader = FindFirstObjectByType<GameplayLevelLoader>();
+            loader?.LoadLevel("TestSync");
+            // Revive players
+            foreach (var player in FindObjectsByType<Player>(FindObjectsSortMode.None))
+                player.RpcRevive();
+    
+            DeathScreenManager.Instance?.RpcHideDeathScreen();
+        }
+        public void ReturnToLobby()
+        {
+            if (!NetworkServer.active) return;
+            _manager.ServerChangeScene(_manager.RoomScene);
+        }
+
     }
 }

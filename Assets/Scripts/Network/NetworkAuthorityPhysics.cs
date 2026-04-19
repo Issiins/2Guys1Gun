@@ -2,16 +2,15 @@
 using UnityEngine;
 namespace Network
 {
-    [RequireComponent(typeof(NetworkIdentity))/*, typeof(NetworkRigidbodyReliable2D))*/]
+    [RequireComponent(typeof(NetworkIdentity), typeof(NetworkTransformUnreliable))]
     public class NetworkAuthorityPhysics : NetworkBehaviour
     {
-        [SerializeField] private float delayBeforeAssign = 0.4f; // important
+        [SerializeField] private float delayBeforeAssign = 0.4f;
 
         public override void OnStartServer()
         {
             base.OnStartServer();
-
-            // Delay the assignment so players are fully ready
+            
             Invoke(nameof(AssignAuthority), delayBeforeAssign);
         }
 
@@ -39,18 +38,7 @@ namespace Network
             if (target != null)
             {
                 GetComponent<NetworkIdentity>().AssignClientAuthority(target);
-                Debug.Log($"[Server] ✓ Gave authority → {gameObject.name} (X={x:F1})");
             }
-            else
-            {
-                Debug.LogWarning($"[Server] ✗ Still no client for {gameObject.name} at X={x:F1}");
-            }
-        }
-
-        public override void OnStartAuthority()
-        {
-            base.OnStartAuthority();
-            Debug.Log($"[CLIENT] I HAVE AUTHORITY on {gameObject.name} | X={transform.position.x:F1}");
         }
     }
 }

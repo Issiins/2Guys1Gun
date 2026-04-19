@@ -28,7 +28,7 @@ namespace Weapons
             shootingDirection.y = randomOffset;
             
             var hit = Physics2D.Raycast(shootingPosition.position, shootingDirection, bulletRange, LayerMask.GetMask("Enemy"));
-            RpcShowBulletEffect(start, hit ? hit.point : start + shootingDirection * bulletRange);
+            RpcShowBulletEffect();
             if (!hit) return;
             _shotObject = hit.collider.GetComponent<BaseEntity>();
             _shotObject?.TakeDamageFromSource(Owner.GetComponent<NetworkIdentity>());
