@@ -138,7 +138,7 @@ namespace LevelEditor.IO
             LoadWorldBounds(levelData);
         }
         #endregion
-        private string PathBuilder(string path)
+        public string PathBuilder(string path)
         {
             string saveBase = Path.Combine(Application.dataPath, "Levels");
             string fileEnd = ".json";

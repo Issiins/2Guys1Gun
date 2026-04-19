@@ -3,61 +3,68 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+
 namespace Game
 {
-    public class Message : MonoBehaviour, IUIWindow
+    public abstract class Message : MonoBehaviour, IUIWindow
     {
-        [SerializeField] private Sprite[] frames;
-        [SerializeField] private float frameRate = 8f;
-        [SerializeField] private float displayTime = 3f;
-        private Image _image;
-        private Coroutine _animationCoroutine;
-        private TMP_Text _messageText;
-        private void Awake()
+        [Header("Animation Settings")]
+        [SerializeField] protected Sprite[] frames;
+        [SerializeField] protected float frameRate = 8f;
+        [Header("General Settings")]
+        [SerializeField] protected float displayTime = 3f;
+        protected Image image;
+        protected TMP_Text messageText;
+        protected Coroutine animationCoroutine;
+        public virtual void Awake()
         {
-            _image = GetComponent<Image>();
-            _messageText = GetComponentInChildren<TMP_Text>();
+            image = GetComponent<Image>();
+            messageText = GetComponentInChildren<TMP_Text>();
             gameObject.SetActive(false);
         }
-        public void Show() => Show("");
-        public void Show(string message)
+        public virtual void Show() => Show("");
+        public virtual void Show(string message)
         {
-            if (_messageText != null)
-                _messageText.text = message;
+            if (messageText != null)
+                messageText.text = message;
             gameObject.SetActive(true);
             StartAnimation();
-            CancelInvoke(nameof(Hide));
-            Invoke(nameof(Hide), displayTime);
+            AutoHide();
         }
-        private void StartAnimation()
+        protected virtual void StartAnimation()
         {
-            if (_animationCoroutine != null)
-                StopCoroutine(_animationCoroutine);
+            if (animationCoroutine != null)
+                StopCoroutine(animationCoroutine);
 
-            _animationCoroutine = StartCoroutine(AnimateFrames());
+            animationCoroutine = StartCoroutine(AnimateFrames());
         }
-        private IEnumerator AnimateFrames()
+        protected virtual IEnumerator AnimateFrames()
         {
-            if (frames == null || frames.Length == 0 || _image == null)
+            if (frames == null || frames.Length == 0 || image == null)
                 yield break;
-
             int index = 0;
             while (gameObject.activeSelf)
             {
-                _image.sprite = frames[index];
+                image.sprite = frames[index];
                 index = (index + 1) % frames.Length;
                 yield return new WaitForSeconds(1f / frameRate);
             }
         }
-        public void Hide()
+        protected virtual void AutoHide()
         {
-            if (_animationCoroutine != null)
+            CancelInvoke(nameof(Hide));
+            if (displayTime > 0f)
+                Invoke(nameof(Hide), displayTime);
+        }
+        public virtual void Hide()
+        {
+            if (animationCoroutine != null)
             {
-                StopCoroutine(_animationCoroutine);
-                _animationCoroutine = null;
+                StopCoroutine(animationCoroutine);
+                animationCoroutine = null;
             }
             gameObject.SetActive(false);
         }
-        public bool IsVisible => gameObject.activeSelf;
+        public virtual bool IsVisible => gameObject.activeSelf;
     }
 }

@@ -10,7 +10,7 @@ namespace Network.UI
     {
         [SerializeField] private NetworkManagerGame networkManager;
         [SerializeField] private TMP_InputField mapInputField;
-        [SerializeField] private Message errorMessage;
+        [SerializeField] private PlainMessage errorPlainMessage;
 
         public void Start()
         {
@@ -24,13 +24,13 @@ namespace Network.UI
             string levelName = mapInputField.text.Trim();
             if (string.IsNullOrEmpty(levelName))
             {
-                errorMessage.Show("[Warning] Level input is empty");
+                errorPlainMessage.Show("[Warning] Level input is empty");
                 return;
             }
             string levelPath = Path.Combine(Application.dataPath, "Levels", levelName + ".json");
             if (!File.Exists(levelPath))
             {
-                errorMessage.Show("[Warning] Level doesn't exist in the Level Folder");
+                errorPlainMessage.Show("[Warning] Level doesn't exist in the Level Folder");
                 return;
             }
             networkManager.SetPendingLevel(levelName);

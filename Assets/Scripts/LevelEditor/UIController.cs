@@ -1,4 +1,6 @@
-﻿using LevelEditor.IO;
+﻿using System.IO;
+using Game;
+using LevelEditor.IO;
 using LevelEditor.Tiles;
 using UnityEngine;
 using TMPro;
@@ -22,6 +24,10 @@ namespace LevelEditor
         [SerializeField] private TMP_InputField loadPathInput;
         [SerializeField] private SelectionButton[] tileButtons;
         [SerializeField] private SelectionButton[] prefabButtons;
+
+        [Header("Message Windows")] 
+        [SerializeField] private PlainMessage plainMessage;
+        [SerializeField] private ConfirmMessage confirmMessage;
         private LevelSaveLoad _levelSaveLoad;
         private EditorController _controller;
         private bool _isInWindowMode;
@@ -54,11 +60,37 @@ namespace LevelEditor
         }
         public void OnClickSaveButton()
         {
-            _levelSaveLoad.SaveLevel(savePathInput.text);
-            ExitWindowMode();
+            var levelName = savePathInput.text;
+            if (string.IsNullOrEmpty(levelName))
+            {
+                plainMessage.Show("[Warning] Please enter level name");
+                return;
+            }
+            var fullPath= _levelSaveLoad.PathBuilder(levelName);
+            if (File.Exists(fullPath))
+            {
+                confirmMessage.Show("[Warning] The level file already exists. Do you want to overwrite it?", 
+                    () => SaveConfirmed(levelName));
+            }
+            else
+            {
+                SaveConfirmed(fullPath);
+            }
         }
         public void OnClickLoadButton()
         {
+            var levelName = loadPathInput.text;
+            if (string.IsNullOrEmpty(levelName))
+            {
+                plainMessage.Show("[Warning] Please enter level name");
+                return;
+            }
+            var fullPath = _levelSaveLoad.PathBuilder(levelName);
+            if (!File.Exists(fullPath))
+            {
+                plainMessage.Show($"[Warning] File '{levelName}' does not exist.");
+                return;
+            }
             _levelSaveLoad.LoadLevel(loadPathInput.text);
             ExitWindowMode();
         }
@@ -75,7 +107,12 @@ namespace LevelEditor
             loadWindowUI.SetActive(false);
             bottomPanel.SetActive(true);
         }
-        
+        private void SaveConfirmed(string fileName)
+        {
+            _levelSaveLoad.SaveLevel(fileName);
+            plainMessage.Show("Level was saved successfully");
+            ExitWindowMode();
+        }
         public void SetActivePanel(bool active) => bottomPanel.SetActive(active);
     }
 }
