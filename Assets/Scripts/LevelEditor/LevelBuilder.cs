@@ -68,7 +68,6 @@ namespace LevelEditor
                 if (spawner != null)
                 {
                     BaseEnemy enemy = _availableEnemies.Length > 0 ? _availableEnemies[0] : null; // force first enemy
-                    Debug.Log($"[BuildSpawners] Initializing spawner with enemy = {(enemy != null ? enemy.name : "NULL")}");
                     spawner.InitializeSpawner(data.spawnRate, enemy, data.numOfEnemies);
 
                     spawner.GetHealthManager()?.UpdateMaxHealth(data.health);
@@ -81,21 +80,16 @@ namespace LevelEditor
         {
             if (string.IsNullOrEmpty(enemyName))
             {
-                Debug.LogError("enemyPrefabName is empty or null!");
                 return null;
             }
-
-            Debug.Log($"[LevelBuilder] Looking for enemy: '{enemyName}' | Available enemies count: {_availableEnemies.Length}");
+            
             foreach (var enemy in _availableEnemies)
             {
                 if (enemy != null && enemy.name == enemyName)
                 {
-                    Debug.Log($"[LevelBuilder] ✅ FOUND enemy: {enemy.name}");
-                    Debug.Log(enemy.gameObject.name);
                     return enemy;
                 }
             }
-            Debug.LogError($"[LevelBuilder] ❌ Enemy '{enemyName}' NOT FOUND in availableEnemies array!");
             return null;
         }
         public void ClearTiles() => _tilemap.ClearAllTiles();

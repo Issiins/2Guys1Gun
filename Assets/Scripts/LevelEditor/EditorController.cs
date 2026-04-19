@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using Game;
 using LevelEditor.IO;
 using LevelEditor.IO.Data;
 using LevelEditor.Tiles;
@@ -16,14 +17,13 @@ namespace LevelEditor
         [SerializeField] private EditorInputHandler input;
         [SerializeField] private WorldBounds worldBounds;
         [SerializeField] private GameObject middleWallPrefab;
-
+        [SerializeField] private PlainMessage plainMessage;
         private readonly List<GameObject> _placedPrefabs = new();
-
         private int _selectedIndex = -1;
         private bool _isTileMode = true;
-        private LevelSaveLoad _levelSaveLoad;
         private GroundTile _selectedTile;
         private Camera _camera;
+        private LevelSaveLoad _levelSaveLoad;
         public bool HasSelection => _selectedIndex >= 0;
         private void Awake()
         {
@@ -63,9 +63,15 @@ namespace LevelEditor
             if (_isTileMode)
                 tilemap.SetTile(cellPos, _selectedTile);
             else
+            {
+                if (IsSpawnPointPrefab(_selectedIndex) && GetSpawnPointCount() >= 2)
+                {
+                    plainMessage.Show("[Warning] You can place only 2 spawnpoints");
+                    return;
+                }
                 PlacePrefab(worldPos);
+            }
         }
-
         private void Remove(Vector3Int cellPos, Vector3 worldPos)
         {
             if (_isTileMode)
@@ -75,22 +81,32 @@ namespace LevelEditor
         }
         private void PlacePrefab(Vector3 worldPos)
         {
-            if (_selectedIndex >= prefabs.Length) return;
+            if (_selectedIndex < 0 || _selectedIndex >= prefabs.Length) 
+                return;
             GameObject instance = Instantiate(prefabs[_selectedIndex], worldPos, Quaternion.identity);
             _placedPrefabs.Add(instance);
         }
-
         private void RemovePrefab(Vector3 worldPos)
         {
             Collider2D hit = Physics2D.OverlapPoint(worldPos);
-            if (hit is null) return;
-            foreach (GameObject prefab in prefabs)
-            {
-                if (hit.gameObject.name.Replace("(Clone)", "").Trim() != prefab.name) continue;
-                _placedPrefabs.Remove(hit.gameObject);
-                Destroy(hit.gameObject);
-                break;
-            }
+            if (hit == null) return;
+            _placedPrefabs.Remove(hit.gameObject);
+            Destroy(hit.gameObject);
+        }
+        private bool IsSpawnPointPrefab(int index)
+        {
+            if (index < 0 || index >= prefabs.Length) return false;
+            return prefabs[index].CompareTag("SpawnPoint");
+        }
+        private int GetSpawnPointCount()
+        {
+            return GameObject.FindGameObjectsWithTag("SpawnPoint").Length;
+        }
+        public bool CanTest()
+        {
+            if (GetSpawnPointCount() == 2) return true;
+            plainMessage.Show("[Warning] You can test it only when 2 spawn points are placed");
+            return false;
         }
         public void SelectTile(int index)
         {
@@ -103,6 +119,11 @@ namespace LevelEditor
         {
             _isTileMode = false;
             _selectedIndex = index;
+        }
+        public void ClearSelection()
+        {
+            _selectedIndex = -1;
+            _selectedTile = null;
         }
         public void SetWorldBounds()
         {
@@ -118,15 +139,6 @@ namespace LevelEditor
         {
             GameObject wall = Instantiate(middleWallPrefab, Vector3.zero, Quaternion.identity);
             wall.transform.localScale = new Vector3(wall.transform.localScale.x, LevelSettings.Height, 1);
-        }
-        public void ClearSelection()
-        {
-            _selectedIndex = -1;
-            _selectedTile = null;
-        }
-        public bool CanTest()
-        {
-            return GameObject.FindGameObjectsWithTag("SpawnPoint").Length >= 2;
         }
         public void DisableInputs() => input.DisableInputs();
         public void EnableInputs() => input.EnableInputs();

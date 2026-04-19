@@ -1,12 +1,4 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using TMPro;
-using UnityEngine;
-using UnityEngine.UI;
-namespace Game
+﻿namespace Game
 {
-    public class PlainMessage : Message
-    {
-        
-    }
+    public class PlainMessage : Message { }
 }

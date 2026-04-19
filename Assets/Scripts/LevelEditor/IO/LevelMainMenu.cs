@@ -35,8 +35,5 @@ namespace LevelEditor.IO
             mainMenu.SetActive(true);
         }
         public void OnButtonClickBackToMenu() => SceneManager.LoadScene(MainMenu);
-
-        
-        
     }
 }
