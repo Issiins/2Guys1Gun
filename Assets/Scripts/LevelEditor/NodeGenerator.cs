@@ -3,15 +3,10 @@ using System.Collections.Generic;
 using BaseScripts;
 using PathFinding.Nodes;
 using UnityEngine;
-using UnityEngine.Rendering;
 using UnityEngine.Tilemaps;
 
 namespace LevelEditor
 {
-    // Generated using AI, made own adjustments
-    // Used Prompt: "Generate node generator for my game project, it uses tilemap. It will need to generate 2 grid maps
-    // , to determine which grid is which there will be 2 parent object, they are divided by Y axis
-    // (a.k.a negative X axis left grid, positive Y axis right grid)"
     public class NodeGenerator : MonoBehaviour
     {
         [SerializeField] private Tilemap tilemap;
@@ -20,7 +15,6 @@ namespace LevelEditor
         [SerializeField] private Transform leftGrid;
         [SerializeField] private Transform rightGrid;
         [Header("Settings")] 
-        // Default values
         [SerializeField] private float nodeHeightOffset = 0.6f;
         [SerializeField] private float walkConnectDistance = 1.8f;
         [SerializeField] private float jumpConnectDistance = 5f;
@@ -73,20 +67,24 @@ namespace LevelEditor
         }
         private bool IsJumpNodeAt(int x, int y)
         {
-            if(IsAWall(x, y + 1, -1) || IsAWall(x, y + 1, 1))
+            Vector3Int leftAbove  = new Vector3Int(x - 1, y + 1, 0);
+            Vector3Int rightAbove = new Vector3Int(x + 1, y + 1, 0);
+            if (tilemap.HasTile(leftAbove) || tilemap.HasTile(rightAbove))
+                return true;
+            if (IsAWall(x, y + 1, -1) || IsAWall(x, y + 1, 1))
                 return true;
             return IsFloatingTile(x, y + 1, -1) || IsFloatingTile(x, y + 1, 1);
         }
         private bool IsAWall(int checkX, int checkY, int offset)
         {
-            int gap = GetGapHeight(checkX+offset, checkY);
-            return tilemap.HasTile(new Vector3Int(checkX, checkY,0)) && gap > maxWalkGapHeight;
+            int gap = GetGapHeight(checkX + offset, checkY);
+            return tilemap.HasTile(new Vector3Int(checkX, checkY, 0)) && gap > maxWalkGapHeight;
         }
         private bool IsFloatingTile(int checkX, int checkY, int offset)
         {
-            int offsetgap = GetGapHeight(checkX+offset, checkY);
+            int offsetGap = GetGapHeight(checkX + offset, checkY);
             int aboveGap = GetGapHeight(checkX, checkY);
-            return offsetgap <= maxWalkGapHeight &&  aboveGap > maxWalkGapHeight;
+            return offsetGap <= maxWalkGapHeight && aboveGap > maxWalkGapHeight;
         }
         private int GetGapHeight(int x, int startY)
         {
@@ -113,33 +111,23 @@ namespace LevelEditor
                 {
                     if (a == b) continue;
                     float dist = Vector2.Distance(a.transform.position, b.transform.position);
-                    bool isJumpConnection = IsNodeTypeNode(a, NodeType.Jump) || IsNodeTypeNode(b, NodeType.Jump);
-                    float maxDist = isJumpConnection 
-                        ? jumpConnectDistance : walkConnectDistance;
+                    bool isJumpConnection = a.NodeType == NodeType.Jump || b.NodeType == NodeType.Jump;
+                    float maxDist = isJumpConnection ? jumpConnectDistance : walkConnectDistance;
                     if (dist > maxDist) continue;
-                    if (HasLineOfSight(a.transform.position, b.transform.position,isJumpConnection))
+                    if (HasLineOfSight(a.transform.position, b.transform.position, isJumpConnection))
                     {
                         a.Neighbours.Add(b);
                     }
                 }
             }
         }
-
-        /// <summary>
-        /// Checks if node has line of sight
-        /// </summary>
-        /// <param name="start">staring node position</param>
-        /// <param name="end">node to check postion</param>
-        /// <param name="isJumpConnection"></param>
-        /// <returns>if node has line of sight</returns>
         private bool HasLineOfSight(Vector3 start, Vector3 end, bool isJumpConnection)
         {
             if (isJumpConnection)
                 return HasJumpLineOfSight(start, end);
             Vector2 direction = end - start;
             float distance = direction.magnitude;
-            var dirNormalized = direction.normalized;
-            RaycastHit2D hit = Physics2D.Raycast(start,  dirNormalized, distance, LayerMask.GetMask("Ground"));
+            RaycastHit2D hit = Physics2D.Raycast(start, direction.normalized, distance, LayerMask.GetMask("Ground"));
             return !hit;
         }
         private bool HasJumpLineOfSight(Vector3 start, Vector3 end)
@@ -148,13 +136,9 @@ namespace LevelEditor
             Vector2 upDir = midPoint - start;
             RaycastHit2D hitUp = Physics2D.Raycast(start, upDir.normalized, upDir.magnitude, LayerMask.GetMask("Ground"));
             if (hitUp) return false;
-            Vector2 acrossDir = (end - midPoint);
+            Vector2 acrossDir = end - midPoint;
             RaycastHit2D hitAcross = Physics2D.Raycast(midPoint, acrossDir.normalized, acrossDir.magnitude, LayerMask.GetMask("Ground"));
             return !hitAcross;
-        }
-        private bool IsNodeTypeNode(Node node, NodeType type)
-        {
-            return node.NodeType == type;
         }
         private IEnumerator StartCreatingNodes()
         {
