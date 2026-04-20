@@ -203,12 +203,25 @@ namespace Entity.Enemy
 
         private void SelectAttack()
         {
-           foreach (var attack in possibleAttacks)
-           {
-               if (attack.CanAttack(transform, targetPlayer.transform)) continue;
-               _currentAttack = attack;
-               break;
-           }
+            if (targetPlayer == null)
+            {
+                _currentAttack = null;
+                return;
+            }
+            float distanceToPlayer = Vector3.Distance(transform.position, targetPlayer.position);
+            BaseEnemyAttackData bestAttack = null;
+            float bestScore = float.MaxValue;
+            foreach (var attack in possibleAttacks)
+            {
+                if (!attack.CanAttack(transform, targetPlayer.transform)) 
+                    continue; 
+                float rangeDifference = Mathf.Abs(attack.AttackRange - distanceToPlayer);
+                if (rangeDifference >= bestScore) 
+                    continue;
+                bestScore = rangeDifference;
+                bestAttack = attack;
+            }
+            _currentAttack = bestAttack;
         }
         private void InitGrid()
         {

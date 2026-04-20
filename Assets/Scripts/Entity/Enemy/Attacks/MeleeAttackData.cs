@@ -4,7 +4,7 @@ using PlayerScripts;
 using Unity.VisualScripting;
 using UnityEngine;
 
-namespace Entity.Enemy
+namespace Entity.Enemy.Attacks
 {
     [CreateAssetMenu(fileName = "MeleeAttack", menuName = "Enemy/Attacks/Melee")]
     public class MeleeAttackData : BaseEnemyAttackData

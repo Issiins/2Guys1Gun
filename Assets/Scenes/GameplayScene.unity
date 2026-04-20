@@ -1191,6 +1191,7 @@ MonoBehaviour:
   - {fileID: 8611797035198195228, guid: 97f64c1b3df171545861cb44fc16a7d4, type: 3}
   _availableEnemies:
   - {fileID: 3734835431130312026, guid: b488bb5f1aae69b46a68da42751360c5, type: 3}
+  - {fileID: 7291195667923768100, guid: dfbf37a7920c84842995c8b660b74965, type: 3}
   midWall: {fileID: 6511012516062130163, guid: e03de049c9a0f4849b2c4e7e00b33178, type: 3}
   leftWorldBounds: {fileID: 1039242500}
   rightWorldBounds: {fileID: 1166292758}
@@ -1305,6 +1306,10 @@ PrefabInstance:
     - target: {fileID: 7299202848998699232, guid: 7a7e8fa1a920d974dafb0150c7db9a13, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0.77734375
+      objectReference: {fileID: 0}
+    - target: {fileID: 8008088421563943721, guid: 7a7e8fa1a920d974dafb0150c7db9a13, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8036556796733120714, guid: 7a7e8fa1a920d974dafb0150c7db9a13, type: 3}
       propertyPath: m_AnchoredPosition.x
