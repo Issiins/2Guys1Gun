@@ -17,6 +17,8 @@ namespace LevelEditor
         [SerializeField] private EditorInputHandler input;
         [SerializeField] private WorldBounds worldBounds;
         [SerializeField] private GameObject middleWallPrefab;
+        [Header("Visual Feedback")]
+        [SerializeField] private EditorCursor editorCursor;
         [SerializeField] private PlainMessage plainMessage;
         private readonly List<GameObject> _placedPrefabs = new();
         private int _selectedIndex = -1;
@@ -39,6 +41,29 @@ namespace LevelEditor
             _levelSaveLoad.InitSaveLoad(tilemap, tiles, prefabs, _placedPrefabs);
             if (tiles.Length > 0)
                 _selectedTile = tiles[0];
+        }
+
+        private void Update()
+        {
+            UpdateCursorVisual();
+        }
+        private void UpdateCursorVisual()
+        {
+            if (editorCursor == null) return;
+            Sprite previewSprite = null;
+            if (HasSelection)
+            {
+                if (_isTileMode && _selectedTile != null)
+                {
+                    previewSprite = _selectedTile.sprite;
+                }
+                else if (!_isTileMode && _selectedIndex < prefabs.Length && prefabs[_selectedIndex] != null)
+                {
+                    var sr = prefabs[_selectedIndex].GetComponent<SpriteRenderer>();
+                    if (sr != null) previewSprite = sr.sprite;
+                }
+            }
+            editorCursor.UpdateCursor(HasSelection, previewSprite, !_isTileMode);
         }
 
         public void HandlePlacement()
@@ -66,7 +91,7 @@ namespace LevelEditor
             {
                 if (IsSpawnPointPrefab(_selectedIndex) && GetSpawnPointCount() >= 2)
                 {
-                    plainMessage.Show("[Warning] You can place only 2 spawnpoints");
+                    plainMessage.Show("[Warning] You can only place a maximum of 2 spawn points");
                     return;
                 }
                 PlacePrefab(worldPos);
@@ -81,8 +106,7 @@ namespace LevelEditor
         }
         private void PlacePrefab(Vector3 worldPos)
         {
-            if (_selectedIndex < 0 || _selectedIndex >= prefabs.Length) 
-                return;
+            if (_selectedIndex < 0 || _selectedIndex >= prefabs.Length) return;
             GameObject instance = Instantiate(prefabs[_selectedIndex], worldPos, Quaternion.identity);
             _placedPrefabs.Add(instance);
         }
@@ -104,8 +128,9 @@ namespace LevelEditor
         }
         public bool CanTest()
         {
-            if (GetSpawnPointCount() == 2) return true;
-            plainMessage.Show("[Warning] You can test it only when 2 spawn points are placed");
+            if (GetSpawnPointCount() == 2) 
+                return true;
+            plainMessage.Show("[Warning] You need 2 spawn points to test the level.");
             return false;
         }
         public void SelectTile(int index)
@@ -124,6 +149,8 @@ namespace LevelEditor
         {
             _selectedIndex = -1;
             _selectedTile = null;
+            if (editorCursor != null)
+                editorCursor.HideCursor();
         }
         public void SetWorldBounds()
         {
