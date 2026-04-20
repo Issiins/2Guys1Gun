@@ -1,4 +1,6 @@
 ﻿using BaseScripts;
+using Entity;
+using Entity.Enemy;
 using Mirror;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -32,6 +34,12 @@ namespace LevelEditor.StateMachine.States
 
         public override void UpdateState()
         {
+            if (_controller.TryGetClickedSpawner(out Spawner clickedSpawner))
+            {
+                _machine.QueueNextState(_machine.SpawnerEditState);
+                _machine.SpawnerEditState.StartEditingSpawner(clickedSpawner);
+                return;
+            }
             if (_controller.HasSelection)
                 _machine.QueueNextState(_machine.BuildState);
             

@@ -1,4 +1,6 @@
 ﻿using System.Collections.Generic;
+using Entity;
+using Entity.Enemy;
 using Game;
 using LevelEditor.IO;
 using LevelEditor.IO.Data;
@@ -14,6 +16,7 @@ namespace LevelEditor
         [SerializeField] private Tilemap tilemap;
         [SerializeField] private GroundTile[] tiles;
         [SerializeField] private GameObject[] prefabs;
+        [SerializeField] private BaseEnemy[] enemies;
         [SerializeField] private EditorInputHandler input;
         [SerializeField] private WorldBounds worldBounds;
         [SerializeField] private GameObject middleWallPrefab;
@@ -27,6 +30,7 @@ namespace LevelEditor
         private Camera _camera;
         private LevelSaveLoad _levelSaveLoad;
         public bool HasSelection => _selectedIndex >= 0;
+        public BaseEnemy[] GetEnemies() => enemies;
         private void Awake()
         {
             _camera = Camera.main;
@@ -38,7 +42,7 @@ namespace LevelEditor
         private void Start()
         {
             _levelSaveLoad = GetComponent<LevelSaveLoad>();
-            _levelSaveLoad.InitSaveLoad(tilemap, tiles, prefabs, _placedPrefabs);
+            _levelSaveLoad.InitSaveLoad(tilemap, tiles, prefabs, _placedPrefabs, enemies);
             if (tiles.Length > 0)
                 _selectedTile = tiles[0];
         }
@@ -166,6 +170,17 @@ namespace LevelEditor
         {
             GameObject wall = Instantiate(middleWallPrefab, Vector3.zero, Quaternion.identity);
             wall.transform.localScale = new Vector3(wall.transform.localScale.x, LevelSettings.Height, 1);
+        }
+        public bool TryGetClickedSpawner(out Spawner spawner)
+        {
+            spawner = null;
+            if (!input.AddTile && !input.RemoveTile) 
+                return false;
+            Vector2 mouseWorldPos = Camera.main.ScreenToWorldPoint(input.MousePosition);
+            RaycastHit2D hit = Physics2D.Raycast(mouseWorldPos, Vector2.zero, Mathf.Infinity, LayerMask.GetMask("Default")); // or your spawner layer
+            if (hit.collider == null) return false;
+            spawner = hit.collider.GetComponentInParent<Spawner>();
+            return spawner;
         }
         public void DisableInputs() => input.DisableInputs();
         public void EnableInputs() => input.EnableInputs();

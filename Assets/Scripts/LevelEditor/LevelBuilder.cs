@@ -14,15 +14,16 @@ namespace LevelEditor
         private readonly Tilemap _tilemap;
         private readonly Dictionary<string, GroundTile> _tileCache;
         private readonly Dictionary<string, GameObject> _prefabCache;
-        private readonly BaseEnemy[] _availableEnemies;
+        private readonly Dictionary<string, BaseEnemy> _enemyCache;
         public LevelBuilder(Tilemap tilemap, GroundTile[] tiles, GameObject[] prefabs, BaseEnemy[] availableEnemies = null)
         {
             _tilemap = tilemap;
             _tileCache = new Dictionary<string, GroundTile>();
             _prefabCache = new Dictionary<string, GameObject>();
+            _enemyCache = new Dictionary<string, BaseEnemy>();
             CacheTiles(_tileCache, tiles);
             CachePrefabs(_prefabCache, prefabs);
-            _availableEnemies = availableEnemies;
+            CacheEnemies(_enemyCache, availableEnemies);
         }
         private static void CacheTiles(Dictionary<string, GroundTile> catche ,GroundTile[] tiles)
         {
@@ -34,7 +35,11 @@ namespace LevelEditor
             foreach (var prefab in prefabs)
                 catche.TryAdd(prefab.name, prefab);
         }
-
+        private static void CacheEnemies(Dictionary<string, BaseEnemy> cache, BaseEnemy[] enemies)
+        {
+            foreach (var enemy in enemies)
+                cache.TryAdd(enemy.name, enemy);
+        }
         public void PlaceTiles(IEnumerable<TileData> tiles)
         {
             foreach (var tileData in tiles)
@@ -67,10 +72,15 @@ namespace LevelEditor
                 var spawner = instance.GetComponent<Spawner>();
                 if (spawner != null)
                 {
-                    BaseEnemy enemy = _availableEnemies.Length > 0 ? _availableEnemies[0] : null; // force first enemy
-                    spawner.InitializeSpawner(data.spawnRate, enemy, data.numOfEnemies);
-
-                    spawner.GetHealthManager()?.UpdateMaxHealth(data.health);
+                    BaseEnemy enemy = FindEnemyByName(data.enemyPrefabName);
+                    spawner.InitializeSpawner(
+                        data.spawnRate,
+                        enemy,
+                        data.numOfEnemies,
+                        3f
+                    );
+                    if (spawner.GetHealthManager() != null)
+                        spawner.GetHealthManager().UpdateMaxHealth(data.health);
                 }
                 instances.Add(instance);
             }
@@ -78,19 +88,9 @@ namespace LevelEditor
         }
         private BaseEnemy FindEnemyByName(string enemyName)
         {
-            if (string.IsNullOrEmpty(enemyName))
-            {
-                return null;
-            }
-            
-            foreach (var enemy in _availableEnemies)
-            {
-                if (enemy != null && enemy.name == enemyName)
-                {
-                    return enemy;
-                }
-            }
-            return null;
+            if (string.IsNullOrEmpty(enemyName)) return null;
+            _enemyCache.TryGetValue(enemyName, out var enemy);
+            return enemy;
         }
         public void ClearTiles() => _tilemap.ClearAllTiles();
     }

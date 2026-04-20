@@ -50,17 +50,18 @@ namespace LevelEditor.IO
         {
             foreach (Spawner spawner in FindObjectsByType<Spawner>(FindObjectsSortMode.None))
             {
+                if (spawner == null) continue;
                 Transform t = spawner.transform;
+                GameObject enemyPrefab = spawner.GetEnemyPrefab();
                 levelData.spawners.Add(new SpawnerData
                 {
                     prefabName = spawner.gameObject.name.Replace("(Clone)", "").Trim(),
                     x = t.position.x, y = t.position.y, z = t.position.z,
-                    rotX = t.rotation.x, rotY = t.rotation.y,
-                    rotZ = t.rotation.z, rotW = t.rotation.w,
-                    spawnRate = 1f,
-                    health = spawner.GetHealthManager().GetMaxHealth(),
-                    numOfEnemies = 3,
-                    enemyPrefabName = spawner.GetEnemyPrefab().name
+                    rotX = t.rotation.x, rotY = t.rotation.y, rotZ = t.rotation.z, rotW = t.rotation.w,
+                    spawnRate = spawner.GetSpawnRate(),
+                    numOfEnemies = spawner.GetNumOfEnemies(),
+                    health = spawner.GetHealthManager()?.GetMaxHealth() ?? 100f,
+                    enemyPrefabName = enemyPrefab != null ? enemyPrefab.name : ""
                 });
             }
         }
@@ -160,11 +161,11 @@ namespace LevelEditor.IO
                 Destroy(obj.gameObject);
             _loadingPrefabs?.Clear();
         }
-        public void InitSaveLoad(Tilemap tilemap, GroundTile[] tiles, GameObject[] prefabs, List<GameObject> placedPrefabs)
+        public void InitSaveLoad(Tilemap tilemap, GroundTile[] tiles, GameObject[] prefabs, List<GameObject> placedPrefabs, BaseEnemy[] enemies)
         {
             this._tilemap = tilemap;
             _loadingPrefabs = placedPrefabs;
-            _levelBuilder = new LevelBuilder(tilemap, tiles, prefabs);
+            _levelBuilder = new LevelBuilder(tilemap, tiles, prefabs, enemies);
         }
     }
 }
