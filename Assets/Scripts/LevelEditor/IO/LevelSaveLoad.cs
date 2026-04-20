@@ -142,10 +142,15 @@ namespace LevelEditor.IO
         public string PathBuilder(string path)
         {
             string saveBase = Path.Combine(Application.dataPath, "Levels");
+            string cleanName = path.Trim();
+            if (cleanName.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+            {
+                cleanName = cleanName.Substring(0, cleanName.Length - 5);
+            }
             string fileEnd = ".json";
             if (!Directory.Exists(saveBase))
                 Directory.CreateDirectory(saveBase);
-            return Path.Combine(saveBase, path + fileEnd);
+            return Path.Combine(saveBase, cleanName + fileEnd);
         }
         private void ApplyLevelData(LevelData levelData)
         {

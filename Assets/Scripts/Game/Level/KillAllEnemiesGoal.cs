@@ -10,9 +10,16 @@ namespace Game.Level
         public override string GoalDescription => "Eliminate all enemies";
 
         private int remainingEnemies = 0;
+        private bool isInitialized = false;
 
         public override void OnStartServer()
         {
+            Invoke(nameof(InitializeGoal), 0.5f);
+        }
+        private void InitializeGoal()
+        {
+            if (isInitialized) return;
+            isInitialized = true;
             CountTotalEnemies();
             BaseEnemy.OnAnyEnemyDied += OnEnemyDied;
         }
@@ -28,10 +35,10 @@ namespace Game.Level
         {
             if (!isServer) return;
             remainingEnemies--;
-            if (remainingEnemies <= 0)
+            if (remainingEnemies <= 0 && isInitialized)
                 CompleteGoal();
         }
-        private void OnDestroy()
+        public override void OnStopServer()
         {
             BaseEnemy.OnAnyEnemyDied -= OnEnemyDied;
         }

@@ -9,12 +9,10 @@ namespace Game.Level
     public class LevelGoalManager : NetworkBehaviour
     {
         [SerializeField] private List<LevelGoal> goals;
-
         [SyncVar(hook = nameof(OnAllGoalsCompletedChanged))]
         private bool _allGoalsCompleted;
         public bool AllGoalsCompleted => _allGoalsCompleted;
         public event Action OnLevelCompleted;
-
         public override void OnStartServer()
         {
             foreach (var goal in goals)
@@ -26,7 +24,6 @@ namespace Game.Level
         private void CheckAllGoals()
         {
             if (!isServer) return;
-
             if (!goals.TrueForAll(g => g.IsCompleted) || _allGoalsCompleted) return;
             _allGoalsCompleted = true;
             RpcLevelCompleted();

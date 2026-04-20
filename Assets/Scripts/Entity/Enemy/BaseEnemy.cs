@@ -49,6 +49,7 @@ namespace Entity.Enemy
             InitGrid();
             InitTargetPlayer();
             InitStats();
+            _healthManager.OnDeath += Die;
             //NodeGenerator.OnNodesGenerated += RefreshNodes;
         }
 
@@ -249,5 +250,10 @@ namespace Entity.Enemy
             return Math.Sign(a) == Math.Sign(b);
         }
         public Transform TargetPlayer => targetPlayer;
+        public virtual void Die()
+        {
+            OnAnyEnemyDied?.Invoke(this);
+            OnDied?.Invoke();
+        }
     }
 }
