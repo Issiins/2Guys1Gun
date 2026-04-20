@@ -37,8 +37,8 @@ namespace Entity.Enemy.Attacks
                 ownerNetId,
                 projectileLifetime
             );
-            if (NetworkServer.active)
-                NetworkServer.Spawn(projObj);
+            if (!NetworkServer.active) return;
+            NetworkServer.Spawn(projObj);
         }
         public override bool CanAttack(Transform attackerPos, Transform targetPos)
         {

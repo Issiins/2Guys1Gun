@@ -29,7 +29,6 @@ namespace Entity.Enemy.Attacks
             _ownerGameObject = ownerNetId != null ? ownerNetId.gameObject : null;
             if (_rb != null)
                 _rb.linearVelocity = velocity;
-
             Destroy(gameObject, lifetime);
         }
 

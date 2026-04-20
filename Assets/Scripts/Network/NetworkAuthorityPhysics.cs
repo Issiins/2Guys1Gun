@@ -2,7 +2,7 @@
 using UnityEngine;
 namespace Network
 {
-    [RequireComponent(typeof(NetworkIdentity), typeof(NetworkTransformUnreliable))]
+    [RequireComponent(typeof(NetworkIdentity), typeof(NetworkTransformBase))]
     public class NetworkAuthorityPhysics : NetworkBehaviour
     {
         [SerializeField] private float delayBeforeAssign = 0.4f;
