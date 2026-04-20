@@ -36,6 +36,8 @@ namespace Entity
         [Server]
         public void Kill() 
         {
+            if (health > 0) 
+                health = 0;
             OnDeath?.Invoke();
         }
         public void UpdateMaxHealth(float health) 

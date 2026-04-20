@@ -38,9 +38,9 @@ namespace Entity.Enemy
         public abstract void Move();
         public abstract void Jump();
         public bool IsGrounded => groundCheck.IsGrounded;
-
         public BaseEnemyAttackData CurrentAttack => _currentAttack;
-
+        public static event Action<BaseEnemy> OnAnyEnemyDied;
+        public event Action OnDied;
         protected override void Awake()
         {
             base.Awake();
