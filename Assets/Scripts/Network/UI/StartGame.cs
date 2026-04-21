@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System.Collections;
+using System.IO;
 using System.Collections.Generic;
 using Game;
 using Mirror;
@@ -20,9 +21,8 @@ namespace Network.UI
             networkManager = FindFirstObjectByType<NetworkManagerGame>();
             PopulateLevelDropdown();
             _isCampaign = campaignToggle.isOn;
-            levelDropdown.gameObject.SetActive(!_isCampaign);
+            levelDropdown.gameObject.SetActive(_isCampaign);
         }
-
         private void PopulateLevelDropdown()
         {
             string levelsPath = Path.Combine(Application.dataPath, "Levels");
@@ -48,10 +48,14 @@ namespace Network.UI
         public void StartTheGame()
         {
             if (!NetworkServer.active) return;
-            if (!networkManager.allPlayersReady) return;
+            if (networkManager.roomSlots.Count < 2)
+            {
+                errorPlainMessage.Show("[Warning] Waiting for another player");
+                return;
+            }
             if (_isCampaign)
             {
-                networkManager.StartCampaign();
+                networkManager.TryStartGame(true);
                 return;
             }
             if (levelDropdown.options.Count == 0)
@@ -66,8 +70,7 @@ namespace Network.UI
                 errorPlainMessage.Show("[Warning] Level doesn't exist in the Levels folder");
                 return;
             }
-            networkManager.SetPendingLevel(levelName);
-            networkManager.StartGame();
+            networkManager.TryStartGame(false, levelName);
         }
     }
 }

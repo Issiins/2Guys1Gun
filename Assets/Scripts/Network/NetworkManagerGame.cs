@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System.Collections;
+using System.Collections.Generic;
 using BaseScripts;
 using LevelEditor.GameLoading;
 using Mirror;
@@ -102,6 +103,30 @@ namespace Network
         public void SetPendingLevel(string levelName)
         {
             CurrentLevelName = levelName;
+        }
+        public void TryStartGame(bool isCampaign, string levelName = null)
+        {
+            StartCoroutine(WaitForReadyThenStart(isCampaign, levelName));
+        }
+
+        private IEnumerator WaitForReadyThenStart(bool isCampaign, string levelName)
+        {
+            float timeout = 3f;
+            float elapsed = 0f;
+            while (!allPlayersReady && elapsed < timeout)
+            {
+                elapsed += Time.deltaTime;
+                yield return null;
+            }
+            if (!allPlayersReady) yield break;
+
+            if (isCampaign)
+                StartCampaign();
+            else
+            {
+                SetPendingLevel(levelName);
+                StartGame();
+            }
         }
         public override void OnRoomServerPlayersReady() { }
     }

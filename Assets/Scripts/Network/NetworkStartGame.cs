@@ -50,6 +50,8 @@ namespace Network
         }
         public void HandlePlayerSpawn(NetworkConnectionToClient conn, GameObject gamePlayer, List<GameObject> players, List<WeaponTransfer> weaponTransfers)
         {
+            if (_sceneHandler.LeftSpawn == null || _sceneHandler.RightSpawn == null)
+                _sceneHandler.OnSceneChanged();
             var (spawnPoint, camera) = GetSpawnData(players.Count);
             _playerSpawnIndex[conn] = players.Count;
             gamePlayer.transform.position = spawnPoint.position;
@@ -131,13 +133,13 @@ namespace Network
             loader?.LoadLevel(_manager.CurrentLevelName);
             DeathScreenManager.Instance?.RpcHideDeathScreen();
         }
-        public void RepositionPlayersToSpawns()
+        private void RepositionPlayersToSpawns()
         {
             foreach (var player in FindObjectsByType<Player>(FindObjectsSortMode.None))
             {
                 var conn = player.GetComponent<NetworkIdentity>().connectionToClient;
+                if (conn == null) continue;
                 if (!_playerSpawnIndex.TryGetValue(conn, out var index)) continue;
-
                 Transform spawnPoint = index == 0 ? _sceneHandler.LeftSpawn : _sceneHandler.RightSpawn;
                 player.transform.position = spawnPoint.position;
                 player.transform.rotation = spawnPoint.rotation;
