@@ -49,7 +49,7 @@ GameObject:
   - component: {fileID: 6660480880066624381}
   - component: {fileID: 7171168124490458826}
   m_Layer: 0
-  m_Name: Panel
+  m_Name: CountDown
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -72,7 +72,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -19.00003}
+  m_AnchoredPosition: {x: 6.200012, y: -27.100006}
   m_SizeDelta: {x: -1558.3384, y: -801.9442}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6660480880066624381
@@ -96,14 +96,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.392}
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 3307177027281986532, guid: 011a1a0bec05e9e48b9943c28fb82c4a, type: 3}
+  m_Sprite: {fileID: 0}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -233,7 +233,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 4147273116531216318}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 0}
+        m_TargetAssemblyTypeName: Game.DeathScreenManager, Assembly-CSharp
+        m_MethodName: OnBackToLobbyClicked
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &2105569056272154392
 GameObject:
   m_ObjectHideFlags: 0
@@ -465,7 +477,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 5463613033185895324}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 0}
+        m_TargetAssemblyTypeName: Game.DeathScreenManager, Assembly-CSharp
+        m_MethodName: OnVoteRestartClicked
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &3321260372277514183
 GameObject:
   m_ObjectHideFlags: 0
@@ -573,7 +597,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 117.50006}
+  m_AnchoredPosition: {x: 0, y: 113.640625}
   m_SizeDelta: {x: 0, y: -235}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1876126969912268576
@@ -989,6 +1013,7 @@ GameObject:
   - component: {fileID: 3927029819159444661}
   - component: {fileID: 422867837258878077}
   - component: {fileID: 8111931712582270106}
+  - component: {fileID: 5484360701359782934}
   m_Layer: 0
   m_Name: Canvas
   m_TagString: Untagged
@@ -1051,7 +1076,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
-  m_UiScaleMode: 1
+  m_UiScaleMode: 0
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
   m_ReferenceResolution: {x: 1920, y: 1080}
@@ -1079,6 +1104,29 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &5484360701359782934
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8008088421563943721}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fbb9a8fa02454383876f7912c611bd26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.DeathScreen
+  voteRestartButton: {fileID: 8066345383462463062}
+  backToLobbyButton: {fileID: 2560043571993143388}
+  numberOfVotesImage: {fileID: 5217871347355980881}
+  numberSprites:
+  - {fileID: 8686128965052504306, guid: 011a1a0bec05e9e48b9943c28fb82c4a, type: 3}
+  - {fileID: -8000440645919968516, guid: 011a1a0bec05e9e48b9943c28fb82c4a, type: 3}
+  - {fileID: -7110035145167207975, guid: 011a1a0bec05e9e48b9943c28fb82c4a, type: 3}
+  - {fileID: 3307177027281986532, guid: 011a1a0bec05e9e48b9943c28fb82c4a, type: 3}
+  countdownPanel: {fileID: 1186212093270248727}
+  countdownImage: {fileID: 4208470485229546000}
+  votePanel: {fileID: 4965207808420160997}
 --- !u!1 &8033329981260570208
 GameObject:
   m_ObjectHideFlags: 0
@@ -1329,7 +1377,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0.0036010742, y: -0.5117798}
+  m_AnchoredPosition: {x: 0.00390625, y: -0.51171875}
   m_SizeDelta: {x: 1048.0071, y: 605.0079}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8998370263068354579

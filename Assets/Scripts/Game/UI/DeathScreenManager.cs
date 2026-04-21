@@ -24,22 +24,17 @@ namespace Game
     {
         Instance = this;
     }
-
     private void Update()
     {
         if (!isServer || !_countingDown) return;
-
-        _countdownTimer -= Time.unscaledDeltaTime; // unscaled because timeScale is 0.00001
+        _countdownTimer -= Time.unscaledDeltaTime;
         if (_countdownTimer > 0f) return;
-        
         _countdownValue--;
         _countdownTimer = 1f;
-
         if (_countdownValue > 0) return;
         _countingDown = false;
         RpcRestartGame();
     }
-
     [Server]
     public void OnPlayerDied()
     {
@@ -48,19 +43,16 @@ namespace Game
         _countingDown = false;
         RpcShowDeathScreen();
     }
-
     public void OnVoteRestartClicked()
     {
         if (_hasVoted) return;
         _hasVoted = true;
         CmdVoteRestart();
     }
-
     public void OnBackToLobbyClicked()
     {
         CmdBackToLobby();
     }
-
     [Command(requiresAuthority = false)]
     private void CmdVoteRestart()
     {
@@ -68,7 +60,6 @@ namespace Game
         if (_voteCount >= 2)
             StartCountdown();
     }
-
     [Server]
     private void StartCountdown()
     {
@@ -77,26 +68,22 @@ namespace Game
         _countingDown = true;
         RpcShowCountdown();
     }
-
     [Command(requiresAuthority = false)]
     private void CmdBackToLobby()
     {
         RpcGoToLobby();
     }
-
     [ClientRpc]
     private void RpcShowDeathScreen()
     {
         Time.timeScale = 0.00001f;
         DeathScreen.Instance?.Show();
     }
-
     [ClientRpc]
     private void RpcShowCountdown()
     {
-        DeathScreen.Instance?.ShowCountdown();
+        DeathScreen.Instance?.ShowCountdown(_countdownValue);
     }
-
     [ClientRpc]
     public void RpcHideDeathScreen()
     {

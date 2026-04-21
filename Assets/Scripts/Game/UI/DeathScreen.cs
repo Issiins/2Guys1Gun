@@ -13,6 +13,7 @@ namespace Game
         [SerializeField] private Sprite[] numberSprites;
         [SerializeField] private GameObject countdownPanel;
         [SerializeField] private Image countdownImage;
+        [SerializeField] private GameObject votePanel;
         public static DeathScreen Instance;
         
         private void Awake()
@@ -24,6 +25,7 @@ namespace Game
         public void Show()
         {
             gameObject.SetActive(true);
+            votePanel.SetActive(true);
             countdownPanel.SetActive(false);
             voteRestartButton.interactable = true;
             numberOfVotesImage.sprite = numberSprites[0];
@@ -36,10 +38,11 @@ namespace Game
         public void Show(string message) { }
         public bool IsVisible => gameObject.activeSelf;
 
-        public void ShowCountdown()
+        public void ShowCountdown(int startValue)
         {
             countdownPanel.SetActive(true);
-            countdownImage.sprite = numberSprites[3];
+            votePanel.SetActive(false);
+            countdownImage.sprite = numberSprites[startValue];
         }
 
         public void UpdateVoteCount(int count)
@@ -50,8 +53,10 @@ namespace Game
 
         public void UpdateCountdown(int value)
         {
-            if (value > 0 && value < numberSprites.Length)
-                countdownImage.sprite = numberSprites[value];
+            if (value <= 0 || value >= numberSprites.Length) return;
+            countdownPanel.SetActive(true);
+            votePanel.SetActive(false);
+            countdownImage.sprite = numberSprites[value];
         }
 
         public void OnVoteRestartClicked() => DeathScreenManager.Instance?.OnVoteRestartClicked();
