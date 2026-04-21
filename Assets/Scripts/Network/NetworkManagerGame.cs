@@ -21,6 +21,7 @@ namespace Network
         private string _pendingLevelName;
         public BaseWeapon GunPrefab => gunPrefab;
         private GameplayLevelLoader _pendingLoader;
+        public string CurrentLevelName => _pendingLevelName;
         public override bool OnRoomServerSceneLoadedForPlayer(NetworkConnectionToClient conn, GameObject roomPlayer, GameObject gamePlayer)
         {
             var spawnHandler = GetComponent<NetworkStartGame>();
@@ -41,7 +42,6 @@ namespace Network
             if (!string.IsNullOrEmpty(_pendingLevelName))
             {
                 loader.LoadLevel(_pendingLevelName);
-                _pendingLevelName = null;
             }
             else
             {
@@ -56,7 +56,6 @@ namespace Network
             if (_pendingLoader != null)
             {
                 _pendingLoader.LoadLevel(_pendingLevelName);
-                _pendingLevelName = null;
                 _pendingLoader = null;
             }
         }

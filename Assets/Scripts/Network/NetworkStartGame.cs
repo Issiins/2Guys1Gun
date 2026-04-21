@@ -18,6 +18,7 @@ namespace Network
         private NetworkCamera _camera;
         private WorldBounds _leftWorldBounds;
         private WorldBounds _rightWorldBounds;
+        private readonly Dictionary<NetworkConnectionToClient, Transform> _playerSpawnPoints = new();
 
         private void Awake()
         {
@@ -54,6 +55,7 @@ namespace Network
         public void HandlePlayerSpawn(NetworkConnectionToClient conn, GameObject gamePlayer, List<GameObject> players, List<WeaponTransfer> weaponTransfers)
         {
             var (spawnPoint, camera) = GetSpawnData(players.Count);
+            _playerSpawnPoints[conn] = spawnPoint;
             gamePlayer.transform.position = spawnPoint.position;
             gamePlayer.transform.rotation = spawnPoint.rotation;
             players.Add(gamePlayer);
@@ -129,13 +131,29 @@ namespace Network
         public void RestartGame()
         {
             if (!NetworkServer.active) return;
+            string levelToLoad = _manager.CurrentLevelName;
             var loader = FindFirstObjectByType<GameplayLevelLoader>();
-            loader?.LoadLevel("TestSync");
-            // Revive players
+            loader?.LoadLevel(levelToLoad);
+
             foreach (var player in FindObjectsByType<Player>(FindObjectsSortMode.None))
                 player.RpcRevive();
-    
+
+            RepositionPlayersToSpawns();
             DeathScreenManager.Instance?.RpcHideDeathScreen();
+        }
+        private void RepositionPlayersToSpawns()
+        {
+            foreach (var player in FindObjectsByType<Player>(FindObjectsSortMode.None))
+            {
+                var conn = player.GetComponent<NetworkIdentity>().connectionToClient;
+                if (!_playerSpawnPoints.TryGetValue(conn, out var spawnPoint)) continue;
+
+                player.transform.position = spawnPoint.position;
+                player.transform.rotation = spawnPoint.rotation;
+
+                var netTransform = player.GetComponent<NetworkTransformBase>();
+                netTransform?.RpcTeleport(spawnPoint.position, spawnPoint.rotation);
+            }
         }
         public void ReturnToLobby()
         {
