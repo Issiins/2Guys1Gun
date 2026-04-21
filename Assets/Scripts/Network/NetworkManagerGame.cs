@@ -35,16 +35,15 @@ namespace Network
         private void HandleLoaderReady(GameplayLevelLoader loader)
         {
             if (!string.IsNullOrEmpty(_pendingLevelName))
-                loader.LoadLevel(_pendingLevelName);
+                loader.LoadLevel(CurrentLevelName);
         }
         public override void OnServerSceneChanged(string sceneName)
         {
             base.OnServerSceneChanged(sceneName);
-            if (sceneName != GameplayScene || string.IsNullOrEmpty(_pendingLevelName)) return;
+            if (sceneName != GameplayScene || string.IsNullOrEmpty(CurrentLevelName)) return;
             var loader = FindFirstObjectByType<GameplayLevelLoader>();
             if (loader == null) return;
-            loader.LoadLevel(_pendingLevelName);
-            _pendingLevelName = null;
+            loader.LoadLevel(CurrentLevelName);
         }
         public override void OnServerConnect(NetworkConnectionToClient conn)
         {
@@ -83,7 +82,6 @@ namespace Network
             if (!NetworkServer.active) return;
             _currentCampaignIndex = 0;
             CurrentLevelName = campaignLevelOrder[0];
-            _pendingLevelName = campaignLevelOrder[0];
             StartGame();
         }
         public void GoToNextLevel()
@@ -103,7 +101,7 @@ namespace Network
         }
         public void SetPendingLevel(string levelName)
         {
-            _pendingLevelName = levelName;
+            CurrentLevelName = levelName;
         }
         public override void OnRoomServerPlayersReady() { }
     }
