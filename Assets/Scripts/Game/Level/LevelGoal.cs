@@ -16,6 +16,7 @@ namespace Game.Level
             if (!isServer) return;
             if (_isCompleted) return;
             _isCompleted = true;
+            Debug.Log("Reached the zone, goal completed");
             OnGoalCompleted?.Invoke();
         }
         private void OnCompletedChanged(bool oldValue, bool newValue)

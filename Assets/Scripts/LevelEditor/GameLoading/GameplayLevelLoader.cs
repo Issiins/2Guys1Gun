@@ -1,8 +1,8 @@
-﻿using Mirror;
+﻿using System.Collections;
+using System.Collections.Generic;
+using Mirror;
 using UnityEngine;
 using System.IO;
-using System.Collections.Generic;
-using Entity;
 using Entity.Enemy;
 using LevelEditor.IO;
 using LevelEditor.IO.Data;
@@ -21,18 +21,13 @@ namespace LevelEditor.GameLoading
         [SerializeField] private BaseEnemy[] _availableEnemies;
         [SerializeField] private GameObject midWall;
 
-        [Header("Scene References")]
-        private NetworkScene  _networkScene;
-
         [Header("World Border References")]
         [SerializeField] private WorldBounds leftWorldBounds;
         [SerializeField] private WorldBounds rightWorldBounds;
         [SerializeField] private NodeGenerator nodeGenerator;
 
         [SyncVar] private string _levelJson;
-        private bool _levelBuilt = false;
         private LevelBuilder _levelBuilder;
-        
         public static System.Action OnClientLevelLoaded;
         public static System.Action<GameplayLevelLoader> OnLoaderReady;
         private void Awake()
@@ -74,6 +69,7 @@ namespace LevelEditor.GameLoading
             if (isServer || string.IsNullOrEmpty(_levelJson)) return;
             BuildLevelClient(JsonUtility.FromJson<LevelData>(_levelJson));
         }
+
         private void BuildLevelServer(LevelData levelData)
         {
             ClearServerLevel();
@@ -85,24 +81,21 @@ namespace LevelEditor.GameLoading
             SetupDividedWorldBorders(levelData.worldBounds.x, levelData.worldBounds.y);
             SetWall();
             nodeGenerator?.GenerateNodes();
+            StartCoroutine(FinalizeLevel());
+        }
+        private IEnumerator FinalizeLevel()
+        {
+            yield return null; // wait one frame for NetworkServer.Destroy to propagate
             var networkScene = FindFirstObjectByType<NetworkScene>();
             if (networkScene != null)
                 networkScene.OnSceneChanged();
             else
                 Debug.LogError("NetworkScene not found!");
-            
             FindFirstObjectByType<NetworkStartGame>()?.OnServerLevelReady();
         }
 
-        private void SpawnObjects(List<GameObject> objects)
-        {
-            foreach (var instance in objects)
-                NetworkServer.Spawn(instance);
-        }
         private void BuildLevelClient(LevelData levelData)
         {
-            if (_levelBuilt) return;
-            _levelBuilt = true;
             _levelBuilder.ClearTiles();
             _levelBuilder.PlaceTiles(levelData.tiles);
             SetupDividedWorldBorders(levelData.worldBounds.x, levelData.worldBounds.y);
@@ -110,12 +103,14 @@ namespace LevelEditor.GameLoading
             nodeGenerator?.GenerateNodes();
             OnClientLevelLoaded?.Invoke();
         }
+        private void SpawnObjects(List<GameObject> objects)
+        {
+            foreach (var instance in objects)
+                NetworkServer.Spawn(instance);
+        }
         private void SetupDividedWorldBorders(float fullWidth, float fullHeight)
         {
-            if (leftWorldBounds == null || rightWorldBounds == null)
-            {
-                return;
-            }
+            if (leftWorldBounds == null || rightWorldBounds == null) return;
             leftWorldBounds.transform.position = new Vector3(-fullWidth / 2f, 0, 0);
             leftWorldBounds.SetSize(new Vector2(fullWidth, fullHeight));
             rightWorldBounds.transform.position = new Vector3(fullWidth / 2f, 0, 0);

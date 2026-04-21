@@ -35,6 +35,14 @@ namespace Network.UI
             }
             networkManager.SetPendingLevel(levelName);
             networkManager.StartGame();
-        } 
+        }
+
+        public void StartCampaign()
+        {
+            if (!NetworkServer.active) return;
+            if(!networkManager.allPlayersReady) return;
+            NetworkManagerGame manager = FindFirstObjectByType<NetworkManagerGame>();
+            manager.StartCampaign();
+        }
     }
 }

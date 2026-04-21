@@ -587,6 +587,9 @@ MonoBehaviour:
   clientIndex: 0
   gunPrefab: {fileID: 2797844781478551453, guid: 5fcd3840758885e4098a09594e548b6c, type: 3}
   gameStartDelay: 1.5
+  campaignLevelOrder:
+  - LevelTest
+  - SpawnerLevel
 --- !u!114 &914182800
 MonoBehaviour:
   m_ObjectHideFlags: 0

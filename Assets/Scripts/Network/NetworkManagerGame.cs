@@ -1,13 +1,9 @@
-﻿using System.Collections;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using BaseScripts;
-using Entity.Enemy;
 using LevelEditor.GameLoading;
 using Mirror;
-using Network;
 using PlayerScripts;
 using UnityEngine;
-
 
 namespace Network
 {
@@ -15,24 +11,23 @@ namespace Network
     {
         [SerializeField] private BaseWeapon gunPrefab;
         [SerializeField] private float gameStartDelay = 1.0f;
+        [SerializeField] private List<string> campaignLevelOrder = new();
 
         private List<WeaponTransfer> _playersWeaponTransfer = new();
         private List<GameObject> _players = new();
         private string _pendingLevelName;
+        private int _currentCampaignIndex = 0;
         public BaseWeapon GunPrefab => gunPrefab;
-        private GameplayLevelLoader _pendingLoader;
-        public string CurrentLevelName => _pendingLevelName;
+        public string CurrentLevelName { get; private set; } = "Level1";
         public override bool OnRoomServerSceneLoadedForPlayer(NetworkConnectionToClient conn, GameObject roomPlayer, GameObject gamePlayer)
         {
-            var spawnHandler = GetComponent<NetworkStartGame>();
-            spawnHandler.HandlePlayerSpawn(conn, gamePlayer, _players, _playersWeaponTransfer);
+            GetComponent<NetworkStartGame>().HandlePlayerSpawn(conn, gamePlayer, _players, _playersWeaponTransfer);
             return true;
         }
         private void OnEnable()
         {
             GameplayLevelLoader.OnLoaderReady += HandleLoaderReady;
         }
-
         private void OnDisable()
         {
             GameplayLevelLoader.OnLoaderReady -= HandleLoaderReady;
@@ -40,24 +35,16 @@ namespace Network
         private void HandleLoaderReady(GameplayLevelLoader loader)
         {
             if (!string.IsNullOrEmpty(_pendingLevelName))
-            {
                 loader.LoadLevel(_pendingLevelName);
-            }
-            else
-            {
-                _pendingLoader = loader;
-            }
         }
         public override void OnServerSceneChanged(string sceneName)
         {
             base.OnServerSceneChanged(sceneName);
-            if (sceneName != GameplayScene) return;
-
-            if (_pendingLoader != null)
-            {
-                _pendingLoader.LoadLevel(_pendingLevelName);
-                _pendingLoader = null;
-            }
+            if (sceneName != GameplayScene || string.IsNullOrEmpty(_pendingLevelName)) return;
+            var loader = FindFirstObjectByType<GameplayLevelLoader>();
+            if (loader == null) return;
+            loader.LoadLevel(_pendingLevelName);
+            _pendingLevelName = null;
         }
         public override void OnServerConnect(NetworkConnectionToClient conn)
         {
@@ -65,41 +52,59 @@ namespace Network
             if (numPlayers >= maxConnections)
                 conn.Disconnect();
         }
-
         public override void OnStopHost()
         {
             base.OnStopHost();
             _players.Clear();
             _playersWeaponTransfer.Clear();
         }
-
         public override void OnClientDisconnect()
         {
             base.OnClientDisconnect();
             _players.Clear();
             _playersWeaponTransfer.Clear();
         }
-
         public override void OnServerDisconnect(NetworkConnectionToClient conn)
         {
             if (conn.identity is not null)
                 _players.Remove(conn.identity.gameObject);
             base.OnServerDisconnect(conn);
         }
-        
         public void StartGame()
         {
             Invoke(nameof(LoadSceneOnServer), gameStartDelay);
         }
-
         private void LoadSceneOnServer()
         {
             ServerChangeScene(GameplayScene);
+        }
+        public void StartCampaign()
+        {
+            if (!NetworkServer.active) return;
+            _currentCampaignIndex = 0;
+            CurrentLevelName = campaignLevelOrder[0];
+            _pendingLevelName = campaignLevelOrder[0];
+            StartGame();
+        }
+        public void GoToNextLevel()
+        {
+            if (!NetworkServer.active) return;
+            _currentCampaignIndex++;
+
+            if (_currentCampaignIndex >= campaignLevelOrder.Count)
+            {
+                ServerChangeScene(RoomScene);
+                return;
+            }
+
+            string nextLevel = campaignLevelOrder[_currentCampaignIndex];
+            CurrentLevelName = nextLevel;
+            FindFirstObjectByType<GameplayLevelLoader>()?.LoadLevel(nextLevel);
         }
         public void SetPendingLevel(string levelName)
         {
             _pendingLevelName = levelName;
         }
-        public override void OnRoomServerPlayersReady(){} // override, so the game won't start immediatly after both players are ready.
+        public override void OnRoomServerPlayersReady() { }
     }
 }
