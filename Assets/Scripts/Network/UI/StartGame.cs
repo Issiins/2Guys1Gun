@@ -1,48 +1,73 @@
 ﻿using System.IO;
+using System.Collections.Generic;
 using Game;
 using Mirror;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Network.UI
 {
     public class StartGame : MonoBehaviour
     {
         [SerializeField] private NetworkManagerGame networkManager;
-        [SerializeField] private TMP_InputField mapInputField;
+        [SerializeField] private TMP_Dropdown levelDropdown;
+        [SerializeField] private Toggle campaignToggle;
         [SerializeField] private PlainMessage errorPlainMessage;
-
-        public void Start()
+        private bool _isCampaign;
+        private void Start()
         {
             networkManager = FindFirstObjectByType<NetworkManagerGame>();
+            PopulateLevelDropdown();
+            _isCampaign = campaignToggle.isOn;
+            levelDropdown.gameObject.SetActive(!_isCampaign);
+        }
+
+        private void PopulateLevelDropdown()
+        {
+            string levelsPath = Path.Combine(Application.dataPath, "Levels");
+            levelDropdown.ClearOptions();
+
+            if (!Directory.Exists(levelsPath))
+            {
+                Directory.CreateDirectory(levelsPath);
+                return;
+            }
+
+            var options = new List<string>();
+            foreach (var file in Directory.GetFiles(levelsPath, "*.json"))
+                options.Add(Path.GetFileNameWithoutExtension(file));
+
+            levelDropdown.AddOptions(options);
+        }
+        public void OnCampaignToggled()
+        {
+            _isCampaign = campaignToggle.isOn;
+            levelDropdown.gameObject.SetActive(!_isCampaign);
         }
         public void StartTheGame()
         {
             if (!NetworkServer.active) return;
-            if(!networkManager.allPlayersReady) return;
-            
-            string levelName = mapInputField.text.Trim();
-            if (string.IsNullOrEmpty(levelName))
+            if (!networkManager.allPlayersReady) return;
+            if (_isCampaign)
             {
-                errorPlainMessage.Show("[Warning] Level input is empty");
+                networkManager.StartCampaign();
                 return;
             }
+            if (levelDropdown.options.Count == 0)
+            {
+                errorPlainMessage.Show("[Warning] No levels found in Levels folder");
+                return;
+            }
+            string levelName = levelDropdown.options[levelDropdown.value].text;
             string levelPath = Path.Combine(Application.dataPath, "Levels", levelName + ".json");
             if (!File.Exists(levelPath))
             {
-                errorPlainMessage.Show("[Warning] Level doesn't exist in the Level Folder");
+                errorPlainMessage.Show("[Warning] Level doesn't exist in the Levels folder");
                 return;
             }
             networkManager.SetPendingLevel(levelName);
             networkManager.StartGame();
-        }
-
-        public void StartCampaign()
-        {
-            if (!NetworkServer.active) return;
-            if(!networkManager.allPlayersReady) return;
-            NetworkManagerGame manager = FindFirstObjectByType<NetworkManagerGame>();
-            manager.StartCampaign();
         }
     }
 }
