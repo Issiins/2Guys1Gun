@@ -1,6 +1,7 @@
 ﻿using Entity;
 using Entity.Enemy;
 using Game.Level;
+using Mirror;
 using UnityEngine;
 
 namespace Game.Level
@@ -18,7 +19,6 @@ namespace Game.Level
         }
         private void InitializeGoal()
         {
-            if (isInitialized) return;
             isInitialized = true;
             CountTotalEnemies();
             BaseEnemy.OnAnyEnemyDied += OnEnemyDied;
@@ -41,6 +41,16 @@ namespace Game.Level
         public override void OnStopServer()
         {
             BaseEnemy.OnAnyEnemyDied -= OnEnemyDied;
+            isInitialized = false;
+        }
+        [Server]
+        public void ResetGoal()
+        {
+            for(int i = 0; i < remainingEnemies; i++)
+                BaseEnemy.OnAnyEnemyDied -= OnEnemyDied;
+            isInitialized = false;
+            remainingEnemies = 0;
+            InitializeGoal();
         }
     }
 }

@@ -4,6 +4,7 @@ using Mirror;
 using UnityEngine;
 using System.IO;
 using Entity.Enemy;
+using Game.Level;
 using LevelEditor.IO;
 using LevelEditor.IO.Data;
 using LevelEditor.Tiles;
@@ -52,6 +53,8 @@ namespace LevelEditor.GameLoading
             string json = File.ReadAllText(levelPath);
             _levelJson = json;
             LevelData levelData = JsonUtility.FromJson<LevelData>(json);
+            ResetAllGoals();
+            ClearServerLevel();
             BuildLevelServer(levelData);
             RpcBuildLevelClient(json);
         }
@@ -72,7 +75,6 @@ namespace LevelEditor.GameLoading
 
         private void BuildLevelServer(LevelData levelData)
         {
-            ClearServerLevel();
             _levelBuilder.PlaceTiles(levelData.tiles);
             var loadedPrefabs = _levelBuilder.BuildPrefabs(levelData.prefabs);
             var loadedSpawners = _levelBuilder.BuildSpawners(levelData.spawners);
@@ -130,6 +132,15 @@ namespace LevelEditor.GameLoading
             GameObject wall = Instantiate(midWall, Vector3.zero, Quaternion.identity);
             float height = leftWorldBounds.transform.localScale.y;
             wall.transform.localScale = new Vector3(wall.transform.localScale.x, height, 1);
+        }
+        [Server]
+        private void ResetAllGoals()
+        {
+            var goals = FindObjectsByType<KillAllEnemiesGoal>(FindObjectsSortMode.None);
+            foreach (var goal in goals)
+            {
+                goal.ResetGoal();
+            }
         }
     }
 }

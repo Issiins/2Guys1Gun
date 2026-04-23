@@ -10,11 +10,8 @@ namespace Entity.Enemy.FlyingRobot
         [Header("Flying Robot Stats")]
         [SerializeField] private float constantFlyingSpeed = 4f;
         [SerializeField] private float playerPullStrength = 2.5f;
-        [SerializeField] private float directionChangeInterval = 1.2f;
-        [SerializeField] private float bounceSpeedRetention = 0.85f;
         
         private Vector2 _driftDirection;
-        private Coroutine _directionRoutine;
         protected override void Awake()
         {
             base.Awake();
@@ -37,6 +34,7 @@ namespace Entity.Enemy.FlyingRobot
         public override void Attack()
         {
             StateMachine?.QueueNextState(new AttackState(this, StateMachine, CurrentAttack));
+            Debug.Log("Attacked");
         }
 
         public override void Move() => ApplyMovement();

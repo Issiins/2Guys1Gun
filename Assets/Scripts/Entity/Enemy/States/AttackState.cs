@@ -22,6 +22,7 @@ namespace Entity.Enemy.States
         {
             _attackTimer = 0f;
             _hasAttacked = false;
+            _enemy.Rigidbody.linearVelocity = Vector2.zero;
         }
         
         public override void UpdateState()

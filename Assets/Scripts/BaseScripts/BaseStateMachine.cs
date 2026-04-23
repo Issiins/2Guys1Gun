@@ -16,13 +16,6 @@ namespace BaseScripts
         }
         private void Update()
         {
-            if (_queuedState != null)
-            {
-                currentState.ExitState();
-                currentState = _queuedState;
-                currentState.EnterState();
-                _queuedState = null;
-            }
             currentState?.UpdateState();
         }
         private void FixedUpdate()
@@ -45,10 +38,12 @@ namespace BaseScripts
         }
         public void QueueNextState(BaseState state)
         {
-            if (state.GetType() != currentState.GetType())
-            {
-                _queuedState = state;
-            }
+            if (state == null) return;
+            if (currentState != null && currentState.GetType() == state.GetType())
+                return;
+            currentState?.ExitState();
+            currentState = state;
+            currentState.EnterState();
         }
     }
 }
