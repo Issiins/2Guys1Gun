@@ -6,6 +6,7 @@ using System.Net;
 using BaseScripts;
 using Entity.Enemy.States;
 using LevelEditor;
+using Mirror;
 using NUnit.Framework;
 using PathFinding;
 using PathFinding.Nodes;
@@ -72,7 +73,7 @@ namespace Entity.Enemy
             while (true)
             {
                 FindPathToPlayer();
-                SelectAttack(); // TODO improve attack swithcing and create a dedicated function 
+                SelectAttack();
                 yield return new WaitForSeconds(pathUpdateRate);
             } 
         }
@@ -252,8 +253,10 @@ namespace Entity.Enemy
         public Transform TargetPlayer => targetPlayer;
         public virtual void Die()
         {
+            _healthManager.OnDeath -= Die;
             OnAnyEnemyDied?.Invoke(this);
             OnDied?.Invoke();
+            NetworkServer.Destroy(gameObject);
         }
     }
 }

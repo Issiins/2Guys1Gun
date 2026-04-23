@@ -16,6 +16,6 @@ MonoBehaviour:
   attackCooldown: 2
   windupTime: 0.3
   recoverTime: 0.3
-  damageAmount: 10
+  damageAmount: 2
   attackRange: 2
   knockbackForce: 5
