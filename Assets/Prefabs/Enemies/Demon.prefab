@@ -26,7 +26,7 @@ Transform:
   m_GameObject: {fileID: 1706056576262690400}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: -0.428, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -45,7 +45,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Entity.Grounded
   groundCheck: {fileID: 6677739261079859485}
-  checkDistance: 2
+  checkDistance: 0.2
   groundLayer:
     serializedVersion: 2
     m_Bits: 8
@@ -263,7 +263,7 @@ MonoBehaviour:
     acceleration: 30
     deceleration: 20
   abilityToJump: 1
-  waypointDistance: 5
+  waypointDistance: 4
   pathUpdateRate: 1
   directChaseDistance: 3
   pathAbandonDistance: 5
