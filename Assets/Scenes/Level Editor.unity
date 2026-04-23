@@ -2065,6 +2065,7 @@ MonoBehaviour:
   enemies:
   - {fileID: 3734835431130312026, guid: b488bb5f1aae69b46a68da42751360c5, type: 3}
   - {fileID: 7291195667923768100, guid: dfbf37a7920c84842995c8b660b74965, type: 3}
+  - {fileID: 8930051751020288527, guid: f9ba0f211080e244488dc4ede3392764, type: 3}
   input: {fileID: 2125032562}
   worldBounds: {fileID: 1180341365}
   middleWallPrefab: {fileID: 6511012516062130163, guid: e03de049c9a0f4849b2c4e7e00b33178, type: 3}
