@@ -566,6 +566,10 @@ MonoBehaviour:
   - {fileID: 4462623842037949311, guid: 912a9cdb9f7ffd44c9270b955e3e2a76, type: 3}
   - {fileID: 3096457459487362780, guid: f9ba0f211080e244488dc4ede3392764, type: 3}
   - {fileID: 7459815798161003720, guid: 4b139a4b1eb80e44e9f1320d702b378d, type: 3}
+  - {fileID: 5855557282803475812, guid: d9092b72b8fd1b74d9776533cd32d7fa, type: 3}
+  - {fileID: 869284004059651663, guid: df649b88924794741a70265d25ded1b1, type: 3}
+  - {fileID: 869284004059651663, guid: d8111814001125740a472423e9d6f368, type: 3}
+  - {fileID: 869284004059651663, guid: f279645e829292a44a3ce8c61be31438, type: 3}
   snapshotSettings:
     bufferTimeMultiplier: 2
     bufferLimit: 32
@@ -587,7 +591,7 @@ MonoBehaviour:
   GameplayScene: Assets/Scenes/GameplayScene.unity
   _allPlayersReady: 0
   clientIndex: 0
-  gunPrefab: {fileID: 2797844781478551453, guid: 5fcd3840758885e4098a09594e548b6c, type: 3}
+  gunPrefab: {fileID: 6843109123882546796, guid: df649b88924794741a70265d25ded1b1, type: 3}
   gameStartDelay: 1.5
   campaignLevelOrder:
   - LevelTest

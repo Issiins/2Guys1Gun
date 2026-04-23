@@ -65,7 +65,6 @@ GameObject:
   - component: {fileID: 6873322249839752688}
   - component: {fileID: 2586948289478055547}
   - component: {fileID: 2170599980234006568}
-  - component: {fileID: 1540054284815058152}
   - component: {fileID: 570984722951629665}
   - component: {fileID: 6988939347680928957}
   - component: {fileID: 7386281371638309952}
@@ -298,18 +297,6 @@ MonoBehaviour:
   possibleAttacks:
   - {fileID: 11400000, guid: 6079647214293704b9d176a30106b046, type: 2}
   lungeForce: 5
---- !u!114 &1540054284815058152
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7459815798161003720}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 117f6859617849209dcd3762de1cac85, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LevelEditor.LevelObject
 --- !u!114 &570984722951629665
 MonoBehaviour:
   m_ObjectHideFlags: 0

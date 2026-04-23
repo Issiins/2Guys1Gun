@@ -16,7 +16,7 @@ GameObject:
   - component: {fileID: 5583863403568418703}
   - component: {fileID: 1246860027423569019}
   - component: {fileID: -6313127926080580768}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Spawner
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -159,8 +159,8 @@ MonoBehaviour:
     acceleration: 50
     deceleration: 50
   spawnRate: 1
-  enemyPrefab: {fileID: 3734835431130312026, guid: b488bb5f1aae69b46a68da42751360c5, type: 3}
   numOfEnemies: 2
+  initialDelay: 3
 --- !u!114 &5583863403568418703
 MonoBehaviour:
   m_ObjectHideFlags: 0
