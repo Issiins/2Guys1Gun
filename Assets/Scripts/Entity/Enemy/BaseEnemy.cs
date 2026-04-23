@@ -27,6 +27,10 @@ namespace Entity.Enemy
         [SerializeField] protected float directChaseDistance = 3f;
         [SerializeField] protected float pathAbandonDistance = 5f;
         [SerializeField] protected BaseEnemyAttackData[] possibleAttacks;
+        [SerializeField] private float stuckCheckInterval = 0.5f;
+        [SerializeField] private float minimumMovementDistance = 0.1f;
+        private Vector3 _lastStuckCheckPosition;
+        private float _stuckTimer;
         public EnemyDamageSourceAdapter DamageSourceAdapter { get; private set; }
         protected Grounded groundCheck;
         protected EnemyStateMachine StateMachine { get; private set; }
@@ -70,12 +74,26 @@ namespace Entity.Enemy
         private IEnumerator StartPathfindingRoutine()
         {
             if(!isServer) yield break;
+    
+            _lastStuckCheckPosition = transform.position;
+
             while (true)
             {
+                if (_currentPath != null && _currentPath.Count > 0)
+                {
+                    float distanceMoved = Vector3.Distance(transform.position, _lastStuckCheckPosition);
+                    if (distanceMoved < minimumMovementDistance)
+                    {
+                        FindPathToPlayer(); 
+                        if (IsGrounded && abilityToJump) Jump();
+                    }
+                }
+                _lastStuckCheckPosition = transform.position;
                 FindPathToPlayer();
                 SelectAttack();
+        
                 yield return new WaitForSeconds(pathUpdateRate);
-            } 
+            }
         }
         // Character loop
         protected virtual void Update()
@@ -125,36 +143,35 @@ namespace Entity.Enemy
         }
         protected void FollowPath()
         {
-            var closestNode = FindClosestNode(transform);
-            if (_currentPath is null || _currentPath.Count == 0 || _playerInRange) 
+            float distanceToPlayer = Vector3.Distance(transform.position, targetPlayer.position);
+            if (distanceToPlayer < directChaseDistance || _playerInRange)
             {
                 ChaseDirectly();
-                var distanceToTheNode = Vector2.Distance(transform.position, closestNode.transform.position);
-                var distanceToPlayer = Vector2.Distance(transform.position, targetPlayer.position);
-                if (!(distanceToTheNode < distanceToPlayer)) return;
-                _playerInRange = false;
+                if (distanceToPlayer > pathAbandonDistance) _playerInRange = false;
                 return;
             }
+            if (_currentPath == null || _currentPath.Count == 0) return;
             _nextNode = _currentPath.Peek();
-
-            if (_nextNode.NodeType == NodeType.Jump && abilityToJump && IsGrounded) 
+            Vector3 targetPos = _nextNode.transform.position;
+            if (_nextNode.NodeType == NodeType.Jump && abilityToJump && IsGrounded)
             {
-                float distanceToJumpNode = Vector3.Distance(transform.position, _nextNode.transform.position);
-                if (distanceToJumpNode <= waypointDistance && ShouldItJump(_nextNode)) 
+                if (Vector3.Distance(transform.position, targetPos) < waypointDistance)
                 {
-                    StateMachine?.QueueNextState(new JumpState(this, StateMachine));
-                    TryPopTheNode();
-                    return;
+                    if (ShouldItJump(_nextNode))
+                    {
+                        StateMachine?.QueueNextState(new JumpState(this, StateMachine));
+                        TryPopTheNode();
+                        return;
+                    }
                 }
             }
-            var targetPosition = _nextNode.transform.position;
-            var directionToNode = targetPosition - transform.position;
-            ApplySpeed(directionToNode);
+            Vector3 direction = targetPos - transform.position;
+            ApplySpeed(direction);
+            if (Vector3.Distance(transform.position, targetPos) < waypointDistance)
+            {
+                TryPopTheNode();
+            }
             
-            float distanceToNode = Vector3.Distance(transform.position, targetPosition);
-            
-            if (distanceToNode >= waypointDistance) return;
-            TryPopTheNode();
         }
         private void TryPopTheNode()
         {
@@ -166,14 +183,10 @@ namespace Entity.Enemy
         }
         private bool ShouldItJump(Node jumpNode)
         {
-            int currentNodeIndex = _currentPath.ToList().IndexOf(jumpNode);
-            if (currentNodeIndex < 0 || currentNodeIndex >= _currentPath.Count - 1)
-                return false;
-            var currentNode = _currentPath.ElementAt(currentNodeIndex);
-            var nextNode = _currentPath.ElementAt(currentNodeIndex + 1);
-            
-            float heightDistance = nextNode.transform.position.y - currentNode.transform.position.y;
-            return Mathf.Abs(heightDistance) > 0.5f;
+            if (_currentPath.Count < 2) return false;
+            Node nextNode = _currentPath.ToArray()[1]; 
+            float heightDistance = nextNode.transform.position.y - jumpNode.transform.position.y;
+            return heightDistance > 0.5f;
         }
         protected void ChaseDirectly()
         {
@@ -193,9 +206,25 @@ namespace Entity.Enemy
         }
         protected Node FindClosestNode(Transform target)
         {
-            if(_nodes == null || _nodes.Length == 0) return null; 
-            return _nodes.Where(node => node != null).OrderBy(node => Vector3.Distance(node.transform.position, target.position)).FirstOrDefault();
+            if (_nodes == null || _nodes.Length == 0) return null;
+            Node closest = null;
+            float minDistance = float.MaxValue;
+            Vector3 targetPos = target.position;
+
+            for (int i = 0; i < _nodes.Length; i++)
+            {
+                if (_nodes[i] == null) continue;
+                float dist = (targetPos - _nodes[i].transform.position).sqrMagnitude;
+                if (dist < minDistance)
+                {
+                    minDistance = dist;
+                    closest = _nodes[i];
+                }
+            }
+            return closest;
+                
         }
+        
         void InitStats()
         {
             currentStats.jumpPower = maxStats.jumpPower;

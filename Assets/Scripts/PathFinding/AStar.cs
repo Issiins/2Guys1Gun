@@ -7,6 +7,7 @@ namespace PathFinding
 {
     public static class AStar
     {
+        private const int ScoreAplifier = 1000; 
         /// <summary>
         /// Using A* pathfinding algorithm finds the path between starting and ending nodes
         /// </summary>
@@ -15,9 +16,9 @@ namespace PathFinding
         /// <returns>The path towards the ending node</returns>
         public static Stack<Node> CalculatePath(Node startNode, Node endNode)
         {
+            if (!startNode || !endNode) return new Stack<Node>();
             var gScore = new Dictionary<Node, float>();
             var fScore = new Dictionary<Node, float>();
-            
             var priorityQueue = new PriorityQueue<Node>();
             var containsInQueue = new HashSet<Node>();
             var cameFrom = new Dictionary<Node, Node>();
@@ -31,7 +32,7 @@ namespace PathFinding
                 containsInQueue.Remove(currentNode);
                 if (currentNode.Equals(endNode))
                 {
-                    var path = ReconstructPath(cameFrom, fScore, currentNode);
+                    var path = ReconstructPath(cameFrom, currentNode);
                     return path;
                 }
                 foreach (var neighbour in currentNode.Neighbours)
@@ -39,16 +40,12 @@ namespace PathFinding
                     float currentG = gScore.GetValueOrDefault(currentNode, float.MaxValue);
                     var tentativeG = currentG + currentNode.Cost(neighbour);
                     float neighbourG =  gScore.GetValueOrDefault(neighbour, float.MaxValue);
-                    
                     if (!(tentativeG < neighbourG)) continue;
-                    
                     cameFrom[neighbour] = currentNode;
                     gScore[neighbour] = tentativeG;
                     fScore[neighbour] = tentativeG + HeuristicCost(neighbour, endNode);
-                    
                     if (containsInQueue.Contains(neighbour)) continue;
-                    
-                    priorityQueue.Enqueue(neighbour, (int) fScore[neighbour]);
+                    priorityQueue.Enqueue(neighbour, (int) (fScore[neighbour]*ScoreAplifier));
                     containsInQueue.Add(neighbour);
                 }
             }
@@ -67,30 +64,27 @@ namespace PathFinding
             var endNodePosition = endNode.transform.position;
             var xDistance = (endNodePosition.x - startingNodePosition.x);
             var yDistance = (endNodePosition.y - startingNodePosition.y);
-            return (float) Math.Sqrt(xDistance * xDistance + yDistance * yDistance);
+            return xDistance * xDistance + yDistance * yDistance;
         }
         
         /// <summary>
         /// Builds the path that algorithm found
         /// </summary>
         /// <param name="cameFrom">Nodes in the path</param>
-        /// <param name="current">End node</param>
+        /// <param name="endNode">End node</param>
         /// <returns>The path</returns>
-        private static Stack<Node> ReconstructPath(Dictionary<Node, Node> cameFrom, Dictionary<Node, float> fScores, Node endNode)
+        private static Stack<Node> ReconstructPath(Dictionary<Node, Node> cameFrom, Node endNode)
         {
             var path = new Stack<Node>();
             var current = endNode;
-            while (current is not null)
+            while (current)
             {
                 path.Push(current);
-                cameFrom.TryGetValue(current, out current);
+                if (!cameFrom.TryGetValue(current, out current))
+                {
+                    break;
+                }
             }
-            if(path.Count < 2) return path;
-            var firstNode = path.Pop();
-            var secondNode = path.Peek();
-            if(fScores[secondNode] < fScores[firstNode] || Mathf.Approximately(fScores[secondNode], fScores[firstNode]))
-                return path;
-            path.Push(firstNode);
             return path;
         }
     }
