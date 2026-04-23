@@ -11,6 +11,11 @@ namespace Entity
         [SerializeField] private float shieldAmount = 0f;
         [SerializeField] private bool isInvincible = false;
         public event Action OnDeath;
+        public override void OnStartServer()
+        {
+            base.OnStartServer();
+            health = maxHealth;
+        }
         [Server]
         public void TakeDamage(float damage) 
         { 

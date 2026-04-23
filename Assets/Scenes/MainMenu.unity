@@ -565,6 +565,7 @@ MonoBehaviour:
   - {fileID: 6527972017324272873, guid: dfbf37a7920c84842995c8b660b74965, type: 3}
   - {fileID: 4462623842037949311, guid: 912a9cdb9f7ffd44c9270b955e3e2a76, type: 3}
   - {fileID: 3096457459487362780, guid: f9ba0f211080e244488dc4ede3392764, type: 3}
+  - {fileID: 7459815798161003720, guid: 4b139a4b1eb80e44e9f1320d702b378d, type: 3}
   snapshotSettings:
     bufferTimeMultiplier: 2
     bufferLimit: 32
