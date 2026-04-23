@@ -45,7 +45,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Entity.Grounded
   groundCheck: {fileID: 2083669973081902229}
-  checkDistance: 1
+  checkDistance: 1.5
   groundLayer:
     serializedVersion: 2
     m_Bits: 8
@@ -69,6 +69,7 @@ GameObject:
   - component: {fileID: 207783778041974005}
   - component: {fileID: 1818882199704202566}
   - component: {fileID: 8114492325759607556}
+  - component: {fileID: 1232871902465736917}
   m_Layer: 6
   m_Name: LtAlien
   m_TagString: Untagged
@@ -185,8 +186,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
-  m_Size: {x: 1, y: 2}
+  m_Offset: {x: 0, y: -0.09}
+  m_Size: {x: 1, y: 2.5}
   m_Direction: 0
 --- !u!50 &4575827662948733631
 Rigidbody2D:
@@ -384,3 +385,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 117f6859617849209dcd3762de1cac85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelEditor.LevelObject
+--- !u!95 &1232871902465736917
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6527972017324272873}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 22e09bf0595cb2d4b8fdb7bd1ca9a484, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
