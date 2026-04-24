@@ -2158,6 +2158,7 @@ MonoBehaviour:
   spawnPrefabs:
   - {fileID: 1025901165370865897, guid: 79d5649988f1b624c81d6669221ee43b, type: 3}
   - {fileID: 869284004059651663, guid: 5fcd3840758885e4098a09594e548b6c, type: 3}
+  - {fileID: 8611797035198195228, guid: 97f64c1b3df171545861cb44fc16a7d4, type: 3}
   snapshotSettings:
     bufferTimeMultiplier: 2
     bufferLimit: 32

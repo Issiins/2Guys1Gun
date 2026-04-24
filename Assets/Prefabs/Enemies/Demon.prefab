@@ -45,7 +45,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Entity.Grounded
   groundCheck: {fileID: 6677739261079859485}
-  checkDistance: 0.2
+  checkDistance: 0.5
   groundLayer:
     serializedVersion: 2
     m_Bits: 8

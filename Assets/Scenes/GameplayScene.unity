@@ -1286,6 +1286,7 @@ MonoBehaviour:
   - {fileID: 2170599980234006568, guid: 4b139a4b1eb80e44e9f1320d702b378d, type: 3}
   - {fileID: 6385715055581592833, guid: d9092b72b8fd1b74d9776533cd32d7fa, type: 3}
   - {fileID: 1053322762333215247, guid: 60cfc77646baa1a4ebcdc3788c53eff2, type: 3}
+  - {fileID: 5368945710333579261, guid: f1fbb489dd49615429ae4ae775b8cd9d, type: 3}
   midWall: {fileID: 6511012516062130163, guid: e03de049c9a0f4849b2c4e7e00b33178, type: 3}
   leftWorldBounds: {fileID: 1039242500}
   rightWorldBounds: {fileID: 1166292758}

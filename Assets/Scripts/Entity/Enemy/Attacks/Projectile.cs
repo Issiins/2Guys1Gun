@@ -21,7 +21,7 @@ namespace Entity.Enemy.Attacks
             _rb = GetComponent<Rigidbody2D>();
         }
         
-        public void Initialize(Vector2 velocity, float dmg, float kb, NetworkIdentity ownerNetId, float lifetime = 4f)
+        public void Initialize(Vector2 velocity, float dmg, float kb, NetworkIdentity ownerNetId, float lifetime = 2f)
         {
             _damage = dmg;
             _knockback = kb;

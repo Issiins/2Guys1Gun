@@ -85,7 +85,8 @@ namespace Entity.Enemy
                     if (distanceMoved < minimumMovementDistance)
                     {
                         FindPathToPlayer(); 
-                        if (IsGrounded && abilityToJump) Jump();
+                        if (abilityToJump && IsGrounded) 
+                            Jump();
                     }
                 }
                 _lastStuckCheckPosition = transform.position;
