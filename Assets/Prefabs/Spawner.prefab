@@ -16,7 +16,7 @@ GameObject:
   - component: {fileID: 5583863403568418703}
   - component: {fileID: 1246860027423569019}
   - component: {fileID: -6313127926080580768}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Spawner
   m_TagString: Untagged
   m_Icon: {fileID: 0}

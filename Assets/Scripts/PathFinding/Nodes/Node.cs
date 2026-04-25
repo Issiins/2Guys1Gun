@@ -43,7 +43,8 @@ namespace BaseScripts
         /// <returns>Cost value based distance and amplifation</returns>
         public float Cost(Node otherNode)
         {
-            return Vector2.Distance(transform.position, otherNode.transform.position) * Amplifier;
+            Vector2 diff = (Vector2)otherNode.transform.position - (Vector2)transform.position;
+            return (diff.x * diff.x + diff.y * diff.y) * Amplifier;
         }
     }
 }

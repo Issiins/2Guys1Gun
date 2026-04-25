@@ -70,6 +70,7 @@ GameObject:
   - component: {fileID: 1818882199704202566}
   - component: {fileID: 8114492325759607556}
   - component: {fileID: 1232871902465736917}
+  - component: {fileID: 465319471694749609}
   m_Layer: 6
   m_Name: LtAlien
   m_TagString: Untagged
@@ -263,14 +264,16 @@ MonoBehaviour:
     jumpPower: 5
     acceleration: 50
     deceleration: 50
-  abilityToJump: 1
-  waypointDistance: 0.5
+  abilityToJump: 0
+  waypointDistance: 1
   pathUpdateRate: 1
   directChaseDistance: 3
   pathAbandonDistance: 5
   possibleAttacks:
   - {fileID: 11400000, guid: 1ef4cca63af082e40b9963e10a70fd6c, type: 2}
   - {fileID: 11400000, guid: 18c217308172c1446981004b92fd8b81, type: 2}
+  stuckCheckInterval: 0.5
+  minimumMovementDistance: 0.1
 --- !u!114 &1829171330116667587
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -407,3 +410,21 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &465319471694749609
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6527972017324272873}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f6f3bf89aa97405989c802ba270f815, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mirror.Components::Mirror.NetworkAnimator
+  syncMethod: 0
+  syncDirection: 1
+  syncMode: 0
+  syncInterval: 0
+  clientAuthority: 0
+  animator: {fileID: 1232871902465736917}

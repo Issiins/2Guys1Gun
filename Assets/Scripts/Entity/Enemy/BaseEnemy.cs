@@ -18,8 +18,7 @@ namespace Entity.Enemy
 {
     public abstract class BaseEnemy : BaseEntity
     {
-        [Header("Enemy settings")] 
-        protected Transform targetPlayer; 
+        [Header("Enemy settings")] protected Transform targetPlayer;
         private GameObject nodeGrid;
         [SerializeField] protected bool abilityToJump = true;
         [SerializeField] protected float waypointDistance = 0.5f;
@@ -27,10 +26,6 @@ namespace Entity.Enemy
         [SerializeField] protected float directChaseDistance = 3f;
         [SerializeField] protected float pathAbandonDistance = 5f;
         [SerializeField] protected BaseEnemyAttackData[] possibleAttacks;
-        [SerializeField] private float stuckCheckInterval = 0.5f;
-        [SerializeField] private float minimumMovementDistance = 0.1f;
-        private Vector3 _lastStuckCheckPosition;
-        private float _stuckTimer;
         public EnemyDamageSourceAdapter DamageSourceAdapter { get; private set; }
         protected Grounded groundCheck;
         protected EnemyStateMachine StateMachine { get; private set; }
@@ -39,6 +34,8 @@ namespace Entity.Enemy
         private Node[] _nodes;
         private Stack<Node> _currentPath;
         private Node _nextNode;
+        private float _stuckTimer;
+        private Vector3 _lastStuckPosition;
         public abstract void Attack();
         public abstract void Move();
         public abstract void Jump();
@@ -68,38 +65,21 @@ namespace Entity.Enemy
         {
             RefreshNodes();
             StartCoroutine(StartPathfindingRoutine());
-            groundCheck = GetComponentInChildren<Grounded>(); // TODO Add memory clean up to restart level
+            groundCheck = GetComponentInChildren<Grounded>();
         }
 
         private IEnumerator StartPathfindingRoutine()
         {
-            if(!isServer) yield break;
-    
-            _lastStuckCheckPosition = transform.position;
-
             while (true)
             {
-                if (_currentPath != null && _currentPath.Count > 0)
-                {
-                    float distanceMoved = Vector3.Distance(transform.position, _lastStuckCheckPosition);
-                    if (distanceMoved < minimumMovementDistance)
-                    {
-                        FindPathToPlayer(); 
-                        if (abilityToJump && IsGrounded) 
-                            Jump();
-                    }
-                }
-                _lastStuckCheckPosition = transform.position;
                 FindPathToPlayer();
                 SelectAttack();
-        
                 yield return new WaitForSeconds(pathUpdateRate);
             }
         }
         // Character loop
         protected virtual void Update()
         {
-            if(!isServer) return;
         }
         private void InitNodes()
         {
@@ -111,24 +91,21 @@ namespace Entity.Enemy
 
         protected void FindPathToPlayer()
         {
-            float distanceToPlayer= Vector3.Distance(transform.position, targetPlayer.position);
+            float distanceToPlayer = Vector3.Distance(transform.position, targetPlayer.position);
             if (distanceToPlayer < directChaseDistance)
             {
                 _playerInRange = true;
                 _currentPath = null;
                 return;
             }
-            
             _playerInRange = false;
             var closestNodeToPlayer = FindClosestNode(targetPlayer);
             var closestNodeToEnemy = FindClosestNode(transform);
-            
             var newPath = AStar.CalculatePath(closestNodeToEnemy, closestNodeToPlayer);
             if (newPath is null || newPath.Count == 0) return;
             _currentPath = newPath;
             _nextNode = _currentPath.Peek();
             _playerInRange = false;
-
         }
         private float CalculateTargetSpeed(float direction)
         {
@@ -151,7 +128,11 @@ namespace Entity.Enemy
                 if (distanceToPlayer > pathAbandonDistance) _playerInRange = false;
                 return;
             }
-            if (_currentPath == null || _currentPath.Count == 0) return;
+            if (_currentPath == null || _currentPath.Count == 0)
+            {
+                FindPathToPlayer();
+                return;
+            }
             _nextNode = _currentPath.Peek();
             Vector3 targetPos = _nextNode.transform.position;
             if (_nextNode.NodeType == NodeType.Jump && abilityToJump && IsGrounded)
@@ -160,10 +141,23 @@ namespace Entity.Enemy
                 {
                     if (ShouldItJump(_nextNode))
                     {
-                        StateMachine?.QueueNextState(new JumpState(this, StateMachine));
                         TryPopTheNode();
+                        StateMachine?.QueueNextState(new JumpState(this, StateMachine));
                         return;
                     }
+                }
+            }
+            _stuckTimer += Time.deltaTime;
+            if (_stuckTimer > 1f)
+            {
+                _stuckTimer = 0f;
+                float distanceMoved = Vector3.Distance(transform.position, _lastStuckPosition);
+                _lastStuckPosition = transform.position;
+                if (distanceMoved < 0.2f && IsGrounded && abilityToJump)
+                {
+                    FindPathToPlayer();
+                    StateMachine?.QueueNextState(new JumpState(this, StateMachine));
+                    return;
                 }
             }
             Vector3 direction = targetPos - transform.position;
@@ -172,7 +166,6 @@ namespace Entity.Enemy
             {
                 TryPopTheNode();
             }
-            
         }
         private void TryPopTheNode()
         {
@@ -207,11 +200,9 @@ namespace Entity.Enemy
         }
         protected Node FindClosestNode(Transform target)
         {
-            if (_nodes == null || _nodes.Length == 0) return null;
             Node closest = null;
             float minDistance = float.MaxValue;
             Vector3 targetPos = target.position;
-
             for (int i = 0; i < _nodes.Length; i++)
             {
                 if (_nodes[i] == null) continue;
@@ -223,9 +214,7 @@ namespace Entity.Enemy
                 }
             }
             return closest;
-                
         }
-        
         void InitStats()
         {
             currentStats.jumpPower = maxStats.jumpPower;

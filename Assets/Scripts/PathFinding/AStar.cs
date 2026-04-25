@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Text;
 using BaseScripts;
 using UnityEngine;
 
@@ -24,7 +25,7 @@ namespace PathFinding
             var cameFrom = new Dictionary<Node, Node>();
             gScore[startNode] = 0;
             fScore[startNode] = HeuristicCost(startNode, endNode);
-            priorityQueue.Enqueue(startNode, (int) fScore[startNode]);
+            priorityQueue.Enqueue(startNode, (int) (fScore[startNode]*ScoreAplifier));
             containsInQueue.Add(startNode);
             while (!priorityQueue.IsEmpty())
             {
@@ -32,7 +33,7 @@ namespace PathFinding
                 containsInQueue.Remove(currentNode);
                 if (currentNode.Equals(endNode))
                 {
-                    var path = ReconstructPath(cameFrom, currentNode);
+                    var path = ReconstructPath(cameFrom, fScore, currentNode);
                     return path;
                 }
                 foreach (var neighbour in currentNode.Neighbours)
@@ -73,18 +74,22 @@ namespace PathFinding
         /// <param name="cameFrom">Nodes in the path</param>
         /// <param name="endNode">End node</param>
         /// <returns>The path</returns>
-        private static Stack<Node> ReconstructPath(Dictionary<Node, Node> cameFrom, Node endNode)
+        private static Stack<Node> ReconstructPath(Dictionary<Node, Node> cameFrom, Dictionary<Node, float> fScores, Node endNode)
         {
+            StringBuilder sb = new  StringBuilder();
             var path = new Stack<Node>();
             var current = endNode;
             while (current)
             {
                 path.Push(current);
-                if (!cameFrom.TryGetValue(current, out current))
-                {
-                    break;
-                }
+                cameFrom.TryGetValue(current, out current);
             }
+            if(path.Count < 2) return path;
+            var firstNode = path.Pop();
+            var secondNode = path.Peek();
+            if(fScores[secondNode] < fScores[firstNode] || Mathf.Approximately(fScores[secondNode], fScores[firstNode]))
+                return path;
+            path.Push(firstNode);
             return path;
         }
     }

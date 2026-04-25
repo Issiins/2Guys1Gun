@@ -23,6 +23,7 @@ namespace Entity.Enemy.States
             _attackTimer = 0f;
             _hasAttacked = false;
             _enemy.Rigidbody.linearVelocity = Vector2.zero;
+            _enemy.DamageSourceAdapter.SetAttack(_currentAttack);
         }
         
         public override void UpdateState()
@@ -41,7 +42,6 @@ namespace Entity.Enemy.States
                 return;
             if (!_hasAttacked)
             {
-                _enemy.DamageSourceAdapter.SetAttack(_currentAttack);
                 _currentAttack.PerformAttack(_enemy.transform, LayerMask.GetMask("Player"));
                 _hasAttacked = true;
             }

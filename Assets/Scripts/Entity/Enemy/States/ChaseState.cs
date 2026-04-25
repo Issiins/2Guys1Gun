@@ -16,17 +16,12 @@ namespace Entity.Enemy.States
         
         public override void EnterState()
         {
-            //Debug.Log("Entered ChaseState");
         }
         
         public override void UpdateState()
         {
             if (_enemy is null) return;
-            
-            // Move towards player
             _enemy.Move();
-            
-            // Check if we should attack
             if (_enemy.TargetPlayer is null)
             {
                 float distance = Vector3.Distance(_enemy.transform.position, _enemy.TargetPlayer.position);
