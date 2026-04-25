@@ -6,10 +6,12 @@ namespace Entity.Enemy.LittleAlien
 {
     public class LittleAlien : BaseEnemy
     {
+        private static readonly int IsMoving = Animator.StringToHash("IsMoving");
+
         protected override void Update()
         {
             base.Update();
-            Animator.SetBool("IsMoving", Mathf.Abs(Rigidbody.linearVelocityX) > 0.1f);
+            Animator.SetBool(IsMoving, Mathf.Abs(Rigidbody.linearVelocityX) > 0.1f);
             if (!targetPlayer) return;
             float distanceToPlayer = Vector3.Distance(transform.position, targetPlayer.position);
             if (distanceToPlayer <= CurrentAttack?.AttackRange)

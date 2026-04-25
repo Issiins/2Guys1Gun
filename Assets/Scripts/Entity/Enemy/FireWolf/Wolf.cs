@@ -4,6 +4,9 @@ namespace Entity.Enemy.FireWolf
 {
     public class Wolf : BaseEnemy
     {
+        private static readonly int IsMoving = Animator.StringToHash("IsMoving");
+        private static readonly int Range = Animator.StringToHash("Range");
+
         [Header("Wolf settings")]
         [SerializeField] private float lungeForce = 5f;
 
@@ -11,9 +14,10 @@ namespace Entity.Enemy.FireWolf
         {
             //if (!isServer) return;
             base.Update();
-
             if (!targetPlayer) return;
             float distanceToPlayer = Vector3.Distance(transform.position, targetPlayer.position);
+            Animator.SetBool(IsMoving, Mathf.Abs(Rigidbody.linearVelocityX) > 0.1f);
+            Animator.SetFloat(Range, distanceToPlayer);
             if (distanceToPlayer <= CurrentAttack?.AttackRange)
             {
                 Attack();

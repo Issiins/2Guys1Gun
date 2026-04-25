@@ -1,4 +1,5 @@
 ﻿using BaseScripts;
+using Entity.Enemy.Attacks;
 using UnityEngine;
 
 namespace Entity.Enemy.States
@@ -24,6 +25,8 @@ namespace Entity.Enemy.States
             _hasAttacked = false;
             _enemy.Rigidbody.linearVelocity = Vector2.zero;
             _enemy.DamageSourceAdapter.SetAttack(_currentAttack);
+            if (_currentAttack is RangedAttackData)
+                _enemy.Rigidbody.linearVelocity = Vector2.zero;
         }
         
         public override void UpdateState()

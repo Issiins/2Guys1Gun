@@ -1,4 +1,6 @@
-﻿using BaseScripts;
+﻿using System.Collections;
+using System.Runtime.InteropServices.ComTypes;
+using BaseScripts;
 using UnityEngine;
 using Mirror;
 using PlayerScripts;
@@ -11,19 +13,23 @@ namespace Entity.Enemy.Attacks
         [SerializeField] private GameObject explosionVFX;
         public override void PerformAttack(Transform attacker, LayerMask targetLayerMask)
         {
-            // if (explosionVFX)
-            // {
-            //     var vfx = Instantiate(explosionVFX, attacker.position, Quaternion.identity);
-            //     NetworkServer.Spawn(vfx);
-            // }
+            var robot = attacker.GetComponent<FlyingRobot.FlyingRobot>();
+            if (robot != null)
+            {
+                robot.StartCoroutine(ExecuteExplosionRoutine(attacker, targetLayerMask));
+            }
+        }
+        private IEnumerator ExecuteExplosionRoutine(Transform attacker, LayerMask targetLayerMask)
+        {
+            var robot = attacker.GetComponent<FlyingRobot.FlyingRobot>();
+            robot?.TriggerExplosion();
+            yield return new WaitForSeconds(0.2f);
             Collider2D[] hits = Physics2D.OverlapCircleAll(attacker.position, AttackRange, targetLayerMask);
-            foreach (var hit in hits) {
+            foreach (var hit in hits) 
+            {
                 var entity = hit.GetComponent<Player>();
-                if (!entity) 
-                    continue;
+                if (entity == null) continue;
                 var adapter = attacker.GetComponent<EnemyDamageSourceAdapter>();
-                var enemy = attacker.GetComponent<BaseEnemy>();
-                enemy.Die(); // Destroys the robot on explosion
                 entity.TakeDamageFromSource(adapter.netIdentity);
                 ApplyKnockback(entity, attacker.position);
             }
