@@ -9,6 +9,7 @@ namespace Entity.Enemy.LittleAlien
         protected override void Update()
         {
             base.Update();
+            Animator.SetBool("IsMoving", Mathf.Abs(Rigidbody.linearVelocityX) > 0.1f);
             if (!targetPlayer) return;
             float distanceToPlayer = Vector3.Distance(transform.position, targetPlayer.position);
             if (distanceToPlayer <= CurrentAttack?.AttackRange)

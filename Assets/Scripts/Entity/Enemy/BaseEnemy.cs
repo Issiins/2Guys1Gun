@@ -197,6 +197,12 @@ namespace Entity.Enemy
             float targetSpeed = CalculateTargetSpeed(moveDir.x);
             float clampedSpeed = Mathf.Clamp(targetSpeed, -maxStats.speed*random, maxStats.speed*random);
             Rigidbody.linearVelocity = new Vector2(clampedSpeed, Rigidbody.linearVelocity.y);
+            if (Mathf.Abs(moveDir.x) > 0.1f)
+            {
+                var scale = transform.localScale;
+                transform.localScale = new Vector3(moveDir.x > 0 ? Mathf.Abs(scale.x) : -Mathf.Abs(scale.x), scale.y,
+                    scale.z);
+            }
         }
         protected Node FindClosestNode(Transform target)
         {
