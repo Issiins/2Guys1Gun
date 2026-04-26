@@ -1,6 +1,7 @@
 ﻿using System;
 using UnityEngine;
 using Mirror;
+using PlayerScripts;
 
 namespace Entity
 {
@@ -30,6 +31,8 @@ namespace Entity
                 float shieldDamage = Mathf.Min(shieldAmount, damage);
                 shieldAmount -= shieldDamage;
                 damage -= shieldDamage;
+                if (shieldAmount <= 0)
+                    GetComponent<Shield>()?.OnShieldBroken();
             }
             health -= damage;
             if (health > 0)
@@ -56,6 +59,7 @@ namespace Entity
         }
         public void UpdateMaxHealth(float amount) => maxHealth = amount; 
         public float SetDuration(float amount) => amount;
+        public void SetShield(float amount) => shieldAmount = amount;
         public float GetShieldAmount() => shieldAmount;
         public void RemoveShield(float amount) => shieldAmount = Mathf.Max(0, shieldAmount - amount);
         public bool IsInvincible() => isInvincible;
@@ -67,7 +71,6 @@ namespace Entity
             Invoke(nameof(ResetInvincibility), duration);
         }
         private void ResetInvincibility() => isInvincible = false;
-
         public float GetMaxHealth() => maxHealth;
     }
 }

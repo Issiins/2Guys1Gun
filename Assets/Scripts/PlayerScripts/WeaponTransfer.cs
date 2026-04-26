@@ -8,7 +8,11 @@ namespace PlayerScripts
 {
     public class WeaponTransfer : NetworkBehaviour
     {
-        public bool Handling { get; private set; }
+        public bool Handling
+        {
+            get => _handling;
+            private set => _handling = value; 
+        }
         [SyncVar] private bool _inTransfer;
         [SyncVar] private NetworkIdentity _targetIdentity;
         private BaseWeapon _weaponInTransfer;
@@ -17,26 +21,27 @@ namespace PlayerScripts
         [SerializeField] private float transferSpeed = 5f; // Speed of weapon flying
         private Vector3 _startPosition;
         private Vector3 _endPosition;
+        private Shield _shield;
         private float _transferProgress;
-
+        [SyncVar] private bool _handling;
+       
         private void Start()
         {
+            _shield = GetComponentInParent<Shield>();
         }
-
         private void Update()
         {
             if (!isLocalPlayer || input is null) return;
-            if (input.Transfer && _targetIdentity is not null && !_inTransfer)
-            {
-                SendWeapon(_targetIdentity);
-            }
+            if (!input.Transfer || _targetIdentity is null || _inTransfer) return;
+            if (_shield != null && _shield.IsShieldActive) return;
+            SendWeapon(_targetIdentity);
         }
         [Command]
         private void SendWeapon(NetworkIdentity weaponIdentity)
         {
             BaseWeapon weapon = weaponIdentity.GetComponent<BaseWeapon>();
             NetworkIdentity receiverNetIdentity = _receiver.GetComponentInParent<NetworkIdentity>();
-            Handling = false;
+            _handling = false;
             _inTransfer = true;
             _targetIdentity = null;
             _weaponInTransfer = weapon;
@@ -64,18 +69,6 @@ namespace PlayerScripts
             if (isLocalPlayer)
                 CmdFinishTransfer();
         }
-        // private IEnumerator TransferWeapon(GameObject weaponObj, Vector3 start, Vector3 end)
-        // {
-        //     float progress = 0f;
-        //     while (progress < 1f)
-        //     {
-        //         progress += Time.deltaTime * transferSpeed;
-        //         weaponObj.transform.position = Vector3.Lerp(start, end, progress);
-        //         yield return null;
-        //     }
-        //     if (isLocalPlayer)
-        //         CmdFinishTransfer();
-        // }
         
         [Command]
         private void CmdFinishTransfer()
@@ -84,6 +77,8 @@ namespace PlayerScripts
             weaponIdentity.RemoveClientAuthority();
             if (_receiver.connectionToClient != null)
                 weaponIdentity.AssignClientAuthority(_receiver.connectionToClient);
+            Handling = false;
+            _receiver.Handling = true;
             PickupWeapon(_weaponInTransfer, _receiver);
         }
         [ClientRpc]
@@ -94,14 +89,13 @@ namespace PlayerScripts
             weapon.transform.localRotation = Quaternion.identity;
             weapon.ChangeTransferStatus(false, slot.input);
             slot._targetIdentity = weapon.GetComponent<NetworkIdentity>();
-            slot.Handling = true;
             _inTransfer = false; 
         }
         public void SetWeaponSlot(WeaponTransfer slot) => _receiver = slot;
         public void SetTarget(NetworkIdentity weaponIdentity)
         {
             _targetIdentity = weaponIdentity;
-            Handling = true;
+            _handling = true;
         }
     }
 }
