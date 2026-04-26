@@ -70,7 +70,7 @@ namespace Network
                 _players.Remove(conn.identity.gameObject);
             base.OnServerDisconnect(conn);
         }
-        public void StartGame()
+        private void StartGame()
         {
             Invoke(nameof(LoadSceneOnServer), gameStartDelay);
         }
@@ -78,7 +78,7 @@ namespace Network
         {
             ServerChangeScene(GameplayScene);
         }
-        public void StartCampaign()
+        private void StartCampaign()
         {
             if (!NetworkServer.active) return;
             _currentCampaignIndex = 0;
@@ -128,6 +128,6 @@ namespace Network
                 StartGame();
             }
         }
-        public override void OnRoomServerPlayersReady() { }
+        public override void OnRoomServerPlayersReady() { } // prevent Mirror from auto-starting when all players ready
     }
 }

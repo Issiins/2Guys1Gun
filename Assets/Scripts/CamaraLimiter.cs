@@ -14,8 +14,6 @@ public class CamaraFollower : MonoBehaviour
    private void Start()
    {
       _cam = GetComponent<Camera>();
-      _halfHeight = _cam.orthographicSize; 
-      _halfWidth = _halfHeight * _cam.aspect;
    }
    private void LateUpdate() => CameraLimits();
    private void FixedUpdate() => FollowThePlayer();
@@ -29,6 +27,8 @@ public class CamaraFollower : MonoBehaviour
    /// </summary>
    private void CameraLimits()
    {
+      _halfHeight = _cam.orthographicSize;
+      _halfWidth = _halfHeight * _cam.aspect;
       Vector3 targetPosition = _target?.position ?? transform.position; 
       float clampedX = Mathf.Clamp(
          targetPosition.x,
