@@ -120,6 +120,7 @@ MonoBehaviour:
   bulletRange: 0
   damageReductionDistance: 0
   fireRate: 0
+  bulletEffectPrefab: {fileID: 1857866172359132185, guid: 1e6f6edddec7bf94ba45c9b5183d2588, type: 3}
   shootingRandomness: 0.2
 --- !u!114 &8464722100942178095
 MonoBehaviour:

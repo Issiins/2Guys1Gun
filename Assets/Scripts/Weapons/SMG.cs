@@ -42,7 +42,7 @@ namespace Weapons
             Vector2 end = (Vector2)start + (Vector2)dir * bulletRange;
             RaycastHit2D hit = Physics2D.Raycast(start, dir, bulletRange, LayerMask.GetMask("Enemy"));
             if (hit) end = hit.point;
-            BulletLineEffect.Shoot(start, end);
+            PlayBulletEffect(start, end);
         }
     }
 }

@@ -16,6 +16,7 @@ namespace Weapons
                 return;
             }
             BulletCount -= 3;
+            RpcShowBulletEffect();
             Vector3 offset = new Vector3(0F, -bulletGap, 0F);
             for (var i = 0; i < 3; i++)
             {
@@ -39,7 +40,7 @@ namespace Weapons
                 Vector3 pelletDir = dir + new Vector3(0, -bulletGap + i * bulletGap, 0);
                 Vector2 end = (Vector2)start + (Vector2)pelletDir * bulletRange;
 
-                BulletLineEffect.Shoot(start, end);
+                PlayBulletEffect(start, end);
             }
         }
         private void Awake()

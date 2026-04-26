@@ -28,6 +28,7 @@ namespace BaseScripts
         [SerializeField] protected float bulletRange;
         [SerializeField] protected float damageReductionDistance;
         [SerializeField] protected int fireRate;
+        [SerializeField] protected GameObject bulletEffectPrefab;
         protected ShootingEffect BulletLineEffect;
         private float _nextFireTime;
         private Transform _playerObjectTransform;
@@ -152,6 +153,12 @@ namespace BaseScripts
         protected void RpcShowBulletEffect()
         {
             LinePrediction();
+        }
+        protected void PlayBulletEffect(Vector3 start, Vector3 end)
+        {
+            GameObject effectGo = Instantiate(bulletEffectPrefab);
+            ShootingEffect effect = effectGo.GetComponent<ShootingEffect>();
+            effect.Shoot(start, end);
         }
     }
 }

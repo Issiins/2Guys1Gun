@@ -43,6 +43,7 @@ namespace PlayerScripts
         {
             if (_shieldActive || _cooldownTimer > 0) return;
             _shieldActive = true;
+            _healthManager.SetShield(shieldHealth);
             Invoke(nameof(DeactivateShield), shieldDuration);
         }
         [Server]

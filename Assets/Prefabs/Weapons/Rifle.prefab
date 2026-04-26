@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 8464722100942178095}
   - component: {fileID: -529078661696910340}
   - component: {fileID: 1681638558760499229}
-  - component: {fileID: 808781540693822397}
+  - component: {fileID: -1893457018377603306}
   m_Layer: 8
   m_Name: Rifle
   m_TagString: Weapon
@@ -86,7 +86,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 20
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: d22cd13f7b9e78c4f8e3a1abf0bf94a9, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 164ebcf4eeb55a840b56e4b829fda810, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -238,7 +238,7 @@ MonoBehaviour:
   lineRenderer: {fileID: -529078661696910340}
   speed: 50
   trailLength: 2
---- !u!114 &808781540693822397
+--- !u!114 &-1893457018377603306
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -247,22 +247,22 @@ MonoBehaviour:
   m_GameObject: {fileID: 869284004059651663}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6c9a8a89b6554dcc8190d55d09cc6746, type: 3}
+  m_Script: {fileID: 11500000, guid: c4e7eef85aba4913b2263e6f847c4086, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Weapons.Shotgun
+  m_EditorClassIdentifier: Assembly-CSharp::Weapons.Rifle
   syncMethod: 0
   syncDirection: 0
   syncMode: 0
   syncInterval: 0
   _render: {fileID: 0}
-  shootingPosition: {fileID: 0}
+  shootingPosition: {fileID: 4941611328145000234}
   magazineSize: 0
   damage: 0
   weight: 0
   bulletRange: 0
   damageReductionDistance: 0
   fireRate: 0
-  bulletGap: 0.1
+  bulletEffectPrefab: {fileID: 1857866172359132185, guid: 1e6f6edddec7bf94ba45c9b5183d2588, type: 3}
 --- !u!1 &1318950412500765700
 GameObject:
   m_ObjectHideFlags: 0
