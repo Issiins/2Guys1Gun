@@ -1334,6 +1334,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1849594194}
     m_Modifications:
+    - target: {fileID: 1441508614497080747, guid: 7a7e8fa1a920d974dafb0150c7db9a13, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 9a14a8a1184c5f14fbce3338ea4d7a35, type: 2}
+    - target: {fileID: 1441508614497080747, guid: 7a7e8fa1a920d974dafb0150c7db9a13, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 1260715531048141648, guid: 9a14a8a1184c5f14fbce3338ea4d7a35, type: 2}
+    - target: {fileID: 1441508614497080747, guid: 7a7e8fa1a920d974dafb0150c7db9a13, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2560043571993143388, guid: 7a7e8fa1a920d974dafb0150c7db9a13, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
@@ -1341,6 +1353,18 @@ PrefabInstance:
     - target: {fileID: 3321260372277514183, guid: 7a7e8fa1a920d974dafb0150c7db9a13, type: 3}
       propertyPath: m_Name
       value: DeathScreen
+      objectReference: {fileID: 0}
+    - target: {fileID: 6383992783541165547, guid: 7a7e8fa1a920d974dafb0150c7db9a13, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 9a14a8a1184c5f14fbce3338ea4d7a35, type: 2}
+    - target: {fileID: 6383992783541165547, guid: 7a7e8fa1a920d974dafb0150c7db9a13, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 1260715531048141648, guid: 9a14a8a1184c5f14fbce3338ea4d7a35, type: 2}
+    - target: {fileID: 6383992783541165547, guid: 7a7e8fa1a920d974dafb0150c7db9a13, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8066345383462463062, guid: 7a7e8fa1a920d974dafb0150c7db9a13, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target

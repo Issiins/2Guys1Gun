@@ -95,7 +95,6 @@ MonoBehaviour:
   - {fileID: -8562657669661523239, guid: 69c140b6b585b244dace125e29aa4612, type: 3}
   - {fileID: 516362945598588607, guid: 69c140b6b585b244dace125e29aa4612, type: 3}
   frameRate: 8
-  messageText: {fileID: 0}
   displayTime: 3
 --- !u!1 &5672556746241172965
 GameObject:
@@ -196,8 +195,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 9a14a8a1184c5f14fbce3338ea4d7a35, type: 2}
+  m_sharedMaterial: {fileID: 1260715531048141648, guid: 9a14a8a1184c5f14fbce3338ea4d7a35, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
