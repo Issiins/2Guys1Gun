@@ -35,6 +35,7 @@ namespace PlayerScripts
         private void SendWeapon(NetworkIdentity weaponIdentity)
         {
             BaseWeapon weapon = weaponIdentity.GetComponent<BaseWeapon>();
+            NetworkIdentity receiverNetIdentity = _receiver.GetComponentInParent<NetworkIdentity>();
             Handling = false;
             _inTransfer = true;
             _targetIdentity = null;
@@ -42,27 +43,39 @@ namespace PlayerScripts
             _weaponInTransfer.ChangeTransferStatus(true, input);
             _weaponInTransfer.transform.SetParent(null);
             _startPosition = _weaponInTransfer.transform.position;
-            _endPosition = _receiver.transform.position;
-
-            RpcStartTransfer(_weaponInTransfer.gameObject, _startPosition, _endPosition);
+            RpcStartTransfer(_weaponInTransfer.gameObject, _startPosition, receiverNetIdentity, _receiver.transform.localPosition);
         }
         [ClientRpc]
-        private void RpcStartTransfer(GameObject weaponObj, Vector3 start, Vector3 end)
+        private void RpcStartTransfer(GameObject weaponObj, Vector3 start, NetworkIdentity receiverIdentity, Vector3 slotLocalOffset)
         {
-            StartCoroutine(TransferWeapon(weaponObj, start, end));
+            if (receiverIdentity == null) return;
+            StartCoroutine(TransferWeapon(weaponObj, start, receiverIdentity.transform, slotLocalOffset));
         }
-        private IEnumerator TransferWeapon(GameObject weaponObj, Vector3 start, Vector3 end)
+        private IEnumerator TransferWeapon(GameObject weaponObj, Vector3 start, Transform receiverRoot, Vector3 slotLocalOffset)
         {
             float progress = 0f;
             while (progress < 1f)
             {
                 progress += Time.deltaTime * transferSpeed;
-                weaponObj.transform.position = Vector3.Lerp(start, end, progress);
+                Vector3 slotWorldPos = receiverRoot.TransformPoint(slotLocalOffset);
+                weaponObj.transform.position = Vector3.Lerp(start, slotWorldPos, progress);
                 yield return null;
             }
             if (isLocalPlayer)
                 CmdFinishTransfer();
         }
+        // private IEnumerator TransferWeapon(GameObject weaponObj, Vector3 start, Vector3 end)
+        // {
+        //     float progress = 0f;
+        //     while (progress < 1f)
+        //     {
+        //         progress += Time.deltaTime * transferSpeed;
+        //         weaponObj.transform.position = Vector3.Lerp(start, end, progress);
+        //         yield return null;
+        //     }
+        //     if (isLocalPlayer)
+        //         CmdFinishTransfer();
+        // }
         
         [Command]
         private void CmdFinishTransfer()
@@ -85,7 +98,6 @@ namespace PlayerScripts
             _inTransfer = false; 
         }
         public void SetWeaponSlot(WeaponTransfer slot) => _receiver = slot;
-
         public void SetTarget(NetworkIdentity weaponIdentity)
         {
             _targetIdentity = weaponIdentity;

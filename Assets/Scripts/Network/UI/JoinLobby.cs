@@ -11,6 +11,7 @@ namespace Network.UI
         
         public void JoinGame()
         {
+            if (NetworkClient.active) return;
             string ip =  ipInputField.text.Trim();
             if (string.IsNullOrEmpty(ip)) 
                 ip = "localhost";

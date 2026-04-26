@@ -4,6 +4,7 @@ using UnityEngine;
 using Mirror;
 using PlayerScripts;
 using BaseScripts;
+using Entity;
 using Game;
 using LevelEditor.GameLoading;
 
@@ -137,15 +138,24 @@ namespace Network
         {
             foreach (var player in FindObjectsByType<Player>(FindObjectsSortMode.None))
             {
-                var conn = player.GetComponent<NetworkIdentity>().connectionToClient;
+                var netIdentity = player.GetComponent<NetworkIdentity>();
+                var conn = netIdentity.connectionToClient;
                 if (conn == null) continue;
                 if (!_playerSpawnIndex.TryGetValue(conn, out var index)) continue;
+                var rb = player.GetComponent<Rigidbody2D>();
+                if (rb != null)
+                {
+                    rb.linearVelocity = Vector2.zero;
+                    rb.angularVelocity = 0f;
+                    rb.simulated = false; 
+                }
+                var playerHealthManager = player.GetComponent<HealthManager>();
+                playerHealthManager.Heal(playerHealthManager.GetMaxHealth());
                 Transform spawnPoint = index == 0 ? _sceneHandler.LeftSpawn : _sceneHandler.RightSpawn;
                 player.transform.position = spawnPoint.position;
-                player.transform.rotation = spawnPoint.rotation;
-
                 var netTransform = player.GetComponent<NetworkTransformBase>();
                 netTransform?.RpcTeleport(spawnPoint.position, spawnPoint.rotation);
+                if (rb != null) rb.simulated = true; 
                 player.RpcRevive();
             }
         }

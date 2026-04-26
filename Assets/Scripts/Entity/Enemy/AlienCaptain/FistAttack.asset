@@ -20,5 +20,5 @@ MonoBehaviour:
   attackRange: 8
   knockbackForce: 5
   fistPrefab: {fileID: 3624569313578898817, guid: 6e3f3536a3c833e49a010f466a6e067f, type: 3}
-  fallSpeed: 30
+  fallSpeed: 10
   spawnHeight: 4

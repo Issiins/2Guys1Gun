@@ -256,4 +256,4 @@ MonoBehaviour:
   syncDirection: 0
   syncMode: 0
   syncInterval: 0
-  delayBeforeAssign: 0.4
+  delayBeforeAssign: 0.05

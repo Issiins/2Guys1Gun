@@ -8,9 +8,14 @@ namespace Entity
     {
         [SerializeField] [SyncVar(hook = nameof(OnHealthChanged))] private float health = 100f;
         [SerializeField] private float maxHealth = 100f;
-        [SerializeField] private float shieldAmount = 0f;
-        [SerializeField] private bool isInvincible = false;
+        [SerializeField] private float shieldAmount;
+        [SyncVar, SerializeField] private bool isInvincible;
+        [SerializeField] private float iFrameDuration = 0.5f;
         public event Action OnDeath;
+        private void Awake()
+        {
+            health = maxHealth;
+        }
         public override void OnStartServer()
         {
             base.OnStartServer();
@@ -27,6 +32,10 @@ namespace Entity
                 damage -= shieldDamage;
             }
             health -= damage;
+            if (health > 0)
+            {
+                SetInvincible(iFrameDuration);
+            }
         }
         public void Heal(float amount) 
         { 
@@ -45,17 +54,16 @@ namespace Entity
                 health = 0;
             OnDeath?.Invoke();
         }
-        public void UpdateMaxHealth(float health) 
-        { 
-            maxHealth = health; 
-        }
+        public void UpdateMaxHealth(float amount) => maxHealth = amount; 
         public float SetDuration(float amount) => amount;
         public float GetShieldAmount() => shieldAmount;
         public void RemoveShield(float amount) => shieldAmount = Mathf.Max(0, shieldAmount - amount);
         public bool IsInvincible() => isInvincible;
         public void SetInvincible(float duration) 
         { 
+            if (!isServer) return;
             isInvincible = true;
+            CancelInvoke(nameof(ResetInvincibility)); 
             Invoke(nameof(ResetInvincibility), duration);
         }
         private void ResetInvincibility() => isInvincible = false;

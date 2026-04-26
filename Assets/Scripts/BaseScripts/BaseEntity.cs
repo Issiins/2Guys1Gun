@@ -35,6 +35,14 @@ namespace BaseScripts
             base.OnStartServer();
             _healthManager.OnDeath += OnDeath;
         }
+        public override void OnStopServer()
+        {
+            if (_healthManager != null)
+            {
+                _healthManager.OnDeath -= OnDeath;
+            }
+            base.OnStopServer();
+        }
         [Server]
         protected virtual void OnDeath()
         {
@@ -45,9 +53,10 @@ namespace BaseScripts
         {
             CmdTakeDamageFromSource(attackerID);
         }
-        [Command]
+        [Command(requiresAuthority = false)]
         private void CmdTakeDamageFromSource(NetworkIdentity attackerID)
         {
+            if (attackerID == null) return;
             var source = attackerID.GetComponent<IDamageSource>();
             _damageCalculator.ProcessHit(source, currentStats);
         }
