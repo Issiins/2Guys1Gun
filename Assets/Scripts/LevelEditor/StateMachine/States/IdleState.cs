@@ -1,6 +1,7 @@
 ﻿using BaseScripts;
 using Entity;
 using Entity.Enemy;
+using Game;
 using Mirror;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -53,8 +54,7 @@ namespace LevelEditor.StateMachine.States
             }
             if (Keyboard.current[Key.Escape].wasPressedThisFrame)
             {
-                Object.Destroy(NetworkManager.singleton.gameObject);
-                SceneManager.LoadScene("MainMenu");
+                NetworkManagerUtils.StopAndLoadScene("MainMenu");
             }
         }
     }

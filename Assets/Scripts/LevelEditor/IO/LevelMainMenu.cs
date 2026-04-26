@@ -1,4 +1,5 @@
 ﻿using System;
+using Game;
 using LevelEditor.IO.Data;
 using TMPro;
 using Unity.VectorGraphics;
@@ -34,6 +35,6 @@ namespace LevelEditor.IO
             creationMenu.SetActive(false);
             mainMenu.SetActive(true);
         }
-        public void OnButtonClickBackToMenu() => SceneManager.LoadScene(MainMenu);
+        public void OnButtonClickBackToMenu() => NetworkManagerUtils.StopAndLoadScene(MainMenu);
     }
 }

@@ -1,15 +1,10 @@
-﻿using Mirror;
+﻿using Game;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace Network.UI
 {
     public class Hammer : MonoBehaviour
     {
-        public void OnClick()
-        {
-            Destroy(NetworkManager.singleton.gameObject);
-            SceneManager.LoadScene("LevelEditorMenu");
-        }
+        public void OnClick() => NetworkManagerUtils.StopAndLoadScene("LevelEditorMenu");
     }
 }
