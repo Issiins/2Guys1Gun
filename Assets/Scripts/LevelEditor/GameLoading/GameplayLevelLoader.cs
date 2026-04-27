@@ -45,10 +45,10 @@ namespace LevelEditor.GameLoading
         [Server]
         public void LoadLevel(string levelName)
         {
+            RpcToggleLoading(true, "Loading level...");
             string levelPath = Path.Combine(Application.dataPath, "Levels", levelName + ".json");
             if (!File.Exists(levelPath))
             {
-                Debug.LogError($"Level not found: {levelPath}"); // TODO Make message
                 return;
             }
             string json = File.ReadAllText(levelPath);
@@ -122,6 +122,7 @@ namespace LevelEditor.GameLoading
         [ClientRpc]
         private void RpcToggleLoading(bool show, string msg)
         {
+            if (isServer) return;
             if (show) 
                 UIManager.ShowLoading(msg);
             else 

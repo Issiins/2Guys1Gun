@@ -210,6 +210,7 @@ MonoBehaviour:
   maxHealth: 100
   shieldAmount: 0
   isInvincible: 0
+  iFrameDuration: 0
 --- !u!50 &1059906092756332999
 Rigidbody2D:
   serializedVersion: 5

@@ -113,6 +113,7 @@ namespace Network
 
             string nextLevel = campaignLevelOrder[_currentCampaignIndex];
             CurrentLevelName = nextLevel;
+            UIManager.ShowLoading("Loading next level...");
             FindFirstObjectByType<GameplayLevelLoader>()?.LoadLevel(nextLevel);
         }
         public void SetPendingLevel(string levelName)

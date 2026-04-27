@@ -196,6 +196,7 @@ MonoBehaviour:
   maxHealth: 100
   shieldAmount: 0
   isInvincible: 0
+  iFrameDuration: 0
 --- !u!114 &5368945710333579261
 MonoBehaviour:
   m_ObjectHideFlags: 0

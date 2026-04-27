@@ -237,6 +237,7 @@ MonoBehaviour:
   maxHealth: 100
   shieldAmount: 0
   isInvincible: 0
+  iFrameDuration: 0
 --- !u!114 &7291195667923768100
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -272,8 +273,6 @@ MonoBehaviour:
   possibleAttacks:
   - {fileID: 11400000, guid: 1ef4cca63af082e40b9963e10a70fd6c, type: 2}
   - {fileID: 11400000, guid: 18c217308172c1446981004b92fd8b81, type: 2}
-  stuckCheckInterval: 0.5
-  minimumMovementDistance: 0.1
 --- !u!114 &1829171330116667587
 MonoBehaviour:
   m_ObjectHideFlags: 0
