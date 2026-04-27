@@ -1,10 +1,12 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using BaseScripts;
+using Edgegap;
 using Game;
 using LevelEditor.GameLoading;
 using Mirror;
 using PlayerScripts;
+using TMPro;
 using UnityEngine;
 
 namespace Network
@@ -14,13 +16,50 @@ namespace Network
         [SerializeField] private BaseWeapon gunPrefab;
         [SerializeField] private float gameStartDelay = 1.0f;
         [SerializeField] private List<string> campaignLevelOrder = new();
-
+        [SerializeField] private string _relayProfileToken = "d58d8df2-a8a4-4c86-a500-276c495459fb";
+        private string _sessionId;
         private List<WeaponTransfer> _playersWeaponTransfer = new();
         private List<GameObject> _players = new();
         private string _pendingLevelName;
         private int _currentCampaignIndex = 0;
         public BaseWeapon GunPrefab => gunPrefab;
         public string CurrentLevelName { get; private set; } = "Level1";
+        public async void StartEdgegapHost()
+        {
+            EdgegapRelayService.Initialize(_relayProfileToken);
+            ApiResponse data = await EdgegapRelayService.CreateSessionAsync(2);
+            if (data == null || !data.ready) return;
+            if (transport is not EdgegapKcpTransport edgegapTransport) return;
+            edgegapTransport.relayAddress = data.relay.ip;
+            edgegapTransport.relayGameServerPort = data.relay.ports.server.port;
+            edgegapTransport.relayGameClientPort = data.relay.ports.client.port;
+            edgegapTransport.sessionId = data.authorization_token ?? 0;
+            edgegapTransport.userId = data.session_users?[0].authorization_token ?? 0;
+            _sessionId = data.session_id;
+            GUIUtility.systemCopyBuffer = data.session_id; 
+            StartHost();
+        }
+
+        public async void StartEdgegapClient(string roomCode)
+        {
+            EdgegapRelayService.Initialize(_relayProfileToken);
+            ApiResponse data = await EdgegapRelayService.JoinSessionAsync(roomCode);
+
+            if (data == null) return;
+            if (transport is not EdgegapKcpTransport edgegapTransport) return;
+            if (data.session_users == null || data.session_users.Count < 2)
+            {
+                Debug.LogWarning("Session is full or invalid.");
+                return;
+            }
+            edgegapTransport.relayAddress = data.relay.ip;
+            edgegapTransport.relayGameServerPort = data.relay.ports.server.port;
+            edgegapTransport.relayGameClientPort = data.relay.ports.client.port;
+            edgegapTransport.sessionId = data.authorization_token ?? 0;
+            edgegapTransport.userId = data.session_users?[1].authorization_token ?? 0;
+
+            StartClient();
+        }
         public override bool OnRoomServerSceneLoadedForPlayer(NetworkConnectionToClient conn, GameObject roomPlayer, GameObject gamePlayer)
         {
             GetComponent<NetworkStartGame>().HandlePlayerSpawn(conn, gamePlayer, _players, _playersWeaponTransfer);
@@ -39,6 +78,7 @@ namespace Network
             if (!string.IsNullOrEmpty(_pendingLevelName))
                 loader.LoadLevel(CurrentLevelName);
         }
+        
         public override void OnServerSceneChanged(string sceneName)
         {
             base.OnServerSceneChanged(sceneName);
@@ -63,27 +103,41 @@ namespace Network
         }
         public override void OnServerConnect(NetworkConnectionToClient conn)
         {
-            base.OnServerConnect(conn);
             if (numPlayers >= maxConnections)
+            {
                 conn.Disconnect();
+                return;
+            }
+            base.OnServerConnect(conn);
         }
         public override void OnStopHost()
         {
             base.OnStopHost();
             _players.Clear();
             _playersWeaponTransfer.Clear();
+            if (!string.IsNullOrEmpty(_sessionId))
+            {
+                _ = EdgegapRelayService.DeleteSessionAsync(_sessionId);
+            }
         }
         public override void OnClientDisconnect()
         {
             base.OnClientDisconnect();
             _players.Clear();
             _playersWeaponTransfer.Clear();
+            UIManager.HideLoading();
         }
         public override void OnServerDisconnect(NetworkConnectionToClient conn)
         {
             if (conn.identity is not null)
                 _players.Remove(conn.identity.gameObject);
             base.OnServerDisconnect(conn);
+            
+            if (numPlayers < 2 && networkSceneName == GameplayScene)
+            {
+                UIManager.ShowLoading("Player disconnected. Returning to lobby...");
+                ServerChangeScene(RoomScene);
+            }
         }
         private void StartGame()
         {

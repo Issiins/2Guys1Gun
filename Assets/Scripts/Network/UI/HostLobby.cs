@@ -6,12 +6,12 @@ namespace Network.UI
 {
     public class HostLobby : MonoBehaviour
     {
-        [SerializeField] private NetworkManager networkManagerLobby;
+        [SerializeField] private NetworkManagerGame networkManagerLobby;
 
         public void HostGame()
         {
             UIManager.ShowLoading("Creating lobby...");
-            networkManagerLobby.StartHost();
+            networkManagerLobby.StartEdgegapHost();
         }
     }
 }

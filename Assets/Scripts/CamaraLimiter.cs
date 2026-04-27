@@ -19,7 +19,7 @@ public class CamaraFollower : MonoBehaviour
    private void FixedUpdate() => FollowThePlayer();
    private void FollowThePlayer()
    {
-      if (_target is null) return;
+      if (_target == null) return;
       transform.position = _target.position + _offset;
    }
    /// <summary>
@@ -29,7 +29,7 @@ public class CamaraFollower : MonoBehaviour
    {
       _halfHeight = _cam.orthographicSize;
       _halfWidth = _halfHeight * _cam.aspect;
-      Vector3 targetPosition = _target?.position ?? transform.position; 
+      Vector3 targetPosition = (_target != null) ? _target.position : transform.position;
       float clampedX = Mathf.Clamp(
          targetPosition.x,
          _worldBounds.min.x + _halfWidth,

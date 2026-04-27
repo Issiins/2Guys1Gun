@@ -487,7 +487,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Network.UI.JoinLobby
   networkManager: {fileID: 914182799}
-  ipInputField: {fileID: 1420754564}
+  roomCode: {fileID: 1420754564}
 --- !u!114 &356759914
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -515,8 +515,8 @@ GameObject:
   - component: {fileID: 914182805}
   - component: {fileID: 914182804}
   - component: {fileID: 914182803}
-  - component: {fileID: 914182807}
   - component: {fileID: 914182808}
+  - component: {fileID: 914182810}
   m_Layer: 0
   m_Name: NetworkManager
   m_TagString: Untagged
@@ -543,7 +543,7 @@ MonoBehaviour:
   sendRate: 30
   unreliableBaselineRate: 1
   unreliableRedundancy: 0
-  transport: {fileID: 914182807}
+  transport: {fileID: 914182810}
   networkAddress: localhost
   maxConnections: 2
   disconnectInactiveConnections: 0
@@ -599,6 +599,7 @@ MonoBehaviour:
   campaignLevelOrder:
   - LevelTest
   - SpawnerLevel
+  _relayProfileToken: d58d8df2-a8a4-4c86-a500-276c495459fb
 --- !u!114 &914182800
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -666,35 +667,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 86bfbd6cf8054813a94c465b6c79817d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Network.NetworkCamera
---- !u!114 &914182807
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 914182797}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6b0fecffa3f624585964b0d0eb21b18e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Mirror.Transports::kcp2k.KcpTransport
-  port: 7777
-  DualMode: 1
-  NoDelay: 1
-  Interval: 10
-  Timeout: 10000
-  RecvBufferSize: 7361536
-  SendBufferSize: 7361536
-  FastResend: 2
-  ReceiveWindowSize: 4096
-  SendWindowSize: 4096
-  MaxRetransmit: 40
-  MaximizeSocketBuffers: 1
-  ReliableMaxMessageSize: 297433
-  UnreliableMaxMessageSize: 1194
-  debugLog: 0
-  statisticsGUI: 0
-  statisticsLog: 0
 --- !u!114 &914182808
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -707,6 +679,41 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 038fb2b39bef440988e6fa0bff455d9c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Network.AplicatationQuit
+--- !u!114 &914182810
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 914182797}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2d1e0e17f753449798fa27474d6b86b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mirror.Transports::Edgegap.EdgegapKcpTransport
+  port: 7777
+  DualMode: 1
+  NoDelay: 1
+  Interval: 10
+  Timeout: 10000
+  RecvBufferSize: 7361536
+  SendBufferSize: 7361536
+  FastResend: 2
+  ReceiveWindowSize: 4096
+  SendWindowSize: 4096
+  MaxRetransmit: 40
+  MaximizeSocketBuffers: 1
+  ReliableMaxMessageSize: 294131
+  UnreliableMaxMessageSize: 1181
+  debugLog: 0
+  statisticsGUI: 0
+  statisticsLog: 0
+  relayAddress: 127.0.0.1
+  relayGameServerPort: 8888
+  relayGameClientPort: 9999
+  relayGUI: 0
+  userId: 11111111
+  sessionId: 22222222
 --- !u!1 &1129085303
 GameObject:
   m_ObjectHideFlags: 0
