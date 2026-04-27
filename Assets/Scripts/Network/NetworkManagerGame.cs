@@ -36,7 +36,6 @@ namespace Network
             edgegapTransport.sessionId = data.authorization_token ?? 0;
             edgegapTransport.userId = data.session_users?[0].authorization_token ?? 0;
             _sessionId = data.session_id;
-            GUIUtility.systemCopyBuffer = data.session_id; 
             StartHost();
         }
 
@@ -73,6 +72,7 @@ namespace Network
         {
             GameplayLevelLoader.OnLoaderReady -= HandleLoaderReady;
         }
+        public string GetSessionID() => _sessionId;
         private void HandleLoaderReady(GameplayLevelLoader loader)
         {
             if (!string.IsNullOrEmpty(_pendingLevelName))

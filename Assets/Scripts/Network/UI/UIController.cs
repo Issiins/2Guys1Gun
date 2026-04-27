@@ -10,6 +10,7 @@ public class UIController : NetworkBehaviour
     private NetworkRoomPlayerGame _roomPlayer;
     [SerializeField] private GameObject hostUI;      // host panel (has start button)
     [SerializeField] private GameObject clientUI;    // client panel (waiting text)
+    [SerializeField] private TMP_Text sessionIDText;
     private GameObject _readyButtonObj;
     private GameObject _waitingTextObj;
     private TMP_Text _readyText;
@@ -24,6 +25,7 @@ public class UIController : NetworkBehaviour
         _waitingTextObj = _currentLoadedUI.transform.Find("Status text").gameObject;
         _readyText = _readyButtonObj.GetComponentInChildren<TMP_Text>();
         _waitingText = _waitingTextObj.GetComponent<TMP_Text>();
+        sessionIDText.text = _networkManagerGame.GetSessionID();
     }
     
     public void OnReadyClicked()
@@ -31,6 +33,11 @@ public class UIController : NetworkBehaviour
         _readyStatus = !_readyStatus;
         _roomPlayer?.CmdChangeReadyState(_readyStatus);
         _readyText.text = !_readyStatus ? "Ready" : "Unready";
+    }
+
+    public void OnClickCopySessionID()
+    {
+        GUIUtility.systemCopyBuffer = sessionIDText.text;
     }
     public void Setup(NetworkRoomPlayerGame roomPlayer)
     {
