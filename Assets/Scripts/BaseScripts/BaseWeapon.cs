@@ -4,6 +4,7 @@ using Entity;
 using JetBrains.Annotations;
 using Mirror;
 using PlayerScripts;
+using PlayerScripts.HUD;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -11,7 +12,7 @@ using Weapons;
 
 namespace BaseScripts
 {
-    public abstract class BaseWeapon : NetworkBehaviour, IDamageSource
+    public abstract class BaseWeapon : NetworkBehaviour, IDamageSource, IHUD
     {
         [SerializeField, CanBeNull] protected GameObject _render;
         protected BaseEntity _shotObject;
@@ -19,7 +20,7 @@ namespace BaseScripts
         [Header("Weapon stats")]
         [SerializeField] protected WeaponStats stats;
         public abstract WeaponType Type { get; }
-        [SyncVar]
+        [SyncVar(hook = nameof(OnBulletCountChanged))]
         protected int BulletCount;
         [SerializeField] protected Transform shootingPosition;
         [SerializeField] protected int magazineSize;
@@ -29,11 +30,12 @@ namespace BaseScripts
         [SerializeField] protected float damageReductionDistance;
         [SerializeField] protected int fireRate;
         [SerializeField] protected GameObject bulletEffectPrefab;
-        protected ShootingEffect BulletLineEffect;
+        protected PlayerHUD _playerHUD;
         private float _nextFireTime;
         private Transform _playerObjectTransform;
         [SyncVar] protected Vector3 Direction;
         [SyncVar] private bool _isInTranfer;
+        [SyncVar] private bool _isReloading;
         public float DamageAmount => damage;
         public GameObject Owner => gameObject;
         [SyncVar(hook = nameof(OnOwnerChanged))]
@@ -47,9 +49,18 @@ namespace BaseScripts
         }
         protected abstract void Shoot();
         protected abstract void LinePrediction();
-        private void Reload()
+        private IEnumerator Reload()
         {
+            _isReloading = true; 
+            yield return new WaitForSeconds(2.0f); 
             BulletCount = magazineSize;
+            _isReloading = false;
+        }
+        public override void OnStartClient()
+        {
+            base.OnStartClient();
+            PlayerHUD targetHUD = HUDManager.Instance.GetHUDByPosition(transform.position.x);
+            SetHUD(targetHUD);
         }
         private void Start()
         {
@@ -61,8 +72,14 @@ namespace BaseScripts
             damageReductionDistance = stats.DamageReductionDistance;
             fireRate = stats.FireRate;
             BulletCount = magazineSize;
-            BulletLineEffect = GetComponent<ShootingEffect>();
         }
+        private void OnDisable(){
+            
+            if(_playerHUD is null) return;
+            _playerHUD.SetAmmoVisible(false);
+            _playerHUD = null;
+        }
+        private void OnDestroy() => _playerHUD?.SetAmmoVisible(false);
         private void UpdateDirection()
         {
             CmdUpdateDirection(_playerObjectTransform.localScale);
@@ -88,8 +105,9 @@ namespace BaseScripts
         [Command]
         private void CmdHandleShootingInput(bool inputPressed, bool inputHeld)
         {
-            if ((IsAutomatic() || !inputPressed) &&
-                (!IsAutomatic() || !inputHeld || !(Time.time >= _nextFireTime))) return;
+            if (_isReloading) return;
+            bool canFire = IsAutomatic() ? inputHeld : inputPressed;
+            if (!canFire || Time.time < _nextFireTime) return;
             CmdShoot();
 
             if (IsAutomatic())
@@ -98,13 +116,8 @@ namespace BaseScripts
         protected bool TryReload()
         {
             if (BulletCount != 0) return false;
-            CmdTryReload();
+            StartCoroutine(Reload());
             return true;
-        }
-        [Command]
-        private void CmdTryReload()
-        {
-            Reload();
         }
         public void ChangeTransferStatus(bool currentStatus, InputHandler inputHandler)
         {
@@ -159,6 +172,21 @@ namespace BaseScripts
             GameObject effectGo = Instantiate(bulletEffectPrefab);
             ShootingEffect effect = effectGo.GetComponent<ShootingEffect>();
             effect.Shoot(start, end);
+        }
+
+        private void OnBulletCountChanged(int oldVal, int newVal)
+        {
+            if(_playerHUD is null) return;
+            RefreshAmmoUI(newVal);
+        }
+
+        public void RefreshAmmoUI(int currentAmmo) => _playerHUD?.UpdateAmmo(currentAmmo, magazineSize);
+        public void SetHUD(PlayerHUD hud)
+        { 
+            _playerHUD?.SetAmmoVisible(false);
+            _playerHUD = hud;
+            _playerHUD.SetAmmoVisible(true);
+            RefreshAmmoUI(BulletCount);
         }
     }
 }

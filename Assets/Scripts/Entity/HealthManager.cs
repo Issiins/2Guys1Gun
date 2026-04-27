@@ -2,16 +2,18 @@
 using UnityEngine;
 using Mirror;
 using PlayerScripts;
+using PlayerScripts.HUD;
 
 namespace Entity
 {
-    public class HealthManager : NetworkBehaviour, IHealthManager, IShield, IInvicibility
+    public class HealthManager : NetworkBehaviour, IHealthManager, IShield, IInvicibility, IHUD
     {
         [SerializeField] [SyncVar(hook = nameof(OnHealthChanged))] private float health = 100f;
         [SerializeField] private float maxHealth = 100f;
         [SerializeField] private float shieldAmount;
         [SyncVar, SerializeField] private bool isInvincible;
         [SerializeField] private float iFrameDuration = 0.5f;
+        private PlayerHUD _playerHUD;
         public event Action OnDeath;
         private void Awake()
         {
@@ -46,7 +48,7 @@ namespace Entity
         }
         private void OnHealthChanged(float oldValue, float newValue)
         {
-            if (!isServer) return;
+            _playerHUD?.UpdateHealth(newValue, maxHealth);
             if (newValue <= 0)
                 Kill();
         }
@@ -72,5 +74,10 @@ namespace Entity
         }
         private void ResetInvincibility() => isInvincible = false;
         public float GetMaxHealth() => maxHealth;
+        public void SetHUD(PlayerHUD hud)
+        {
+            _playerHUD = hud;
+            _playerHUD?.UpdateHealth(health, maxHealth);
+        }
     }
 }

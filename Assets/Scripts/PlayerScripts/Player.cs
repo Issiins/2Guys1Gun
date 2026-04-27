@@ -3,6 +3,8 @@ using Entity;
 using Game;
 using UnityEngine;
 using Mirror;
+using PlayerScripts.HUD;
+
 namespace PlayerScripts
 {
     public class Player : BaseEntity
@@ -10,6 +12,7 @@ namespace PlayerScripts
         [Header("Player stats")]
         [SerializeField] private PlayerConstants constants;
         [SerializeField] private Grounded groundCheck;
+        public PlayerHUD assignedHUD;
         public RuntimeStats CurrentStats => currentStats;
         public MaxStats MaxStats => maxStats;
         public PlayerConstants Constants => constants;
@@ -63,6 +66,22 @@ namespace PlayerScripts
             GetComponent<Collider2D>().enabled = true;
             EnableInputs();
             GetHealthManager().Heal(_healthManager.GetMaxHealth());
+        }
+        public override void OnStartClient()
+        {
+            base.OnStartClient();
+            assignedHUD = HUDManager.Instance.GetHUDByPosition(transform.position.x);
+            RefreshHUDLinks();
+        }
+
+        public void RefreshHUDLinks()
+        {
+            if (assignedHUD == null) return;
+            assignedHUD.SetAmmoVisible(false);
+            foreach (var hudElement in GetComponentsInChildren<IHUD>(true))
+            {
+                hudElement.SetHUD(assignedHUD);
+            }
         }
     }
 }

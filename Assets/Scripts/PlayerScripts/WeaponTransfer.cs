@@ -2,6 +2,7 @@
 using System.Collections;
 using BaseScripts;
 using Mirror;
+using PlayerScripts.HUD;
 using UnityEngine;
 
 namespace PlayerScripts
@@ -89,6 +90,8 @@ namespace PlayerScripts
             weapon.transform.localRotation = Quaternion.identity;
             weapon.ChangeTransferStatus(false, slot.input);
             slot._targetIdentity = weapon.GetComponent<NetworkIdentity>();
+            PlayerHUD targetHUD = HUDManager.Instance.GetHUDByPosition(slot.transform.position.x);
+            weapon.SetHUD(targetHUD);  
             _inTransfer = false; 
         }
         public void SetWeaponSlot(WeaponTransfer slot) => _receiver = slot;
