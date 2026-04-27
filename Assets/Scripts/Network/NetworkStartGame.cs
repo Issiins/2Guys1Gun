@@ -97,10 +97,6 @@ namespace Network
             weaponTransfers[0].SetWeaponSlot(weaponTransfers[1]);
             weaponTransfers[1].SetWeaponSlot(weaponTransfers[0]);
         }
-        private void TryAssignCameras()
-        {
-            StartCoroutine(AssignCamerasCoroutine());
-        }
         private IEnumerator AssignCamerasCoroutine()
         {
             yield return new WaitForSeconds(0.3f);
@@ -111,13 +107,15 @@ namespace Network
             FindWorldBorderObjects();
             AssignBoundsTocameras();
             RepositionPlayersToSpawns();
+            UIManager.HideLoading();
         }
         private void OnClientLevelReady()
         {
             _sceneHandler.OnSceneChanged();
             FindWorldBorderObjects();
             AssignBoundsTocameras();
-            TryAssignCameras();
+            StartCoroutine(AssignCamerasCoroutine());
+            StartCoroutine(SetupCompleteSequence());
         }
 
         private void AssignBoundsTocameras()
@@ -163,6 +161,11 @@ namespace Network
         {
             if (!NetworkServer.active) return;
             _manager.ServerChangeScene(_manager.RoomScene);
+        }
+        private IEnumerator SetupCompleteSequence()
+        {
+            yield return new WaitForSeconds(0.5f);
+            UIManager.HideLoading();
         }
     }
 }

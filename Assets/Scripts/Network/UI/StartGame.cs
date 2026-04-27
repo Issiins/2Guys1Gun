@@ -70,6 +70,7 @@ namespace Network.UI
                 errorPlainMessage.Show("[Warning] Level doesn't exist in the Levels folder");
                 return;
             }
+            UIManager.ShowLoading("Loading level...");
             networkManager.TryStartGame(false, levelName);
         }
     }

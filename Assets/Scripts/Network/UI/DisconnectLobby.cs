@@ -1,4 +1,5 @@
-﻿using Mirror;
+﻿using Game;
+using Mirror;
 using UnityEngine;
 
 namespace Network.UI
@@ -11,7 +12,6 @@ namespace Network.UI
                 NetworkManager.singleton.StopHost();
             else
                 NetworkManager.singleton.StopClient();
-            NetworkClient.Disconnect();
         }
     }
 }

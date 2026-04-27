@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using BaseScripts;
+using Game;
 using LevelEditor.GameLoading;
 using Mirror;
 using PlayerScripts;
@@ -41,10 +42,24 @@ namespace Network
         public override void OnServerSceneChanged(string sceneName)
         {
             base.OnServerSceneChanged(sceneName);
+            if (sceneName == RoomScene)
+                UIManager.HideLoading();
             if (sceneName != GameplayScene || string.IsNullOrEmpty(CurrentLevelName)) return;
             var loader = FindFirstObjectByType<GameplayLevelLoader>();
             if (loader == null) return;
             loader.LoadLevel(CurrentLevelName);
+        }
+        public override void OnClientChangeScene(string newSceneName, SceneOperation sceneOperation, bool customHandling)
+        {
+            base.OnClientChangeScene(newSceneName, sceneOperation, customHandling);
+            if (newSceneName == GameplayScene)
+                UIManager.ShowLoading("Loading level...");
+        }
+        public override void OnClientSceneChanged()
+        {
+            base.OnClientSceneChanged();
+            if (networkSceneName == RoomScene)
+                UIManager.HideLoading();
         }
         public override void OnServerConnect(NetworkConnectionToClient conn)
         {
@@ -128,6 +143,7 @@ namespace Network
                 StartGame();
             }
         }
+
         public override void OnRoomServerPlayersReady() { } // prevent Mirror from auto-starting when all players ready
     }
 }

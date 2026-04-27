@@ -1,3 +1,4 @@
+using Game;
 using UnityEngine;
 using Mirror;
 
@@ -9,6 +10,7 @@ namespace Network.UI
 
         public void HostGame()
         {
+            UIManager.ShowLoading("Creating lobby...");
             networkManagerLobby.StartHost();
         }
     }

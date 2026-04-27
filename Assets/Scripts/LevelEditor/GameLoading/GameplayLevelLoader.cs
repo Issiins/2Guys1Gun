@@ -4,6 +4,7 @@ using Mirror;
 using UnityEngine;
 using System.IO;
 using Entity.Enemy;
+using Game;
 using Game.Level;
 using LevelEditor.IO;
 using LevelEditor.IO.Data;
@@ -47,7 +48,7 @@ namespace LevelEditor.GameLoading
             string levelPath = Path.Combine(Application.dataPath, "Levels", levelName + ".json");
             if (!File.Exists(levelPath))
             {
-                Debug.LogError($"Level not found: {levelPath}");
+                Debug.LogError($"Level not found: {levelPath}"); // TODO Make message
                 return;
             }
             string json = File.ReadAllText(levelPath);
@@ -118,7 +119,14 @@ namespace LevelEditor.GameLoading
             rightWorldBounds.transform.position = new Vector3(fullWidth / 2f, 0, 0);
             rightWorldBounds.SetSize(new Vector2(fullWidth, fullHeight));
         }
-
+        [ClientRpc]
+        private void RpcToggleLoading(bool show, string msg)
+        {
+            if (show) 
+                UIManager.ShowLoading(msg);
+            else 
+                UIManager.HideLoading();
+        }
         [Server]
         private void ClearServerLevel()
         {
