@@ -8,7 +8,6 @@ using Mirror;
 using PlayerScripts;
 using TMPro;
 using UnityEngine;
-
 namespace Network
 {
     public class NetworkManagerGame : NetworkRoomManager
@@ -41,23 +40,45 @@ namespace Network
 
         public async void StartEdgegapClient(string roomCode)
         {
-            EdgegapRelayService.Initialize(_relayProfileToken);
-            ApiResponse data = await EdgegapRelayService.JoinSessionAsync(roomCode);
-
-            if (data == null) return;
-            if (transport is not EdgegapKcpTransport edgegapTransport) return;
-            if (data.session_users == null || data.session_users.Count < 2)
+            var messagePopup = FindFirstObjectByType<Message>(FindObjectsInactive.Include);
+            try 
             {
-                Debug.LogWarning("Session is full or invalid.");
-                return;
+                EdgegapRelayService.Initialize(_relayProfileToken);
+                ApiResponse data = await EdgegapRelayService.JoinSessionAsync(roomCode);
+                if (data == null || data.relay == null)
+                {
+                    UIManager.HideLoading();
+                    messagePopup?.Show("Session ID doesn't exist");
+                    return;
+                }
+                if (transport is not EdgegapKcpTransport edgegapTransport)
+                {
+                    UIManager.HideLoading();
+                    return;
+                }
+                if (data.session_users == null || data.session_users.Count < 2)
+                {
+                    UIManager.HideLoading();
+                    messagePopup?.Show("Session ID doesn't exist");
+                    return;
+                }
+                edgegapTransport.relayAddress = data.relay.ip;
+                edgegapTransport.relayGameServerPort = data.relay.ports.server.port;
+                edgegapTransport.relayGameClientPort = data.relay.ports.client.port;
+                edgegapTransport.sessionId = data.authorization_token ?? 0;
+                edgegapTransport.userId = data.session_users[1].authorization_token ?? 0;
+                if (edgegapTransport.sessionId == 0)
+                {
+                    UIManager.HideLoading();
+                    return;
+                }
+                StartClient();
             }
-            edgegapTransport.relayAddress = data.relay.ip;
-            edgegapTransport.relayGameServerPort = data.relay.ports.server.port;
-            edgegapTransport.relayGameClientPort = data.relay.ports.client.port;
-            edgegapTransport.sessionId = data.authorization_token ?? 0;
-            edgegapTransport.userId = data.session_users?[1].authorization_token ?? 0;
-
-            StartClient();
+            catch (System.Exception e)
+            {
+                UIManager.HideLoading();
+                messagePopup?.Show("Not Found");
+            }
         }
         public override bool OnRoomServerSceneLoadedForPlayer(NetworkConnectionToClient conn, GameObject roomPlayer, GameObject gamePlayer)
         {
