@@ -13,17 +13,14 @@ namespace Entity
         [Range(1, 15)]
         [SerializeField] private int numOfEnemies;
         [SerializeField] private float initialDelay = 3f;
-        private Coroutine spawnCoroutine;
-        private BaseEnemy cachedEnemy;
+        private Coroutine _spawnCoroutine;
+        private BaseEnemy _cachedEnemy;
         
         public void SetSpawnrate(float rate) => spawnRate = Mathf.Max(0.1f, rate);
         public void SetNumOfEnemies(int count) => numOfEnemies = Mathf.Clamp(count, 1, 20);
         public void SetInitialDelay(float delay) => initialDelay = Mathf.Max(0f, delay);
-        public void SetEnemyPrefab(BaseEnemy enemy)
-        {
-            cachedEnemy = enemy;
-        }
-        public GameObject GetEnemyPrefab() => cachedEnemy != null ? cachedEnemy.gameObject : null;
+        public void SetEnemyPrefab(BaseEnemy enemy) => _cachedEnemy = enemy;
+        public GameObject GetEnemyPrefab() => _cachedEnemy != null ? _cachedEnemy.gameObject : null;
         public int GetNumOfEnemies() => numOfEnemies;
         public float GetSpawnRate() => spawnRate;
         public float GetInitialDelay() => initialDelay;
@@ -42,15 +39,15 @@ namespace Entity
         public void StartSpawning()
         {
             if (!isServer) return;
-            if (spawnCoroutine != null)
+            if (_spawnCoroutine != null)
                 StopSpawning();
-            spawnCoroutine = StartCoroutine(SpawnRoutine());
+            _spawnCoroutine = StartCoroutine(SpawnRoutine());
         }
         public void StopSpawning()
         {
-            if (spawnCoroutine == null) return;
-            StopCoroutine(spawnCoroutine);
-            spawnCoroutine = null;
+            if (_spawnCoroutine == null) return;
+            StopCoroutine(_spawnCoroutine);
+            _spawnCoroutine = null;
         }
         private IEnumerator SpawnRoutine()
         {
@@ -60,17 +57,14 @@ namespace Entity
                 float waitTime = (count == 0) ? initialDelay : spawnRate;
                 yield return new WaitForSeconds(waitTime);
                 count++;
+                if (_cachedEnemy == null) continue;
                 float randomXpos = Random.Range(-1f, 1f);
                 float randomYpos = Random.Range(1f, 2f);
                 Vector3 spawnPos = transform.position + new Vector3(randomXpos, randomYpos, 0);
-                if (cachedEnemy == null)
-                {
-                    continue;
-                }
-                GameObject enemy = Instantiate(cachedEnemy.gameObject, spawnPos, Quaternion.identity);
+                GameObject enemy = Instantiate(_cachedEnemy.gameObject, spawnPos, Quaternion.identity);
                 NetworkServer.Spawn(enemy);
             }
-            spawnCoroutine = null;
+            _spawnCoroutine = null;
         }
         private void OnDisable() => StopSpawning();
     }

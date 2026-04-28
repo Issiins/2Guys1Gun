@@ -10,47 +10,41 @@ namespace Game.Level
     {
         public override string GoalDescription => "Eliminate all enemies";
 
-        private int remainingEnemies = 0;
-        private bool isInitialized = false;
-
-        public override void OnStartServer()
+        private int _remainingEnemies;
+        private bool _isInitialized ;
+        public override void OnStartServer() { }
+        public void InitializeGoal()
         {
-            Invoke(nameof(InitializeGoal), 0.5f);
-        }
-        private void InitializeGoal()
-        {
-            isInitialized = true;
+            _isInitialized = true;
             CountTotalEnemies();
             BaseEnemy.OnAnyEnemyDied += OnEnemyDied;
         }
-
         private void CountTotalEnemies()
         {
-            remainingEnemies = FindObjectsByType<BaseEnemy>(FindObjectsSortMode.None).Length;
+            _remainingEnemies = FindObjectsByType<BaseEnemy>(FindObjectsSortMode.None).Length;
             var spawners = FindObjectsByType<Spawner>(FindObjectsSortMode.None);
             foreach (var spawner in spawners)
-                remainingEnemies += spawner.GetNumOfEnemies();
+                _remainingEnemies += spawner.GetNumOfEnemies();
         }
         private void OnEnemyDied(BaseEnemy enemy)
         {
             if (!isServer) return;
-            remainingEnemies--;
-            if (remainingEnemies <= 0 && isInitialized)
+            _remainingEnemies--;
+            if (_remainingEnemies <= 0 && _isInitialized)
                 CompleteGoal();
         }
         public override void OnStopServer()
         {
             BaseEnemy.OnAnyEnemyDied -= OnEnemyDied;
-            isInitialized = false;
+            _isInitialized = false;
+            _remainingEnemies = 0;
         }
         [Server]
         public void ResetGoal()
         {
-            for(int i = 0; i < remainingEnemies; i++)
-                BaseEnemy.OnAnyEnemyDied -= OnEnemyDied;
-            isInitialized = false;
-            remainingEnemies = 0;
-            InitializeGoal();
+            _isInitialized = false;
+            _remainingEnemies = 0;
+            BaseEnemy.OnAnyEnemyDied -= OnEnemyDied;
         }
     }
 }

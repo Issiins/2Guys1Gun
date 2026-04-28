@@ -32,10 +32,12 @@ namespace LevelEditor.GameLoading
         private LevelBuilder _levelBuilder;
         public static System.Action OnClientLevelLoaded;
         public static System.Action<GameplayLevelLoader> OnLoaderReady;
+
         private void Awake()
         {
             _levelBuilder = new LevelBuilder(_tilemap, _availableTiles, _availablePrefabs, _availableEnemies);
         }
+
         private void Start()
         {
             if (isServer)
@@ -54,10 +56,10 @@ namespace LevelEditor.GameLoading
             string json = File.ReadAllText(levelPath);
             _levelJson = json;
             LevelData levelData = JsonUtility.FromJson<LevelData>(json);
-            ResetAllGoals();
             ClearServerLevel();
             BuildLevelServer(levelData);
             RpcBuildLevelClient(json);
+            ResetAllGoals();
         }
 
         [ClientRpc]
@@ -88,15 +90,14 @@ namespace LevelEditor.GameLoading
         }
         private IEnumerator FinalizeLevel()
         {
-            yield return null; // wait one frame for NetworkServer.Destroy to propagate
+            yield return null;
+            ResetAllGoals();
             var networkScene = FindFirstObjectByType<NetworkScene>();
             if (networkScene != null)
                 networkScene.OnSceneChanged();
-            else
-                Debug.LogError("NetworkScene not found!");
             FindFirstObjectByType<NetworkStartGame>()?.OnServerLevelReady();
         }
-
+        
         private void BuildLevelClient(LevelData levelData)
         {
             _levelBuilder.ClearTiles();
@@ -123,9 +124,9 @@ namespace LevelEditor.GameLoading
         private void RpcToggleLoading(bool show, string msg)
         {
             if (isServer) return;
-            if (show) 
+            if (show)
                 UIManager.ShowLoading(msg);
-            else 
+            else
                 UIManager.HideLoading();
         }
         [Server]
@@ -147,9 +148,7 @@ namespace LevelEditor.GameLoading
         {
             var goals = FindObjectsByType<KillAllEnemiesGoal>(FindObjectsSortMode.None);
             foreach (var goal in goals)
-            {
                 goal.ResetGoal();
-            }
         }
     }
 }

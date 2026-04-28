@@ -9,7 +9,7 @@ namespace Entity.Enemy
         private BaseEnemyAttackData _currentAttack;
 
         public void SetAttack(BaseEnemyAttackData attack) => _currentAttack = attack;
-        public float DamageAmount => _currentAttack.DamageAmount;
+        public float DamageAmount => _currentAttack != null ? _currentAttack.DamageAmount : 0f;
         public GameObject Owner
         {
             get => gameObject;
