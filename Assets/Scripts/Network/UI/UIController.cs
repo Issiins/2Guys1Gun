@@ -34,13 +34,6 @@ public class UIController : NetworkBehaviour
         _roomPlayer?.CmdChangeReadyState(_readyStatus);
         _readyText.text = !_readyStatus ? "Ready" : "Unready";
     }
-
-    public void OnClickCopySessionID()
-    {
-        GUIUtility.systemCopyBuffer = sessionIDText.text;
-    }
-    public void Setup(NetworkRoomPlayerGame roomPlayer)
-    {
-        _roomPlayer = roomPlayer;
-    }
+    public void OnClickCopySessionID() => GUIUtility.systemCopyBuffer = sessionIDText.text;
+    public void Setup(NetworkRoomPlayerGame roomPlayer) => _roomPlayer = roomPlayer;
 }

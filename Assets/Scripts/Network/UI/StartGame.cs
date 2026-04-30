@@ -20,7 +20,7 @@ namespace Network.UI
         {
             networkManager = FindFirstObjectByType<NetworkManagerGame>();
             PopulateLevelDropdown();
-            _isCampaign = campaignToggle.isOn;
+            _isCampaign = true;
             levelDropdown.gameObject.SetActive(_isCampaign);
         }
         private void PopulateLevelDropdown()
