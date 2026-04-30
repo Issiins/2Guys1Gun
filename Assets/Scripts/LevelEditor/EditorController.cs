@@ -36,7 +36,6 @@ namespace LevelEditor
             _camera = Camera.main;
             SetWorldBounds();
             SetUpCamera();
-            SetWall();
         }
 
         private void Start()
@@ -159,6 +158,7 @@ namespace LevelEditor
         public void SetWorldBounds()
         {
             worldBounds.SetSize(new Vector2(LevelSettings.Width * 2, LevelSettings.Height));
+            SetWall();
         }
         public void SetUpCamera()
         {
@@ -177,7 +177,7 @@ namespace LevelEditor
             if (!input.AddTile && !input.RemoveTile) 
                 return false;
             Vector2 mouseWorldPos = Camera.main.ScreenToWorldPoint(input.MousePosition);
-            RaycastHit2D hit = Physics2D.Raycast(mouseWorldPos, Vector2.zero, Mathf.Infinity, LayerMask.GetMask("Default")); // or your spawner layer
+            RaycastHit2D hit = Physics2D.Raycast(mouseWorldPos, Vector2.zero, Mathf.Infinity, LayerMask.GetMask("Spawner")); 
             if (hit.collider == null) return false;
             spawner = hit.collider.GetComponentInParent<Spawner>();
             return spawner;

@@ -37,7 +37,11 @@ namespace Entity
                     GetComponent<Shield>()?.OnShieldBroken();
             }
             health -= damage;
-            if (health > 0)
+            if (health <= 0)
+            {
+                Kill();
+            }
+            else
             {
                 SetInvincible(iFrameDuration);
             }
@@ -49,8 +53,6 @@ namespace Entity
         private void OnHealthChanged(float oldValue, float newValue)
         {
             _playerHUD?.UpdateHealth(newValue, maxHealth);
-            if (newValue <= 0)
-                Kill();
         }
         [Server]
         public void Kill() 

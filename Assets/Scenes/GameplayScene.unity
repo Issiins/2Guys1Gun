@@ -259,8 +259,7 @@ MonoBehaviour:
   syncDirection: 0
   syncMode: 0
   syncInterval: 0
-  goals:
-  - {fileID: 1538908683}
+  goals: []
 --- !u!4 &158221908
 Transform:
   m_ObjectHideFlags: 0
@@ -2199,6 +2198,7 @@ MonoBehaviour:
   - {fileID: 1025901165370865897, guid: 79d5649988f1b624c81d6669221ee43b, type: 3}
   - {fileID: 2063870929749681306, guid: e0f0a29c98ee8ac4dbbc14d3dc21e129, type: 3}
   - {fileID: 8611797035198195228, guid: 97f64c1b3df171545861cb44fc16a7d4, type: 3}
+  - {fileID: 4846053942503928781, guid: 4d70cd3dbadcfbf479508ddff9b35e7c, type: 3}
   _availableEnemies:
   - {fileID: 3734835431130312026, guid: b488bb5f1aae69b46a68da42751360c5, type: 3}
   - {fileID: 7291195667923768100, guid: dfbf37a7920c84842995c8b660b74965, type: 3}

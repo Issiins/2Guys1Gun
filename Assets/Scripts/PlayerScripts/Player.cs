@@ -70,6 +70,7 @@ namespace PlayerScripts
         public override void OnStartClient()
         {
             base.OnStartClient();
+            if(HUDManager.Instance is null) return;
             assignedHUD = HUDManager.Instance.GetHUDByPosition(transform.position.x);
             RefreshHUDLinks();
         }

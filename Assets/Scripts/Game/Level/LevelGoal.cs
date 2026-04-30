@@ -6,25 +6,24 @@ namespace Game.Level
 {
     public abstract class LevelGoal : NetworkBehaviour
     {
-        [SyncVar(hook = nameof(OnCompletedChanged))]
         protected bool _isCompleted = false;
         public abstract string GoalDescription { get; }
         public bool IsCompleted => _isCompleted;
         public event Action OnGoalCompleted;
+
         protected void CompleteGoal()
         {
-            if (!isServer) return;
-            if (_isCompleted) return;
+            if (!NetworkServer.active || _isCompleted) return;
             _isCompleted = true;
-            Debug.Log("Reached the zone, goal completed");
+            var manager = FindFirstObjectByType<LevelGoalManager>();
+            if (manager != null)
+                manager.OnGoalStatusChanged();
             OnGoalCompleted?.Invoke();
         }
-        private void OnCompletedChanged(bool oldValue, bool newValue)
+
+        public virtual void ResetGoal()
         {
-            if (newValue)
-                OnGoalCompleted?.Invoke();
+            _isCompleted = false;
         }
     }
-       
-    
 }

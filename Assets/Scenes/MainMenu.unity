@@ -574,6 +574,7 @@ MonoBehaviour:
   - {fileID: 5821549217192916655, guid: 60cfc77646baa1a4ebcdc3788c53eff2, type: 3}
   - {fileID: 301704544383199135, guid: 6e3f3536a3c833e49a010f466a6e067f, type: 3}
   - {fileID: 8038142694686835627, guid: f1fbb489dd49615429ae4ae775b8cd9d, type: 3}
+  - {fileID: 4846053942503928781, guid: 4d70cd3dbadcfbf479508ddff9b35e7c, type: 3}
   snapshotSettings:
     bufferTimeMultiplier: 2
     bufferLimit: 32
@@ -598,9 +599,9 @@ MonoBehaviour:
   gunPrefab: {fileID: 2797844781478551453, guid: 5fcd3840758885e4098a09594e548b6c, type: 3}
   gameStartDelay: 1.5
   campaignLevelOrder:
-  - LevelTest
-  - SpawnerLevel
-  _relayProfileToken: d58d8df2-a8a4-4c86-a500-276c495459fb
+  - GoalLevel
+  - GoalLevel2
+  _relayProfileToken: 9197e19d-13fe-4a24-8215-0a908bf3aeaa
 --- !u!114 &914182800
 MonoBehaviour:
   m_ObjectHideFlags: 0

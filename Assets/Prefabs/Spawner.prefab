@@ -16,7 +16,7 @@ GameObject:
   - component: {fileID: 5583863403568418703}
   - component: {fileID: 1246860027423569019}
   - component: {fileID: -6313127926080580768}
-  m_Layer: 9
+  m_Layer: 11
   m_Name: Spawner
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -131,6 +131,7 @@ MonoBehaviour:
   maxHealth: 100
   shieldAmount: 0
   isInvincible: 0
+  iFrameDuration: 0.5
 --- !u!114 &4431526569563171486
 MonoBehaviour:
   m_ObjectHideFlags: 0

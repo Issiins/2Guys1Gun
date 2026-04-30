@@ -8,11 +8,18 @@ namespace Game.Level
     {
         public override string GoalDescription => "Reach the exit";
 
-        private void OnTriggerEnter2D(Collider2D other)
+        private void Start()
         {
             if (!isServer) return;
-            if (other.CompareTag("Player") && !_isCompleted)
-                CompleteGoal();
+            var manager = FindFirstObjectByType<LevelGoalManager>();
+            if (manager == null) return;
+            manager.RegisterGoal(this);
+        }
+        private void OnTriggerEnter2D(Collider2D other)
+        {
+            if (!isServer || _isCompleted) return;
+            if (!other.CompareTag("Player")) return;
+            CompleteGoal();
         }
     }
 }
