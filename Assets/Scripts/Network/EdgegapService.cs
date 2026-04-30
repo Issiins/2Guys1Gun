@@ -74,9 +74,17 @@ public static class EdgegapRelayService
 
     private static async Task PollDataAsync(HttpClient client, ApiResponse content, string sessionId)
     {
+        int attempts = 0;
+        int maxAttempts = 10;
         //TODO say something when waiting for too long
         while (!content.ready)
         {
+            attempts++;
+            if (attempts > maxAttempts)
+            {
+                Debug.LogError($"Session {sessionId} took too long to become ready.");
+                break; 
+            }
             Debug.Log("Waiting for data to be ready...");
             await Task.Delay(3000); // Wait 3 seconds between each iteration
             var response = await client.GetAsync($"{API_URL}/v1/relays/sessions/" + sessionId);
