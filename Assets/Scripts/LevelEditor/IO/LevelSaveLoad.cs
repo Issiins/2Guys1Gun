@@ -1,9 +1,11 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using Entity;
 using Entity.Enemy;
+using Game.Level;
 using JetBrains.Annotations;
 using LevelEditor.IO.Data;
 using LevelEditor.Tiles;
@@ -25,6 +27,7 @@ namespace LevelEditor.IO
         private void Awake()
         {
             _editorController = GetComponent<EditorController>();
+            StartCoroutine(CheckForAutoLoad());
         }
         # region save methods        
         private void SavePrefabs(LevelData levelData)
@@ -88,13 +91,22 @@ namespace LevelEditor.IO
                 y = LevelSettings.Height
             };
         }
-        public void SaveLevel(string savePath)
+        private void SaveGoals(LevelData levelData, bool killAllActive)
+        {
+            if (killAllActive)
+                levelData.goals.Add(new GoalData { goalType = GoalType.KillAllEnemies });
+            var exitGate = GameObject.FindWithTag("ExitGate"); 
+            if (exitGate != null)
+                levelData.goals.Add(new GoalData { goalType = GoalType.ReachGoal });
+        }
+        public void SaveLevel(string savePath, bool killAllActive)
         {
             LevelData levelData = new();
             SaveTiles(levelData);
             SavePrefabs(levelData);
             SaveSpawners(levelData);
             SaveWorldBorder(levelData);
+            SaveGoals(levelData, killAllActive);
             string json = JsonUtility.ToJson(levelData, false);
             _savePath = PathBuilder(savePath);
             Debug.Log($"Saved to: {_savePath}");
@@ -137,6 +149,7 @@ namespace LevelEditor.IO
             LevelData levelData = JsonUtility.FromJson<LevelData>(json);
             ApplyLevelData(levelData);
             LoadWorldBounds(levelData);
+            
         }
         #endregion
         public string PathBuilder(string path)
@@ -159,6 +172,9 @@ namespace LevelEditor.IO
             _levelBuilder.PlaceTiles(levelData.tiles);
             _levelBuilder.BuildPrefabs(levelData.prefabs);
             _levelBuilder.BuildSpawners(levelData.spawners);
+            var managerObj = FindFirstObjectByType<LevelGoalManager>()?.gameObject;
+            if(managerObj != null)
+                _levelBuilder.BuildGoals(levelData.goals);
         }
         private void DestroyAllLevelObjects()
         {
@@ -171,6 +187,14 @@ namespace LevelEditor.IO
             this._tilemap = tilemap;
             _loadingPrefabs = placedPrefabs;
             _levelBuilder = new LevelBuilder(tilemap, tiles, prefabs, enemies);
+        }
+        private IEnumerator CheckForAutoLoad()
+        {
+            yield return new WaitForEndOfFrame();
+            if (string.IsNullOrEmpty(LevelMainMenu.LevelToLoad)) yield break;
+            string levelName = LevelMainMenu.LevelToLoad;
+            LevelMainMenu.LevelToLoad = "";
+            LoadLevel(levelName);
         }
     }
 }

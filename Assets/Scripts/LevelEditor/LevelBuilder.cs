@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using Entity;
 using Entity.Enemy;
+using Game.Level;
 using LevelEditor.IO.Data;
 using LevelEditor.Tiles;
 using UnityEngine;
@@ -91,6 +92,19 @@ namespace LevelEditor
             if (string.IsNullOrEmpty(enemyName)) return null;
             _enemyCache.TryGetValue(enemyName, out var enemy);
             return enemy;
+        }
+        public void BuildGoals(IEnumerable<GoalData> goalData)
+        {
+            var manager = Object.FindFirstObjectByType<LevelGoalManager>();
+            if (manager == null) return;
+
+            foreach (var data in goalData)
+            {
+                if (data.goalType != GoalType.KillAllEnemies) continue;
+                if (manager.GetComponent<KillAllEnemiesGoal>()) continue;
+                var killGoal = manager.gameObject.AddComponent<KillAllEnemiesGoal>();
+                manager.RegisterGoal(killGoal);
+            }
         }
         public void ClearTiles() => _tilemap.ClearAllTiles();
     }

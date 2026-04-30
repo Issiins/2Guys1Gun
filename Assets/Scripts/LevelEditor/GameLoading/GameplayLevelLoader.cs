@@ -47,19 +47,16 @@ namespace LevelEditor.GameLoading
         [Server]
         public void LoadLevel(string levelName)
         {
-            RpcToggleLoading(true, "Loading level...");
+            var goalManager = FindFirstObjectByType<LevelGoalManager>();
+            if (goalManager != null) goalManager.ClearGoals();
+            ClearServerLevel();
             string levelPath = Path.Combine(Application.dataPath, "Levels", levelName + ".json");
-            if (!File.Exists(levelPath))
-            {
-                return;
-            }
+            if (!File.Exists(levelPath)) return;
             string json = File.ReadAllText(levelPath);
             _levelJson = json;
             LevelData levelData = JsonUtility.FromJson<LevelData>(json);
-            ClearServerLevel();
             BuildLevelServer(levelData);
             RpcBuildLevelClient(json);
-            ResetAllGoals();
         }
 
         [ClientRpc]
@@ -86,18 +83,32 @@ namespace LevelEditor.GameLoading
             SetupDividedWorldBorders(levelData.worldBounds.x, levelData.worldBounds.y);
             SetWall();
             nodeGenerator?.GenerateNodes();
-            StartCoroutine(FinalizeLevel());
+            StartCoroutine(FinalizeLevel(levelData.goals));
         }
-        private IEnumerator FinalizeLevel()
+        [Server]
+        private void SetupLevelGoals(List<GoalData> goals)
+        {
+            var goalManager = FindFirstObjectByType<LevelGoalManager>();
+            if (goalManager == null) return;
+
+            foreach (var data in goals)
+            {
+                if (data.goalType != GoalType.KillAllEnemies) continue;
+                var killGoal = goalManager.GetComponent<KillAllEnemiesGoal>();
+                if (killGoal == null)
+                    killGoal = goalManager.gameObject.AddComponent<KillAllEnemiesGoal>();
+                goalManager.RegisterGoal(killGoal);
+            }
+        }
+        private IEnumerator FinalizeLevel(List<GoalData> goals)
         {
             yield return null;
-            ResetAllGoals();
+            SetupLevelGoals(goals);
             var networkScene = FindFirstObjectByType<NetworkScene>();
             if (networkScene != null)
                 networkScene.OnSceneChanged();
             FindFirstObjectByType<NetworkStartGame>()?.OnServerLevelReady();
         }
-        
         private void BuildLevelClient(LevelData levelData)
         {
             _levelBuilder.ClearTiles();
@@ -142,13 +153,6 @@ namespace LevelEditor.GameLoading
             GameObject wall = Instantiate(midWall, Vector3.zero, Quaternion.identity);
             float height = leftWorldBounds.transform.localScale.y;
             wall.transform.localScale = new Vector3(wall.transform.localScale.x, height, 1);
-        }
-        [Server]
-        private void ResetAllGoals()
-        {
-            var goals = FindObjectsByType<KillAllEnemiesGoal>(FindObjectsSortMode.None);
-            foreach (var goal in goals)
-                goal.ResetGoal();
         }
     }
 }

@@ -17,6 +17,7 @@ namespace LevelEditor
         [SerializeField] private GameObject bottomPanel;
         [SerializeField] private Button saveButton;
         [SerializeField] private Button loadButton;
+        [SerializeField] private Toggle killAllToggle;
         [Header("Save/Load Windows")]
         [SerializeField] private GameObject saveWindowUI;
         [SerializeField] private GameObject loadWindowUI;
@@ -73,9 +74,7 @@ namespace LevelEditor
                     () => SaveConfirmed(levelName));
             }
             else
-            {
                 SaveConfirmed(fullPath);
-            }
         }
         public void OnClickLoadButton()
         {
@@ -109,7 +108,7 @@ namespace LevelEditor
         }
         private void SaveConfirmed(string fileName)
         {
-            _levelSaveLoad.SaveLevel(fileName);
+            _levelSaveLoad.SaveLevel(fileName, killAllToggle.isOn);
             plainMessage.Show("Level was saved successfully");
             ExitWindowMode();
         }
