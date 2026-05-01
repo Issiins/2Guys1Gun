@@ -85,6 +85,7 @@ namespace PlayerScripts
         private void RpcDisablePlayer()
         {
             SpriteRenderer.enabled = false;
+            GetComponentInChildren<WeaponTransfer>().gameObject.SetActive(false);
             GetComponent<Collider2D>().enabled = false;
             DisableInputs();
         }
@@ -96,6 +97,7 @@ namespace PlayerScripts
         public void RpcRevive()
         {
             SpriteRenderer.enabled = true;
+            GetComponentInChildren<WeaponTransfer>(true).gameObject.SetActive(true);
             GetComponent<Collider2D>().enabled = true;
             EnableInputs();
             GetHealthManager().Heal(_healthManager.GetMaxHealth());
