@@ -29,7 +29,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2.42, y: 2.42, z: 2.7201512}
+  m_LocalScale: {x: 1.6, y: 1.6, z: 1.798447}
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 4941611328145000234}
@@ -82,7 +82,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 20
+  m_SortingOrder: 3
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: d22cd13f7b9e78c4f8e3a1abf0bf94a9, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -127,7 +127,6 @@ MonoBehaviour:
   syncDirection: 0
   syncMode: 0
   syncInterval: 0
-  _render: {fileID: 0}
   shootingPosition: {fileID: 4941611328145000234}
   magazineSize: 0
   damage: 0
