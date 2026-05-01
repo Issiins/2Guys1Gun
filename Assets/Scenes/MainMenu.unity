@@ -645,6 +645,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 61c751b40cbc443babd31a2a69c370de, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Network.NetworkStartGame
+  leftPlayerAnimator: {fileID: 9100000, guid: ade11ae7e114c5b4aacdac8873c4a514, type: 2}
+  rightPlayerAnimator: {fileID: 9100000, guid: 5f928fd1e5c6b2e498c483054fc6c323, type: 2}
 --- !u!114 &914182804
 MonoBehaviour:
   m_ObjectHideFlags: 0

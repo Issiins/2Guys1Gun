@@ -12,6 +12,8 @@ namespace Network
 {
     public class NetworkStartGame : MonoBehaviour
     {
+        [SerializeField] private RuntimeAnimatorController leftPlayerAnimator;
+        [SerializeField] private RuntimeAnimatorController rightPlayerAnimator;
         private NetworkManagerGame _manager;
         private NetworkScene _sceneHandler;
         private NetworkCamera _camera;
@@ -57,6 +59,12 @@ namespace Network
             _playerSpawnIndex[conn] = players.Count;
             gamePlayer.transform.position = spawnPoint.position;
             gamePlayer.transform.rotation = spawnPoint.rotation;
+            Player playerScript = gamePlayer.GetComponent<Player>();
+            if (playerScript != null)
+            {
+                int sideIndex = (players.Count == 0) ? 0 : 1;
+                playerScript.SetPlayerSide(sideIndex);
+            }
             players.Add(gamePlayer);
             NetworkServer.Spawn(gamePlayer, conn);
             camera.SetTarget(gamePlayer.transform);

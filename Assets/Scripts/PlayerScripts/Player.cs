@@ -11,15 +11,19 @@ namespace PlayerScripts
     {
         [Header("Player stats")] [SyncVar(hook = nameof(OnScaleChanged))]
         private Vector3 _networkScale;
+        [SyncVar(hook = nameof(OnSideChanged))]
+        private int _playerSide = -1;
         [SerializeField] private PlayerConstants constants;
         [SerializeField] private Grounded groundCheck;
+        [SerializeField] private RuntimeAnimatorController leftAnimator;
+        [SerializeField] private RuntimeAnimatorController rightAnimator;
+        private Animator _animator;
         public PlayerHUD assignedHUD;
         public RuntimeStats CurrentStats => currentStats;
         public MaxStats MaxStats => maxStats;
         public PlayerConstants Constants => constants;
         public Grounded GroundCheck => groundCheck;
         private InputHandler _inputHandler;
-        
         protected override void Awake()
         {
             base.Awake();
@@ -39,16 +43,25 @@ namespace PlayerScripts
         {
             _networkScale = newScale;
         }
-
+        private void OnSideChanged(int oldSide, int newSide)
+        {
+            ApplyAnimator(newSide);
+        }
+        private void ApplyAnimator(int side)
+        {
+            if (_animator == null) _animator = GetComponent<Animator>();
+            _animator.runtimeAnimatorController = (side == 0) ? leftAnimator : rightAnimator;
+        }
+        [Server]
+        public void SetPlayerSide(int side)
+        {
+            _playerSide = side;
+        }
         private void OnScaleChanged(Vector3 oldScale, Vector3 newScale)
         {
-            // IMPORTANT: If we are the local player, we already flipped via Movement logic.
-            // We ignore the hook to prevent "jitter" or "snapping back."
             if (isLocalPlayer) return;
-            
             transform.localScale = newScale;
         }
-        
         void InitStats()
         {
             currentStats.jumpPower = maxStats.jumpPower;
@@ -62,14 +75,12 @@ namespace PlayerScripts
             _healthManager.OnDeath -= OnDeath;
             _healthManager.OnDeath += OnDeath;
         }
-
         [Server]
         protected override void OnDeath()
         {
             DeathScreenManager.Instance?.OnPlayerDied();
             RpcDisablePlayer();
         }
-
         [ClientRpc]
         private void RpcDisablePlayer()
         {
@@ -77,7 +88,6 @@ namespace PlayerScripts
             GetComponent<Collider2D>().enabled = false;
             DisableInputs();
         }
-
         public void DisableInputs() => _inputHandler.DisableInput();
 
         public void EnableInputs() => _inputHandler.EnableInput();
@@ -94,10 +104,10 @@ namespace PlayerScripts
         {
             base.OnStartClient();
             if(HUDManager.Instance is null) return;
+            if (_playerSide != -1) ApplyAnimator(_playerSide);
             assignedHUD = HUDManager.Instance.GetHUDByPosition(transform.position.x);
             RefreshHUDLinks();
         }
-
         public void RefreshHUDLinks()
         {
             if (assignedHUD == null) return;
