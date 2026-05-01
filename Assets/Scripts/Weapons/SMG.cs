@@ -10,10 +10,6 @@ namespace Weapons
     {
         [SerializeField] private float shootingRandomness = 0.1f; 
         public override WeaponType Type => WeaponType.SMG;
-        private void Awake()
-        {
-            _render = GetComponent<GameObject>();
-        }
         [Server]
         protected override void Shoot()
         {
@@ -30,8 +26,8 @@ namespace Weapons
             var hit = Physics2D.Raycast(shootingPosition.position, shootingDirection, bulletRange, LayerMask.GetMask("Enemy"));
             RpcShowBulletEffect();
             if (!hit) return;
-            _shotObject = hit.collider.GetComponent<BaseEntity>();
-            _shotObject?.TakeDamageFromSource(Owner.GetComponent<NetworkIdentity>());
+            ShotObject = hit.collider.GetComponent<BaseEntity>();
+            ShotObject?.TakeDamageFromSource(Owner.GetComponent<NetworkIdentity>());
         }
         [ClientRpc]
         protected override void LinePrediction()

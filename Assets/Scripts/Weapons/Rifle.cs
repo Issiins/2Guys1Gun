@@ -19,9 +19,9 @@ namespace Weapons
             RpcShowBulletEffect();
             BulletCount--;
             if (!hit) return;
-            _shotObject = hit.collider.GetComponent<BaseEntity>();
+            ShotObject = hit.collider.GetComponent<BaseEntity>();
             // Tell the entity it was hit by this weapon
-            _shotObject?.TakeDamageFromSource(Owner.GetComponent<NetworkIdentity>());
+            ShotObject?.TakeDamageFromSource(Owner.GetComponent<NetworkIdentity>());
         }
 
         protected override void LinePrediction()
@@ -30,11 +30,6 @@ namespace Weapons
             Vector3 dir = Direction.x * shootingPosition.right;
             Vector2 end = (Vector2)start + (Vector2)dir * bulletRange;
             PlayBulletEffect(start, end);
-        }
-
-        private void Awake()
-        {
-            _render = GetComponent<GameObject>();
         }
     }
 }

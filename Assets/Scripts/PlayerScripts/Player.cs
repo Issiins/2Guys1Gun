@@ -9,7 +9,8 @@ namespace PlayerScripts
 {
     public class Player : BaseEntity
     {
-        [Header("Player stats")]
+        [Header("Player stats")] [SyncVar(hook = nameof(OnScaleChanged))]
+        private Vector3 _networkScale;
         [SerializeField] private PlayerConstants constants;
         [SerializeField] private Grounded groundCheck;
         public PlayerHUD assignedHUD;
@@ -24,6 +25,28 @@ namespace PlayerScripts
             base.Awake();
             InitStats();
             _inputHandler = GetComponentInChildren<InputHandler>();
+            _networkScale = transform.localScale;
+        }
+        private void Update()
+        {
+            if (transform.localScale != _networkScale)
+            {
+                CmdSyncScale(transform.localScale);
+            }
+        }
+        [Command]
+        private void CmdSyncScale(Vector3 newScale)
+        {
+            _networkScale = newScale;
+        }
+
+        private void OnScaleChanged(Vector3 oldScale, Vector3 newScale)
+        {
+            // IMPORTANT: If we are the local player, we already flipped via Movement logic.
+            // We ignore the hook to prevent "jitter" or "snapping back."
+            if (isLocalPlayer) return;
+            
+            transform.localScale = newScale;
         }
         
         void InitStats()

@@ -8,10 +8,6 @@ namespace Weapons
     public class Pistol : BaseWeapon
     {
         public override WeaponType Type => WeaponType.Pistol;
-        private void Awake()
-        {
-            _render = GetComponent<GameObject>();
-        }
         [Server]
         protected override void Shoot()
         {
@@ -24,9 +20,9 @@ namespace Weapons
             RpcShowBulletEffect();
             BulletCount--;
             if (!hit) return;
-            _shotObject = hit.collider.GetComponent<BaseEntity>();
+            ShotObject = hit.collider.GetComponent<BaseEntity>();
             // Tell the entity it was hit by this weapon
-            _shotObject?.TakeDamageFromSource(Owner.GetComponent<NetworkIdentity>());
+            ShotObject?.TakeDamageFromSource(Owner.GetComponent<NetworkIdentity>());
         }
         protected override void LinePrediction()
         {

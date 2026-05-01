@@ -25,7 +25,7 @@ namespace Weapons
                     LayerMask.GetMask("Enemy"));
                 offset.y += bulletGap; 
                 if (!hit) continue;
-                _shotObject?.TakeDamageFromSource(Owner.GetComponent<NetworkIdentity>());
+                ShotObject?.TakeDamageFromSource(Owner.GetComponent<NetworkIdentity>());
             }
             
         }
@@ -42,10 +42,6 @@ namespace Weapons
 
                 PlayBulletEffect(start, end);
             }
-        }
-        private void Awake()
-        {
-            _render = GetComponent<GameObject>();
         }
     }
 }

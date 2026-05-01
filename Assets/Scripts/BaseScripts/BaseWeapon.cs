@@ -14,9 +14,8 @@ namespace BaseScripts
 {
     public abstract class BaseWeapon : NetworkBehaviour, IDamageSource, IHUD
     {
-        [SerializeField, CanBeNull] protected GameObject _render;
-        protected BaseEntity _shotObject;
-        protected InputHandler input;
+        protected BaseEntity ShotObject;
+        private InputHandler _input;
         [Header("Weapon stats")]
         [SerializeField] protected WeaponStats stats;
         public abstract WeaponType Type { get; }
@@ -43,8 +42,8 @@ namespace BaseScripts
         
         private void Update()
         { 
-            if (!input || !input.isLocalPlayer || _isInTranfer) return;
-            HandleShootingInput(input.AttackPressed, input.AttackHeld);
+            if (!_input || !_input.isLocalPlayer || _isInTranfer) return;
+            HandleShootingInput(_input.AttackPressed, _input.AttackHeld);
             UpdateDirection();
         }
         protected abstract void Shoot();
@@ -80,19 +79,10 @@ namespace BaseScripts
             _playerHUD = null;
         }
         private void OnDestroy() => _playerHUD?.SetAmmoVisible(false);
-        private void UpdateDirection()
-        {
-            CmdUpdateDirection(_playerObjectTransform.localScale);
-        }
         [Command]
         private void CmdShoot()
         {
             Shoot();
-        }
-        [Command]
-        private void CmdUpdateDirection(Vector3 direction)
-        {
-            Direction = direction;
         }
         private bool IsAutomatic()
         {
@@ -119,6 +109,24 @@ namespace BaseScripts
             StartCoroutine(Reload());
             return true;
         }
+        private void UpdateDirection()
+        {
+            if (_isInTranfer || transform.parent == null) return;
+            var playerTransform = transform.parent.parent;
+            FlipWeapon(playerTransform);
+        }
+        public void SyncDirection(Transform newParent)
+        {
+            FlipWeapon(newParent);
+        }
+        private void FlipWeapon(Transform parent)
+        {
+            var scale = transform.localScale;
+            var playerScale = parent.localScale;
+            var newScale = new Vector3(playerScale.x < 0 ? -Mathf.Abs(scale.x) : Mathf.Abs(scale.x), scale.y, scale.z);
+            Direction = newScale;
+            transform.localScale = newScale;
+        }
         public void ChangeTransferStatus(bool currentStatus, InputHandler inputHandler)
         {
             _isInTranfer = currentStatus;
@@ -135,7 +143,7 @@ namespace BaseScripts
             SetInput(inputHandler);
         }
         private void SetInput(InputHandler inputHandler){
-            input = inputHandler;
+            _input = inputHandler;
             _playerObjectTransform = inputHandler.transform.parent;
         }
         [Server]

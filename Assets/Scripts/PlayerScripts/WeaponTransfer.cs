@@ -55,6 +55,7 @@ namespace PlayerScripts
         private void RpcStartTransfer(GameObject weaponObj, Vector3 start, NetworkIdentity receiverIdentity, Vector3 slotLocalOffset)
         {
             if (receiverIdentity == null) return;
+            weaponObj.transform.SetParent(null);
             StartCoroutine(TransferWeapon(weaponObj, start, receiverIdentity.transform, slotLocalOffset));
         }
         private IEnumerator TransferWeapon(GameObject weaponObj, Vector3 start, Transform receiverRoot, Vector3 slotLocalOffset)
@@ -92,7 +93,14 @@ namespace PlayerScripts
             slot._targetIdentity = weapon.GetComponent<NetworkIdentity>();
             PlayerHUD targetHUD = HUDManager.Instance.GetHUDByPosition(slot.transform.position.x);
             weapon.SetHUD(targetHUD);  
-            _inTransfer = false; 
+            _inTransfer = false;
+            StartCoroutine(DelayedFlip(weapon, slot));
+            
+        }
+        private IEnumerator DelayedFlip(BaseWeapon weapon, WeaponTransfer slot)
+        {
+            yield return null; // wait one frame
+            weapon.SyncDirection(slot.transform.parent);
         }
         public void SetWeaponSlot(WeaponTransfer slot) => _receiver = slot;
         public void SetTarget(NetworkIdentity weaponIdentity)
