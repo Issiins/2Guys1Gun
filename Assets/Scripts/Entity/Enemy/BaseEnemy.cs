@@ -78,9 +78,8 @@ namespace Entity.Enemy
             }
         }
         // Character loop
-        protected virtual void Update()
-        {
-        }
+        protected virtual void Update() { }
+        #region init methods
         private void InitNodes()
         {
             if (nodeGrid is not null)
@@ -88,7 +87,62 @@ namespace Entity.Enemy
                 _nodes = nodeGrid.GetComponentsInChildren<Node>();
             }
         }
+        void InitStats()
+        {
+            currentStats.jumpPower = maxStats.jumpPower;
+            currentStats.acceleration = maxStats.acceleration;
+            currentStats.deceleration = maxStats.deceleration; 
+        }
+        private void InitGrid()
+        {
+            GameObject[] allGrids = GameObject.FindGameObjectsWithTag("Grid");
+            var enemyPos = transform.position.x;
+            foreach (var grid in allGrids)
+            {
+                if (!HaveSameSign(enemyPos, grid.transform.position.x)) continue;
+                nodeGrid = grid;
+            }
+        }
 
+        private void InitTargetPlayer()
+        {
+            GameObject[] playerObjects = GameObject.FindGameObjectsWithTag("Player");
+            var enemyPos = transform.position.x;
+            foreach (var player in playerObjects)
+            {
+                if (!HaveSameSign(enemyPos, player.transform.position.x)) continue;
+                targetPlayer = player.transform;
+            }
+        }
+        #endregion
+        #region movement
+        private float CalculateTargetSpeed(float direction)
+        {
+            return Mathf.Approximately(direction, 0f) ? ApplyDeceleration(Rigidbody.linearVelocityX) : ApplyAcceleration(Rigidbody.linearVelocityX, direction);
+        }
+        private float ApplyDeceleration(float currentSpeed)
+        {
+            return Mathf.MoveTowards(currentSpeed, 0f, currentStats.deceleration * Time.deltaTime);
+        }
+        private float ApplyAcceleration(float currentSpeed, float direction)
+        {
+            return currentSpeed + currentStats.acceleration * direction * Time.deltaTime;
+        }
+        
+        private void ApplySpeed(Vector3 direction)
+        {
+            var random = UnityEngine.Random.Range(0.9f, 1f);
+            Vector3 moveDir = direction.normalized;
+            float targetSpeed = CalculateTargetSpeed(moveDir.x);
+            float clampedSpeed = Mathf.Clamp(targetSpeed, -maxStats.speed*random, maxStats.speed*random);
+            Rigidbody.linearVelocity = new Vector2(clampedSpeed, Rigidbody.linearVelocity.y);
+            if (!(Mathf.Abs(moveDir.x) > 0.1f)) return;
+            var scale = transform.localScale;
+            transform.localScale = new Vector3(moveDir.x > 0 ? Mathf.Abs(scale.x) : -Mathf.Abs(scale.x), scale.y,
+                scale.z);
+        }
+        #endregion
+        #region pathfinding
         protected void FindPathToPlayer()
         {
             float distanceToPlayer = Vector3.Distance(transform.position, targetPlayer.position);
@@ -106,18 +160,6 @@ namespace Entity.Enemy
             _currentPath = newPath;
             _nextNode = _currentPath.Peek();
             _playerInRange = false;
-        }
-        private float CalculateTargetSpeed(float direction)
-        {
-            return Mathf.Approximately(direction, 0f) ? ApplyDeceleration(Rigidbody.linearVelocityX) : ApplyAcceleration(Rigidbody.linearVelocityX, direction);
-        }
-        private float ApplyDeceleration(float currentSpeed)
-        {
-            return Mathf.MoveTowards(currentSpeed, 0f, currentStats.deceleration * Time.deltaTime);
-        }
-        private float ApplyAcceleration(float currentSpeed, float direction)
-        {
-            return currentSpeed + currentStats.acceleration * direction * Time.deltaTime;
         }
         protected void FollowPath()
         {
@@ -189,21 +231,6 @@ namespace Entity.Enemy
             Vector3 direction = targetPlayer.position - transform.position;
             ApplySpeed(direction);
         }
-
-        private void ApplySpeed(Vector3 direction)
-        {
-            var random = UnityEngine.Random.Range(0.9f, 1f);
-            Vector3 moveDir = direction.normalized;
-            float targetSpeed = CalculateTargetSpeed(moveDir.x);
-            float clampedSpeed = Mathf.Clamp(targetSpeed, -maxStats.speed*random, maxStats.speed*random);
-            Rigidbody.linearVelocity = new Vector2(clampedSpeed, Rigidbody.linearVelocity.y);
-            if (Mathf.Abs(moveDir.x) > 0.1f)
-            {
-                var scale = transform.localScale;
-                transform.localScale = new Vector3(moveDir.x > 0 ? Mathf.Abs(scale.x) : -Mathf.Abs(scale.x), scale.y,
-                    scale.z);
-            }
-        }
         protected Node FindClosestNode(Transform target)
         {
             Node closest = null;
@@ -221,13 +248,8 @@ namespace Entity.Enemy
             }
             return closest;
         }
-        void InitStats()
-        {
-            currentStats.jumpPower = maxStats.jumpPower;
-            currentStats.acceleration = maxStats.acceleration;
-            currentStats.deceleration = maxStats.deceleration; 
-        }
-
+        #endregion
+        
         private void SelectAttack()
         {
             if (targetPlayer == null)
@@ -249,27 +271,6 @@ namespace Entity.Enemy
                 bestAttack = attack;
             }
             _currentAttack = bestAttack;
-        }
-        private void InitGrid()
-        {
-            GameObject[] allGrids = GameObject.FindGameObjectsWithTag("Grid");
-            var enemyPos = transform.position.x;
-            foreach (var grid in allGrids)
-            {
-                if (!HaveSameSign(enemyPos, grid.transform.position.x)) continue;
-                nodeGrid = grid;
-            }
-        }
-
-        private void InitTargetPlayer()
-        {
-            GameObject[] playerObjects = GameObject.FindGameObjectsWithTag("Player");
-            var enemyPos = transform.position.x;
-            foreach (var player in playerObjects)
-            {
-                if (!HaveSameSign(enemyPos, player.transform.position.x)) continue;
-                targetPlayer = player.transform;
-            }
         }
         bool HaveSameSign(float a, float b)
         {

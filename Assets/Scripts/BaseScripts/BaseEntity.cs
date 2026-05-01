@@ -21,7 +21,7 @@ namespace BaseScripts
         protected HealthManager _healthManager;
         public Rigidbody2D Rigidbody { get; private set; }
         public SpriteRenderer SpriteRenderer { get; private set; }
-        [CanBeNull] public Animator Animator { get; private set; }
+        public Animator Animator { get; private set; }
         protected virtual void Awake()
         {
             Rigidbody = GetComponent<Rigidbody2D>();
