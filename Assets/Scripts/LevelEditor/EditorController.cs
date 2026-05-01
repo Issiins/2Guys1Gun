@@ -97,6 +97,11 @@ namespace LevelEditor
                     plainMessage.Show("[Warning] You can only place a maximum of 2 spawn points");
                     return;
                 }
+                if (IsSpawnPointPrefab(_selectedIndex) && IsThereSpawnpointInTheSame(worldPos.x))
+                {
+                    plainMessage.Show("[Warning] You can only place single spawn point on one side");
+                    return;
+                }
                 PlacePrefab(worldPos);
             }
         }
@@ -128,6 +133,11 @@ namespace LevelEditor
         private int GetSpawnPointCount()
         {
             return GameObject.FindGameObjectsWithTag("SpawnPoint").Length;
+        }
+        private bool IsThereSpawnpointInTheSame(float x)
+        {
+            var foundSign = Mathf.Sign(GameObject.FindGameObjectWithTag("SpawnPoint").transform.position.x);
+            return Mathf.Approximately(foundSign, Mathf.Sign(x));
         }
         public bool CanTest()
         {
