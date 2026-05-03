@@ -113,20 +113,24 @@ namespace BaseScripts
         {
             if (_isInTranfer || transform.parent == null) return;
             var playerTransform = transform.parent.parent;
-            FlipWeapon(playerTransform);
+            FlipDirection(playerTransform);
         }
-        public void SyncDirection(Transform newParent)
+        public void FlipWeapon()
         {
-            FlipWeapon(newParent);
+            var receiverTransform = transform.parent.parent;
+            float receiverSignX = Mathf.Sign(receiverTransform.localScale.x);
+            float weaponWorldSignX = Mathf.Sign(transform.lossyScale.x);
+            if (receiverSignX == weaponWorldSignX) return;
+            Flip();
+            FlipDirection(receiverTransform);
         }
-        private void FlipWeapon(Transform parent)
+        private void Flip()
         {
             var scale = transform.localScale;
-            var playerScale = parent.localScale;
-            var newScale = new Vector3(playerScale.x < 0 ? -Mathf.Abs(scale.x) : Mathf.Abs(scale.x), scale.y, scale.z);
-            Direction = newScale;
-            transform.localScale = newScale;
+            scale.x *= -1;
+            transform.localScale = scale;
         }
+        private void FlipDirection(Transform playerTransform) => Direction.x = playerTransform.localScale.x;
         public void ChangeTransferStatus(bool currentStatus, InputHandler inputHandler)
         {
             _isInTranfer = currentStatus;
