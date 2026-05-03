@@ -53,6 +53,11 @@ namespace Network.UI
                 errorPlainMessage.Show("[Warning] Waiting for another player");
                 return;
             }
+            if (!networkManager.allPlayersReady)
+            {
+                errorPlainMessage.Show("[Warning] Not all players are ready");
+                return;
+            }
             if (_isCampaign)
             {
                 networkManager.TryStartGame(true);
@@ -68,11 +73,6 @@ namespace Network.UI
             if (!File.Exists(levelPath))
             {
                 errorPlainMessage.Show("[Warning] Level doesn't exist in the Levels folder");
-                return;
-            }
-            if (!networkManager.allPlayersReady)
-            {
-                errorPlainMessage.Show("[Warning] Not all players are ready");
                 return;
             }
             UIManager.ShowLoading("Loading level...");
