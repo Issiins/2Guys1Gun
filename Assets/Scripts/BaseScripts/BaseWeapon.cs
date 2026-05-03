@@ -32,7 +32,7 @@ namespace BaseScripts
         protected PlayerHUD _playerHUD;
         private float _nextFireTime;
         private Transform _playerObjectTransform;
-        [SyncVar] protected Vector3 Direction;
+        [SyncVar] protected Vector3 Direction = Vector3.right;
         [SyncVar] private bool _isInTranfer;
         [SyncVar] private bool _isReloading;
         public float DamageAmount => damage;
@@ -44,7 +44,6 @@ namespace BaseScripts
         { 
             if (!_input || !_input.isLocalPlayer || _isInTranfer) return;
             HandleShootingInput(_input.AttackPressed, _input.AttackHeld);
-            UpdateDirection();
         }
         protected abstract void Shoot();
         protected abstract void LinePrediction();
@@ -98,6 +97,8 @@ namespace BaseScripts
             if (_isReloading) return;
             bool canFire = IsAutomatic() ? inputHeld : inputPressed;
             if (!canFire || Time.time < _nextFireTime) return;
+            var scaleX = transform.parent.parent.localScale.x;
+            Direction = new Vector3(scaleX, 0f, 0f);
             CmdShoot();
 
             if (IsAutomatic())
@@ -109,12 +110,6 @@ namespace BaseScripts
             StartCoroutine(Reload());
             return true;
         }
-        private void UpdateDirection()
-        {
-            if (_isInTranfer || transform.parent == null) return;
-            var playerTransform = transform.parent.parent;
-            FlipDirection(playerTransform);
-        }
         public void FlipWeapon()
         {
             var receiverTransform = transform.parent.parent;
@@ -122,7 +117,6 @@ namespace BaseScripts
             float weaponWorldSignX = Mathf.Sign(transform.lossyScale.x);
             if (receiverSignX == weaponWorldSignX) return;
             Flip();
-            FlipDirection(receiverTransform);
         }
         private void Flip()
         {
@@ -130,7 +124,6 @@ namespace BaseScripts
             scale.x *= -1;
             transform.localScale = scale;
         }
-        private void FlipDirection(Transform playerTransform) => Direction.x = playerTransform.localScale.x;
         public void ChangeTransferStatus(bool currentStatus, InputHandler inputHandler)
         {
             _isInTranfer = currentStatus;

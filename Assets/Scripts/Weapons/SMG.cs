@@ -18,7 +18,6 @@ namespace Weapons
                 return;
             }
             BulletCount--;
-            Vector3 start = shootingPosition.position;
             float randomOffset = UnityEngine.Random.Range(-shootingRandomness, shootingRandomness);
             var shootingDirection = Direction.x * shootingPosition.right;
             shootingDirection.y = randomOffset;
