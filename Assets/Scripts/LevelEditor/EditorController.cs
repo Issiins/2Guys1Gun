@@ -136,7 +136,9 @@ namespace LevelEditor
         }
         private bool IsThereSpawnpointInTheSame(float x)
         {
-            var foundSign = Mathf.Sign(GameObject.FindGameObjectWithTag("SpawnPoint").transform.position.x);
+            var existing = GameObject.FindGameObjectWithTag("SpawnPoint");
+            if (existing == null) return false;
+            var foundSign = Mathf.Sign(existing.transform.position.x);
             return Mathf.Approximately(foundSign, Mathf.Sign(x));
         }
         public bool CanTest()
