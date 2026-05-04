@@ -698,14 +698,14 @@ MonoBehaviour:
   port: 7777
   DualMode: 1
   NoDelay: 1
-  Interval: 10
+  Interval: 1
   Timeout: 10000
   RecvBufferSize: 7361536
   SendBufferSize: 7361536
-  FastResend: 2
+  FastResend: 0
   ReceiveWindowSize: 4096
   SendWindowSize: 4096
-  MaxRetransmit: 40
+  MaxRetransmit: 20
   MaximizeSocketBuffers: 1
   ReliableMaxMessageSize: 294131
   UnreliableMaxMessageSize: 1181

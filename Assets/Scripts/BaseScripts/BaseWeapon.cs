@@ -78,11 +78,6 @@ namespace BaseScripts
             _playerHUD = null;
         }
         private void OnDestroy() => _playerHUD?.SetAmmoVisible(false);
-        [Command]
-        private void CmdShoot()
-        {
-            Shoot();
-        }
         private bool IsAutomatic()
         {
             return fireRate > 0;
@@ -99,7 +94,7 @@ namespace BaseScripts
             if (!canFire || Time.time < _nextFireTime) return;
             var scaleX = transform.parent.parent.localScale.x;
             Direction = new Vector3(scaleX, 0f, 0f);
-            CmdShoot();
+            Shoot();
 
             if (IsAutomatic())
                 _nextFireTime = Time.time + 1f / fireRate;
