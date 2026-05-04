@@ -1,3 +1,4 @@
+using Game;
 using Mirror;
 using Network;
 using TMPro;
@@ -26,8 +27,18 @@ public class UIController : NetworkBehaviour
         _readyText = _readyButtonObj.GetComponentInChildren<TMP_Text>();
         _waitingText = _waitingTextObj.GetComponent<TMP_Text>();
         sessionIDText.text = _networkManagerGame.GetSessionID();
+        if (!NetworkClient.active) return;
+        ResetPlayerStatus();
     }
-    
+    private void ResetPlayerStatus()
+    {
+        foreach (var roomPlayer in FindObjectsByType<NetworkRoomPlayerGame>(FindObjectsSortMode.None))
+        {
+            if (!roomPlayer.isLocalPlayer) continue;
+            Setup(roomPlayer);
+            break;
+        }
+    }
     public void OnReadyClicked()
     {
         _readyStatus = !_readyStatus;

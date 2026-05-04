@@ -73,6 +73,7 @@ namespace Network.UI
                 return;
             }
             gameObject.SetActive(false);
+            Debug.Log($"[StartTheGame] allPlayersReady:{networkManager.allPlayersReady} roomSlots:{networkManager.roomSlots.Count}");
             UIManager.ShowLoading("Loading level...");
             networkManager.NotifyClientsLoading();
             if (_isCampaign)

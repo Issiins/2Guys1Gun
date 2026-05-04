@@ -23,7 +23,6 @@ namespace Network
     [SerializeField] private List<string> campaignLevelOrder = new();
     [SerializeField] private string _relayProfileToken = "d58d8df2-a8a4-4c86-a500-276c495459fb";
     #endregion
-
     #region private fields
     private string _sessionId;
     private List<WeaponTransfer> _playersWeaponTransfer = new();
@@ -117,8 +116,12 @@ namespace Network
     public override void OnServerSceneChanged(string sceneName)
     {
         base.OnServerSceneChanged(sceneName);
-        if (sceneName == RoomScene)
+        if (sceneName == RoomScene) {
+            _players.Clear();
+            _playersWeaponTransfer.Clear();
             UIManager.HideLoading();
+            return;
+        }
         if (sceneName != GameplayScene || string.IsNullOrEmpty(CurrentLevelName)) return;
         var loader = FindFirstObjectByType<GameplayLevelLoader>();
         if (loader == null) return;
@@ -151,6 +154,7 @@ namespace Network
     public override void OnStartClient()
     {
         base.OnStartClient();
+        NetworkClient.UnregisterHandler<ShowLoadingMessage>();
         NetworkClient.RegisterHandler<ShowLoadingMessage>(msg =>
             UIManager.ShowLoading("Loading level..."));
     }

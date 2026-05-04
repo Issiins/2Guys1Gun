@@ -1,4 +1,6 @@
-﻿using BaseScripts;
+﻿using System.Collections;
+using System.Dynamic;
+using BaseScripts;
 using Entity;
 using Entity.Enemy;
 using Game;
@@ -54,8 +56,14 @@ namespace LevelEditor.StateMachine.States
             }
             if (Keyboard.current[Key.Escape].wasPressedThisFrame)
             {
-                NetworkManagerUtils.StopAndLoadScene("MainMenu");
+                UIManager.ShowLoading("Exiting level editor...");
+                _machine.StartCoroutine(LoadScnee());
             }
+        }
+        private IEnumerator LoadScnee()
+        {
+            yield return new WaitForSeconds(0.5f);
+            NetworkManagerUtils.StopAndLoadScene("MainMenu");
         }
     }
 }

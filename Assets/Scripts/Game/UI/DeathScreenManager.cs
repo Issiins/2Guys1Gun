@@ -87,6 +87,18 @@ namespace Game
     [ClientRpc]
     public void RpcHideDeathScreen()
     {
+       ResetValues();
+    }
+
+    [ClientRpc]
+    private void RpcGoToLobby()
+    {
+        ResetValues();
+        FindFirstObjectByType<NetworkStartGame>()?.ReturnToLobby();
+    }
+
+    private void ResetValues()
+    {
         Time.timeScale = 1f;
         _hasVoted = false;
         _voteCount = 0;
@@ -94,13 +106,6 @@ namespace Game
         _countingDown = false;
         DeathScreen.Instance?.Hide();
     }
-
-    [ClientRpc]
-    private void RpcGoToLobby()
-    {
-        FindFirstObjectByType<NetworkStartGame>()?.ReturnToLobby();
-    }
-
     [ClientRpc]
     private void RpcRestartGame()
     {

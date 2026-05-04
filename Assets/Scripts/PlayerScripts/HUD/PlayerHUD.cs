@@ -18,7 +18,12 @@ namespace PlayerScripts.HUD
             if (ammoText == null) return;
             ammoText.text = $"{current} / {max}";
         }
-        public void SetAmmoVisible(bool visible) => ammoText.enabled = visible;
-        
+
+        public void SetAmmoVisible(bool visible)
+        {
+            if (ammoText == null) return;
+            ammoText.enabled = visible;
+        }
+
     }
 }

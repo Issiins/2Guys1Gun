@@ -170,6 +170,7 @@ namespace Network
         public void ReturnToLobby()
         {
             if (!NetworkServer.active) return;
+            _playerSpawnIndex.Clear();
             _manager.ServerChangeScene(_manager.RoomScene);
         }
         private IEnumerator SetupCompleteSequence()

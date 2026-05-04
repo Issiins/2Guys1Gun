@@ -8,6 +8,10 @@ namespace Network.UI
     {
         [SerializeField] private NetworkManagerGame networkManagerLobby;
 
+        void Start()
+        {
+            UIManager.HideLoading();
+        }
         public void HostGame()
         {
             UIManager.ShowLoading("Creating lobby...");
