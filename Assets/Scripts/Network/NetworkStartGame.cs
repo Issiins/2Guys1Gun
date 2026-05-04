@@ -112,6 +112,7 @@ namespace Network
         }
         public void OnServerLevelReady()
         {
+            _sceneHandler.HideSpawnPointsSprites();
             FindWorldBorderObjects();
             AssignBoundsTocameras();
             RepositionPlayersToSpawns();
@@ -120,6 +121,7 @@ namespace Network
         private void OnClientLevelReady()
         {
             _sceneHandler.OnSceneChanged();
+            _sceneHandler.HideSpawnPointsSprites();
             FindWorldBorderObjects();
             AssignBoundsTocameras();
             StartCoroutine(AssignCamerasCoroutine());

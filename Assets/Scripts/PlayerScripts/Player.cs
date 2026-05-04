@@ -96,6 +96,7 @@ namespace PlayerScripts
         public void RpcRevive()
         {
             SpriteRenderer.enabled = true;
+            Rigidbody.linearVelocity = Vector2.zero;
             GetComponent<Collider2D>().enabled = true;
             EnableInputs();
             GetHealthManager().Heal(_healthManager.GetMaxHealth());

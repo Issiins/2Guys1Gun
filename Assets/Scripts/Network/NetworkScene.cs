@@ -22,7 +22,6 @@ namespace Network
                 a.transform.position.x.CompareTo(b.transform.position.x));
             _leftSideStartPosition  = spawnPoints[0].transform;
             _rightSideStartPosition = spawnPoints[1].transform;
-            HideSpawnPointsSprites();
             var leftCamObj  = GameObject.Find("LeftCamera");
             var rightCamObj = GameObject.Find("RightCamera");
             _leftCamaraFollower  = leftCamObj.GetComponent<CamaraFollower>();
@@ -30,7 +29,7 @@ namespace Network
             Physics2D.simulationMode = SimulationMode2D.FixedUpdate;
             GetComponent<NetworkStartGame>()?.OnGameplaySceneLoaded();
         }
-        private void HideSpawnPointsSprites()
+        public void HideSpawnPointsSprites()
         {
             _leftSideStartPosition.GetComponent<SpriteRenderer>().enabled = false;
             _rightSideStartPosition.GetComponent<SpriteRenderer>().enabled = false;
