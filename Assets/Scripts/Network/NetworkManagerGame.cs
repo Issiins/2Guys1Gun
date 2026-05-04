@@ -10,8 +10,10 @@ using TMPro;
 using UnityEngine;
 namespace Network
 {
+    
     public class NetworkManagerGame : NetworkRoomManager
     {
+        private struct ShowLoadingMessage : NetworkMessage { }
         [SerializeField] private BaseWeapon gunPrefab;
         [SerializeField] private float gameStartDelay = 1.0f;
         [SerializeField] private List<string> campaignLevelOrder = new();
@@ -38,6 +40,12 @@ namespace Network
             StartHost();
         }
 
+        public override void OnStartClient()
+        {
+            base.OnStartClient();
+            NetworkClient.RegisterHandler<ShowLoadingMessage>(msg => 
+                UIManager.ShowLoading("Loading level..."));
+        }
         public async void StartEdgegapClient(string roomCode)
         {
             var messagePopup = FindFirstObjectByType<Message>(FindObjectsInactive.Include);
@@ -164,8 +172,13 @@ namespace Network
         {
             Invoke(nameof(LoadSceneOnServer), gameStartDelay);
         }
+        public void NotifyClientsLoading()
+        {
+            NetworkServer.SendToAll(new ShowLoadingMessage());
+        }
         private void LoadSceneOnServer()
         {
+            NetworkServer.SendToAll(new ShowLoadingMessage());
             ServerChangeScene(GameplayScene);
         }
         private void StartCampaign()

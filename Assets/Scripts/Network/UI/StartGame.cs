@@ -59,11 +59,7 @@ namespace Network.UI
                 errorPlainMessage.Show("[Warning] Not all players are ready");
                 return;
             }
-            if (_isCampaign)
-            {
-                networkManager.TryStartGame(true);
-                return;
-            }
+            
             if (levelDropdown.options.Count == 0)
             {
                 errorPlainMessage.Show("[Warning] No levels found in Levels folder");
@@ -78,6 +74,12 @@ namespace Network.UI
             }
             gameObject.SetActive(false);
             UIManager.ShowLoading("Loading level...");
+            networkManager.NotifyClientsLoading();
+            if (_isCampaign)
+            {
+                networkManager.TryStartGame(true);
+                return;
+            }
             networkManager.TryStartGame(false, levelName);
         }
     }
