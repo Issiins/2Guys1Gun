@@ -27,6 +27,7 @@ namespace LevelEditor.IO
         public static string LevelToLoad = "";
         private void Start()
         {
+            UIManager.HideLoading();
             PopulateLevelDropdown();
         }
         private void PopulateLevelDropdown()
