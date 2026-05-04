@@ -55,6 +55,7 @@ namespace LevelEditor.IO
         }
         public void OnButtonLoadSelectedLevel()
         {
+            UIManager.ShowLoading("Loading editor...");
             if (levelDropdown.options.Count == 0) return;
             LevelToLoad = levelDropdown.options[levelDropdown.value].text;
             SceneManager.LoadScene(EditorSceneName);
@@ -62,6 +63,7 @@ namespace LevelEditor.IO
         public void OnButtonGenerateLevel()
         {
             LevelToLoad = "";
+            UIManager.ShowLoading("Loading editor...");
             LevelSettings.Height = int.Parse(heightInput.text);
             LevelSettings.Width = int.Parse(widthInput.text);
             SceneManager.LoadSceneAsync(EditorSceneName);

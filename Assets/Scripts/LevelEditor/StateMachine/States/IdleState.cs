@@ -25,6 +25,7 @@ namespace LevelEditor.StateMachine.States
         }
         public override void EnterState()
         {
+            UIManager.HideLoading();
             _ui.gameObject.SetActive(true);
             _ui.SetActivePanel(true);
             Physics2D.simulationMode = SimulationMode2D.Script;
