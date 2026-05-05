@@ -10,10 +10,8 @@ namespace Game.Level
         [SerializeField] private List<LevelGoal> goals;
         [SyncVar(hook = nameof(OnAllGoalsCompletedChanged))]
         private bool _allGoalsCompleted;
-
-        public bool AllGoalsCompleted => _allGoalsCompleted;
         public event System.Action OnLevelCompleted;
-
+        public List<LevelGoal> Goals => goals;
         public override void OnStartServer()
         {
             goals ??= new List<LevelGoal>();

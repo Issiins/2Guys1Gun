@@ -18,6 +18,7 @@ namespace LevelEditor.IO
         private const string MainMenu = "MainMenu";
         [SerializeField] private GameObject mainMenu;
         [SerializeField] private GameObject creationMenu;
+        [SerializeField] private Message message;
         [Header("New Level Settings")]
         [SerializeField] TMP_InputField widthInput;
         [SerializeField] TMP_InputField heightInput;
@@ -63,9 +64,16 @@ namespace LevelEditor.IO
         public void OnButtonGenerateLevel()
         {
             LevelToLoad = "";
-            UIManager.ShowLoading("Loading editor...");
             LevelSettings.Height = int.Parse(heightInput.text);
             LevelSettings.Width = int.Parse(widthInput.text);
+            bool isTooSmall = LevelSettings.Width < 20f || LevelSettings.Height < 20f;
+            bool isTooLarge =  LevelSettings.Width > 75f || LevelSettings.Height > 75f;
+            if (isTooSmall || isTooLarge)
+            {
+                message.Show("[Warning] selected values are out of range.\n Range is [20-75]");
+                return;
+            }
+            UIManager.ShowLoading("Loading editor...");
             SceneManager.LoadSceneAsync(EditorSceneName);
         }
         public void OnButtonClickStartCreation()

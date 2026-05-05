@@ -12,10 +12,12 @@ namespace PlayerScripts
         public bool AttackPressed  { get; private set; }
         public bool AttackHeld { get; private set; }
         public bool Transfer  { get; private set; }
+        public bool Interact { get; private set; }
         private InputAction _moveAction;
         private InputAction _jumpAction;
         private InputAction _attackAction;
         private InputAction _transferAction;
+        private InputAction _interactAction;
         private InputActionMap _actionMap;
         void Update()
         {
@@ -25,6 +27,7 @@ namespace PlayerScripts
             AttackPressed = _attackAction.WasPressedThisFrame();
             AttackHeld = _attackAction.IsPressed();
             Transfer = _transferAction.WasPressedThisFrame();
+            Interact = _interactAction.WasPressedThisFrame();
         }
         public void SetActionMap(InputActionMap inputActionMap)
         {
@@ -37,6 +40,7 @@ namespace PlayerScripts
             _jumpAction = _actionMap.FindAction("Jump");
             _attackAction = _actionMap.FindAction("Attack");
             _transferAction = _actionMap.FindAction("Transfer");
+            _interactAction = _actionMap.FindAction("Interact");
         }
         private void OnDisable()
         {
