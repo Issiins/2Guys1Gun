@@ -18,8 +18,9 @@ namespace LevelEditor.StateMachine.States
 
         public void SetUI(ObjectUI ui)
         {
-            _currentUI?.Show();
+            _currentUI?.Hide(); 
             _currentUI = ui;
+            _currentUI?.Show();
         }
 
         public override void EnterState()

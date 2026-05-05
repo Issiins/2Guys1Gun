@@ -34,6 +34,7 @@ namespace LevelEditor
             CacheWeapons(_weaponCache, availableWeapons);
             _context = context;
         }
+        #region cache methods
         private static void CacheTiles(Dictionary<string, GroundTile> catche ,GroundTile[] tiles)
         {
             foreach (var tile in tiles)
@@ -55,6 +56,14 @@ namespace LevelEditor
                 if (_tileCache.TryGetValue(tileData.tileID, out var tile))
                     _tilemap.SetTile(new Vector3Int(tileData.x, tileData.y, 0), tile);
         }
+        private static void CacheWeapons(Dictionary<string, BaseWeapon> cache, BaseWeapon[] weapons)
+        {
+            if (weapons == null) return;
+            foreach (var weapon in weapons)
+                cache.TryAdd(weapon.name, weapon);
+        }
+        #endregion
+        #region build methods
         public List<GameObject> BuildPrefabs(IEnumerable<PrefabData> prefabs)
         {
             var instances = new List<GameObject>();
@@ -96,12 +105,6 @@ namespace LevelEditor
             }
             return instances;
         }
-        private BaseEnemy FindEnemyByName(string enemyName)
-        {
-            if (string.IsNullOrEmpty(enemyName)) return null;
-            _enemyCache.TryGetValue(enemyName, out var enemy);
-            return enemy;
-        }
         public void BuildGoals(IEnumerable<GoalData> goalData)
         {
             var manager = Object.FindFirstObjectByType<LevelGoalManager>();
@@ -113,15 +116,6 @@ namespace LevelEditor
                 if (manager.GetComponent<KillAllEnemiesGoal>()) continue;
                 var killGoal = manager.gameObject.AddComponent<KillAllEnemiesGoal>();
                 manager.RegisterGoal(killGoal);
-            }
-        }
-        private static void CacheWeapons(Dictionary<string, BaseWeapon> cache, BaseWeapon[] weapons)
-        {
-            if (weapons == null) return;
-            foreach (var weapon in weapons)
-            {
-                Debug.Log($"{weapon.name} {weapon.gameObject.name}");
-                cache.TryAdd(weapon.name, weapon);
             }
         }
         public List<GameObject> BuildChests(IEnumerable<ChestData> chests)
@@ -141,15 +135,19 @@ namespace LevelEditor
                 if (chest != null)
                 {
                     if (_weaponCache.TryGetValue(data.weaponPrefabName, out BaseWeapon weapon))
-                    {
                         Debug.Log("Found it");
-                    }
                     chest.SetWeaponPrefab(weapon);
                 }
-                    
                 instances.Add(instance);
             }
             return instances;
+        }
+        #endregion
+        private BaseEnemy FindEnemyByName(string enemyName)
+        {
+            if (string.IsNullOrEmpty(enemyName)) return null;
+            _enemyCache.TryGetValue(enemyName, out var enemy);
+            return enemy;
         }
         public void ClearTiles() => _tilemap.ClearAllTiles();
     }

@@ -38,7 +38,6 @@ namespace LevelEditor.StateMachine.States
         {
             if (_controller.TryGetClickedEditorObject(out IEditorObject clickedObject))
             {
-                Debug.Log($"[IdleState] Clicked object:{clickedObject.GetType().Name}");
                 _machine.ObjectUIEditState.SetUI(clickedObject.GetUI());
                 clickedObject.OnSelected(_controller.GetContext());
                 _machine.QueueNextState(_machine.ObjectUIEditState);
