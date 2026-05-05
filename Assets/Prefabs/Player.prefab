@@ -400,6 +400,10 @@ MonoBehaviour:
   groundCheck: {fileID: 8417530856824366113}
   leftAnimator: {fileID: 9100000, guid: ade11ae7e114c5b4aacdac8873c4a514, type: 2}
   rightAnimator: {fileID: 9100000, guid: 5f928fd1e5c6b2e498c483054fc6c323, type: 2}
+  interactRadius: 1.5
+  interactionLayer:
+    serializedVersion: 2
+    m_Bits: 2048
   assignedHUD: {fileID: 0}
 --- !u!114 &5391260722877884240
 MonoBehaviour:

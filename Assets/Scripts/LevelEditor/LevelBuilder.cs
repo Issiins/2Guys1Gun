@@ -1,8 +1,10 @@
 ﻿using System.Collections.Generic;
+using BaseScripts;
 using Entity;
 using Entity.Enemy;
 using Game.Level;
 using LevelEditor.IO.Data;
+using LevelEditor.StateMachine.States;
 using LevelEditor.Tiles;
 using UnityEngine;
 using UnityEngine.Tilemaps;
@@ -16,15 +18,21 @@ namespace LevelEditor
         private readonly Dictionary<string, GroundTile> _tileCache;
         private readonly Dictionary<string, GameObject> _prefabCache;
         private readonly Dictionary<string, BaseEnemy> _enemyCache;
-        public LevelBuilder(Tilemap tilemap, GroundTile[] tiles, GameObject[] prefabs, BaseEnemy[] availableEnemies = null)
+        private readonly Dictionary<string, BaseWeapon> _weaponCache;
+        private readonly EditorContext _context;
+        public LevelBuilder(Tilemap tilemap, GroundTile[] tiles, GameObject[] prefabs,
+            BaseEnemy[] availableEnemies = null, BaseWeapon[] availableWeapons = null, EditorContext context = null)
         {
             _tilemap = tilemap;
             _tileCache = new Dictionary<string, GroundTile>();
             _prefabCache = new Dictionary<string, GameObject>();
             _enemyCache = new Dictionary<string, BaseEnemy>();
+            _weaponCache = new Dictionary<string, BaseWeapon>();
             CacheTiles(_tileCache, tiles);
             CachePrefabs(_prefabCache, prefabs);
             CacheEnemies(_enemyCache, availableEnemies);
+            CacheWeapons(_weaponCache, availableWeapons);
+            _context = context;
         }
         private static void CacheTiles(Dictionary<string, GroundTile> catche ,GroundTile[] tiles)
         {
@@ -71,6 +79,7 @@ namespace LevelEditor
                     new Vector3(data.x, data.y, data.z),
                     new Quaternion(data.rotX, data.rotY, data.rotZ, data.rotW));
                 var spawner = instance.GetComponent<Spawner>();
+                if (_context != null) spawner.Init(_context);
                 if (spawner != null)
                 {
                     BaseEnemy enemy = FindEnemyByName(data.enemyPrefabName);
@@ -105,6 +114,42 @@ namespace LevelEditor
                 var killGoal = manager.gameObject.AddComponent<KillAllEnemiesGoal>();
                 manager.RegisterGoal(killGoal);
             }
+        }
+        private static void CacheWeapons(Dictionary<string, BaseWeapon> cache, BaseWeapon[] weapons)
+        {
+            if (weapons == null) return;
+            foreach (var weapon in weapons)
+            {
+                Debug.Log($"{weapon.name} {weapon.gameObject.name}");
+                cache.TryAdd(weapon.name, weapon);
+            }
+        }
+        public List<GameObject> BuildChests(IEnumerable<ChestData> chests)
+        {
+            var instances = new List<GameObject>();
+            foreach (var data in chests)
+            {
+                if (!_prefabCache.TryGetValue(data.prefabName, out var prefab)) continue;
+                var instance = Object.Instantiate(prefab,
+                    new Vector3(data.x, data.y, data.z),
+                    new Quaternion(data.rotX, data.rotY, data.rotZ, data.rotW));
+                var chest = instance.GetComponent<Chest>();
+                if (_context != null) {
+                    chest.Init(_context);
+                }
+
+                if (chest != null)
+                {
+                    if (_weaponCache.TryGetValue(data.weaponPrefabName, out BaseWeapon weapon))
+                    {
+                        Debug.Log("Found it");
+                    }
+                    chest.SetWeaponPrefab(weapon);
+                }
+                    
+                instances.Add(instance);
+            }
+            return instances;
         }
         public void ClearTiles() => _tilemap.ClearAllTiles();
     }

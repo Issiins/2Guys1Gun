@@ -17,6 +17,9 @@ namespace PlayerScripts
         [SerializeField] private Grounded groundCheck;
         [SerializeField] private RuntimeAnimatorController leftAnimator;
         [SerializeField] private RuntimeAnimatorController rightAnimator;
+        [Header("Interaction Settings")]
+        [SerializeField] private float interactRadius = 1.5f;
+        [SerializeField] private LayerMask interactionLayer;
         private Animator _animator;
         public PlayerHUD assignedHUD;
         public RuntimeStats CurrentStats => currentStats;
@@ -37,6 +40,10 @@ namespace PlayerScripts
             {
                 CmdSyncScale(transform.localScale);
             }
+            if (isLocalPlayer && _inputHandler.Interact)
+            {
+                CmdInteract();
+            }
         }
         [Command]
         private void CmdSyncScale(Vector3 newScale)
@@ -56,6 +63,15 @@ namespace PlayerScripts
         public void SetPlayerSide(int side)
         {
             _playerSide = side;
+        }
+        [Command]
+        private void CmdInteract()
+        {
+            Collider2D hit = Physics2D.OverlapCircle(transform.position, interactRadius, interactionLayer);
+            if (hit != null && hit.TryGetComponent(out Chest chest))
+            {
+                chest.Open(netIdentity);
+            }
         }
         private void OnScaleChanged(Vector3 oldScale, Vector3 newScale)
         {

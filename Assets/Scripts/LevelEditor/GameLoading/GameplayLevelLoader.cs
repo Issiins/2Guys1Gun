@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Mirror;
 using UnityEngine;
 using System.IO;
+using BaseScripts;
 using Entity.Enemy;
 using Game;
 using Game.Level;
@@ -21,6 +22,7 @@ namespace LevelEditor.GameLoading
         [SerializeField] private GroundTile[] _availableTiles;
         [SerializeField] private GameObject[] _availablePrefabs;
         [SerializeField] private BaseEnemy[] _availableEnemies;
+        [SerializeField] private BaseWeapon[] _availableWeapons;
         [SerializeField] private GameObject midWall;
 
         [Header("World Border References")]
@@ -30,12 +32,14 @@ namespace LevelEditor.GameLoading
 
         [SyncVar] private string _levelJson;
         private LevelBuilder _levelBuilder;
+        private LevelGoalManager _goalManager;
         public static System.Action OnClientLevelLoaded;
         public static System.Action<GameplayLevelLoader> OnLoaderReady;
 
         private void Awake()
         {
-            _levelBuilder = new LevelBuilder(_tilemap, _availableTiles, _availablePrefabs, _availableEnemies);
+            _levelBuilder = new LevelBuilder(_tilemap, _availableTiles, _availablePrefabs, _availableEnemies, _availableWeapons);
+            _goalManager = FindFirstObjectByType<LevelGoalManager>();
         }
 
         private void Start()
@@ -47,8 +51,7 @@ namespace LevelEditor.GameLoading
         [Server]
         public void LoadLevel(string levelName)
         {
-            var goalManager = FindFirstObjectByType<LevelGoalManager>();
-            if (goalManager != null) goalManager.ClearGoals();
+            if (_goalManager != null) _goalManager.ClearGoals();
             ClearServerLevel();
             string levelPath = Path.Combine(Application.dataPath, "Levels", levelName + ".json");
             if (!File.Exists(levelPath)) return;
@@ -78,8 +81,10 @@ namespace LevelEditor.GameLoading
             _levelBuilder.PlaceTiles(levelData.tiles);
             var loadedPrefabs = _levelBuilder.BuildPrefabs(levelData.prefabs);
             var loadedSpawners = _levelBuilder.BuildSpawners(levelData.spawners);
+            var loadedChests = _levelBuilder.BuildChests(levelData.chests);
             SpawnObjects(loadedPrefabs);
             SpawnObjects(loadedSpawners);
+            SpawnObjects(loadedChests);
             SetupDividedWorldBorders(levelData.worldBounds.x, levelData.worldBounds.y);
             SetWall();
             nodeGenerator?.GenerateNodes();
@@ -88,26 +93,63 @@ namespace LevelEditor.GameLoading
         [Server]
         private void SetupLevelGoals(List<GoalData> goals)
         {
-            var goalManager = FindFirstObjectByType<LevelGoalManager>();
-            if (goalManager == null) return;
+            if (_goalManager == null) return;
 
             foreach (var data in goals)
             {
                 if (data.goalType != GoalType.KillAllEnemies) continue;
-                var killGoal = goalManager.GetComponent<KillAllEnemiesGoal>();
+                var killGoal = _goalManager.GetComponent<KillAllEnemiesGoal>();
                 if (killGoal == null)
-                    killGoal = goalManager.gameObject.AddComponent<KillAllEnemiesGoal>();
-                goalManager.RegisterGoal(killGoal);
+                    killGoal = _goalManager.gameObject.AddComponent<KillAllEnemiesGoal>();
+                _goalManager.RegisterGoal(killGoal);
             }
         }
         private IEnumerator FinalizeLevel(List<GoalData> goals)
         {
             yield return null;
             SetupLevelGoals(goals);
+            HideSpawnpoints();
             var networkScene = FindFirstObjectByType<NetworkScene>();
             if (networkScene != null)
                 networkScene.OnSceneChanged();
             FindFirstObjectByType<NetworkStartGame>()?.OnServerLevelReady();
+            string goalsStr = BuildGoalMessage();
+            RpcShowGoals(goalsStr);
+        }
+        private string BuildGoalMessage()
+        {
+            bool hasKillGoal = false;
+            bool hasReachGoal = false;
+            foreach (var goal in _goalManager.Goals)
+            {
+                switch (goal)
+                {
+                    case KillAllEnemiesGoal:
+                        hasKillGoal = true;
+                        break;
+                    case ReachGoalZone:
+                        hasReachGoal = true;
+                        break;
+                }
+            }
+            var sb = new System.Text.StringBuilder("Level goals: ");
+            bool first = true;
+            if (hasKillGoal)
+            {
+                sb.Append("Eliminate all enemies");
+                first = false;
+            }
+            if (!hasReachGoal) return sb.ToString();
+            if (!first) sb.Append(" & ");
+            sb.Append("Reach the goals");
+            return sb.ToString();
+        }
+        [ClientRpc]
+        private void RpcShowGoals(string message)
+        {
+            var messageObj = FindFirstObjectByType<PlainMessage>(FindObjectsInactive.Include);
+            if (messageObj == null) return;
+            messageObj.Show(message);
         }
         private void BuildLevelClient(LevelData levelData)
         {
@@ -116,7 +158,14 @@ namespace LevelEditor.GameLoading
             SetupDividedWorldBorders(levelData.worldBounds.x, levelData.worldBounds.y);
             SetWall();
             nodeGenerator?.GenerateNodes();
+            HideSpawnpoints();
             OnClientLevelLoaded?.Invoke();
+        }
+
+        private void HideSpawnpoints()
+        {
+            foreach (var spawnPoint in GameObject.FindGameObjectsWithTag("SpawnPoint"))
+                spawnPoint.GetComponent<SpriteRenderer>().enabled = false;
         }
         private void SpawnObjects(List<GameObject> objects)
         {
@@ -130,15 +179,6 @@ namespace LevelEditor.GameLoading
             leftWorldBounds.SetSize(new Vector2(fullWidth, fullHeight));
             rightWorldBounds.transform.position = new Vector3(fullWidth / 2f, 0, 0);
             rightWorldBounds.SetSize(new Vector2(fullWidth, fullHeight));
-        }
-        [ClientRpc]
-        private void RpcToggleLoading(bool show, string msg)
-        {
-            if (isServer) return;
-            if (show)
-                UIManager.ShowLoading(msg);
-            else
-                UIManager.HideLoading();
         }
         [Server]
         private void ClearServerLevel()

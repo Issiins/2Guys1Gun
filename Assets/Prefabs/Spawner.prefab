@@ -162,6 +162,7 @@ MonoBehaviour:
   spawnRate: 1
   numOfEnemies: 2
   initialDelay: 3
+  spawnerEditorUI: {fileID: 2540874137420067041, guid: 6f17ba45a5de86c4b9d03b9967a249d1, type: 3}
 --- !u!114 &5583863403568418703
 MonoBehaviour:
   m_ObjectHideFlags: 0

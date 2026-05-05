@@ -1,9 +1,12 @@
 ﻿using System.Collections.Generic;
+using BaseScripts;
 using Entity;
 using Entity.Enemy;
 using Game;
 using LevelEditor.IO;
 using LevelEditor.IO.Data;
+using LevelEditor.IO.UI;
+using LevelEditor.StateMachine.States;
 using LevelEditor.Tiles;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -17,12 +20,15 @@ namespace LevelEditor
         [SerializeField] private GroundTile[] tiles;
         [SerializeField] private GameObject[] prefabs;
         [SerializeField] private BaseEnemy[] enemies;
+        [SerializeField] private BaseWeapon[] weapons;
         [SerializeField] private EditorInputHandler input;
         [SerializeField] private WorldBounds worldBounds;
         [SerializeField] private GameObject middleWallPrefab;
         [Header("Visual Feedback")]
         [SerializeField] private EditorCursor editorCursor;
         [SerializeField] private PlainMessage plainMessage;
+        [SerializeField] private SpawnerEditorUI spawnerEditorUI;
+        [SerializeField] private  ChestEditorUI chestEditorUI;
         private readonly List<GameObject> _placedPrefabs = new();
         private int _selectedIndex = -1;
         private bool _isTileMode = true;
@@ -30,7 +36,13 @@ namespace LevelEditor
         private Camera _camera;
         private LevelSaveLoad _levelSaveLoad;
         public bool HasSelection => _selectedIndex >= 0;
-        public BaseEnemy[] GetEnemies() => enemies;
+        public EditorContext GetContext() => new()
+        {
+            Enemies = enemies,
+            Weapons = weapons,
+            SpawnerEditorUI = spawnerEditorUI,
+            ChestEditorUI = chestEditorUI
+        };
         private void Awake()
         {
             _camera = Camera.main;
@@ -41,7 +53,7 @@ namespace LevelEditor
         private void Start()
         {
             _levelSaveLoad = GetComponent<LevelSaveLoad>();
-            _levelSaveLoad.InitSaveLoad(tilemap, tiles, prefabs, _placedPrefabs, enemies);
+            _levelSaveLoad.InitSaveLoad(tilemap, tiles, prefabs, _placedPrefabs, enemies, weapons, GetContext());
             if (tiles.Length > 0)
                 _selectedTile = tiles[0];
         }
@@ -116,6 +128,8 @@ namespace LevelEditor
         {
             if (_selectedIndex < 0 || _selectedIndex >= prefabs.Length) return;
             GameObject instance = Instantiate(prefabs[_selectedIndex], worldPos, Quaternion.identity);
+            if (instance.TryGetComponent<IEditorObject>(out var editorObject))
+                editorObject.Init(GetContext());
             _placedPrefabs.Add(instance);
         }
         private void RemovePrefab(Vector3 worldPos)
@@ -183,16 +197,15 @@ namespace LevelEditor
             GameObject wall = Instantiate(middleWallPrefab, Vector3.zero, Quaternion.identity);
             wall.transform.localScale = new Vector3(wall.transform.localScale.x, LevelSettings.Height, 1);
         }
-        public bool TryGetClickedSpawner(out Spawner spawner)
+        public bool TryGetClickedEditorObject(out IEditorObject editorObject)
         {
-            spawner = null;
-            if (!input.AddTile && !input.RemoveTile) 
-                return false;
+            editorObject = null;
+            if (!input.AddTile && !input.RemoveTile) return false;
             Vector2 mouseWorldPos = Camera.main.ScreenToWorldPoint(input.MousePosition);
-            RaycastHit2D hit = Physics2D.Raycast(mouseWorldPos, Vector2.zero, Mathf.Infinity, LayerMask.GetMask("Spawner")); 
+            RaycastHit2D hit = Physics2D.Raycast(mouseWorldPos, Vector2.zero, Mathf.Infinity, LayerMask.GetMask("Interatable"));
             if (hit.collider == null) return false;
-            spawner = hit.collider.GetComponentInParent<Spawner>();
-            return spawner;
+            editorObject = hit.collider.GetComponentInParent<IEditorObject>();
+            return editorObject != null;
         }
         public void DisableInputs() => input.DisableInputs();
         public void EnableInputs() => input.EnableInputs();

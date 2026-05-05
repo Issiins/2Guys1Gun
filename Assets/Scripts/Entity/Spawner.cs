@@ -1,21 +1,26 @@
 ﻿using System.Collections;
 using BaseScripts;
 using Entity.Enemy;
+using LevelEditor.IO.Data;
+using LevelEditor.IO.UI;
+using LevelEditor.StateMachine.States;
 using Mirror;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
 namespace Entity
 {
-    public class Spawner : BaseEntity
+    public class Spawner : BaseEntity, IEditorObject
     {
         [SerializeField] private float spawnRate = 1f;
         [Range(1, 15)]
         [SerializeField] private int numOfEnemies;
         [SerializeField] private float initialDelay = 3f;
+        private SpawnerEditorUI _spawnerEditorUI;
         private Coroutine _spawnCoroutine;
         private BaseEnemy _cachedEnemy;
-        
+        private IEditorObject _editorObjectImplementation;
+
         public void SetSpawnrate(float rate) => spawnRate = Mathf.Max(0.1f, rate);
         public void SetNumOfEnemies(int count) => numOfEnemies = Mathf.Clamp(count, 1, 20);
         public void SetInitialDelay(float delay) => initialDelay = Mathf.Max(0f, delay);
@@ -67,5 +72,10 @@ namespace Entity
             _spawnCoroutine = null;
         }
         private void OnDisable() => StopSpawning();
+
+        public ObjectUI GetUI() => _spawnerEditorUI;
+        public void Init(EditorContext context) => _spawnerEditorUI = context.SpawnerEditorUI;
+        public void OnSelected(EditorContext context) => _spawnerEditorUI.ShowForSpawner(this, context.Enemies);
+        
     }
 }

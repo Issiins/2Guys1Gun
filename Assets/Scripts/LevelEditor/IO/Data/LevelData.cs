@@ -12,5 +12,6 @@ namespace LevelEditor.IO
         public List<SpawnerData> spawners = new();
         public List<GoalData> goals = new();
         public WorldBorderData worldBounds = new();
+        public List<ChestData> chests = new();
     }
 }

@@ -2,7 +2,9 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
+using BaseScripts;
 using Entity;
 using Entity.Enemy;
 using Game.Level;
@@ -11,6 +13,7 @@ using LevelEditor.IO.Data;
 using LevelEditor.Tiles;
 using UnityEngine;
 using UnityEngine.Tilemaps;
+using UnityEngine.UI;
 using TileData = LevelEditor.IO.Data.TileData;
 
 namespace LevelEditor.IO
@@ -23,9 +26,10 @@ namespace LevelEditor.IO
         private LevelBuilder _levelBuilder;
         private LevelData _originalState;
         private string _savePath;
-
+        private Toggle _goalToggle;
         private void Awake()
         {
+            _goalToggle = FindFirstObjectByType<Toggle>();
             _editorController = GetComponent<EditorController>();
             StartCoroutine(CheckForAutoLoad());
         }
@@ -37,7 +41,7 @@ namespace LevelEditor.IO
             foreach (LevelObject levelObject in levelObjects)
             {
                 if (levelObject is null) continue;
-                if(levelObject.gameObject.GetComponent<Spawner>()) continue;
+                if(levelObject.gameObject.layer == LayerMask.NameToLayer("Interatable")) continue;
                 GameObject instance = levelObject.gameObject;
                 Transform t = instance.transform;
                 levelData.prefabs.Add(new PrefabData
@@ -107,10 +111,27 @@ namespace LevelEditor.IO
             SaveSpawners(levelData);
             SaveWorldBorder(levelData);
             SaveGoals(levelData, killAllActive);
+            SaveChests(levelData);
             string json = JsonUtility.ToJson(levelData, false);
             _savePath = PathBuilder(savePath);
             Debug.Log($"Saved to: {_savePath}");
             File.WriteAllText(_savePath, json);
+        }
+        private void SaveChests(LevelData levelData)
+        {
+            foreach (Chest chest in FindObjectsByType<Chest>(FindObjectsSortMode.None))
+            {
+                if (chest == null) continue;
+                Transform t = chest.transform;
+                BaseWeapon weapon = chest.GetWeaponPrefab();
+                levelData.chests.Add(new ChestData
+                {
+                    prefabName = chest.gameObject.name.Replace("(Clone)", "").Trim(),
+                    x = t.position.x, y = t.position.y, z = t.position.z,
+                    rotX = t.rotation.x, rotY = t.rotation.y, rotZ = t.rotation.z, rotW = t.rotation.w,
+                    weaponPrefabName = weapon != null ? weapon.name : ""
+                });
+            }
         }
         #endregion
         #region level restoration
@@ -120,6 +141,8 @@ namespace LevelEditor.IO
             SaveTiles(_originalState);
             SavePrefabs(_originalState);
             SaveSpawners(_originalState);
+            SaveGoals(_originalState, _goalToggle.isOn);
+            SaveChests(_originalState);
         }
         
         public void RestoreOriginalState()
@@ -172,9 +195,11 @@ namespace LevelEditor.IO
             _levelBuilder.PlaceTiles(levelData.tiles);
             _levelBuilder.BuildPrefabs(levelData.prefabs);
             _levelBuilder.BuildSpawners(levelData.spawners);
+            _levelBuilder.BuildChests(levelData.chests);
             var managerObj = FindFirstObjectByType<LevelGoalManager>()?.gameObject;
             if(managerObj != null)
                 _levelBuilder.BuildGoals(levelData.goals);
+            _goalToggle.isOn = levelData.goals.Any(goal => goal.goalType == GoalType.KillAllEnemies);
         }
         private void DestroyAllLevelObjects()
         {
@@ -182,11 +207,12 @@ namespace LevelEditor.IO
                 Destroy(obj.gameObject);
             _loadingPrefabs?.Clear();
         }
-        public void InitSaveLoad(Tilemap tilemap, GroundTile[] tiles, GameObject[] prefabs, List<GameObject> placedPrefabs, BaseEnemy[] enemies)
+        public void InitSaveLoad(Tilemap tilemap, GroundTile[] tiles, GameObject[] prefabs, List<GameObject> 
+            placedPrefabs, BaseEnemy[] enemies, BaseWeapon[] weapons, EditorContext context)
         {
             this._tilemap = tilemap;
             _loadingPrefabs = placedPrefabs;
-            _levelBuilder = new LevelBuilder(tilemap, tiles, prefabs, enemies);
+            _levelBuilder = new LevelBuilder(tilemap, tiles, prefabs, enemies, weapons, context);
         }
         private IEnumerator CheckForAutoLoad()
         {

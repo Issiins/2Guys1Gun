@@ -1,13 +1,10 @@
 ﻿using System.Collections;
-using System.Dynamic;
 using BaseScripts;
-using Entity;
-using Entity.Enemy;
 using Game;
+using LevelEditor.StateMachine.States;
 using Mirror;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 
 namespace LevelEditor.StateMachine.States
 {
@@ -23,6 +20,7 @@ namespace LevelEditor.StateMachine.States
             _controller = controller;
             _ui = ui;
         }
+
         public override void EnterState()
         {
             UIManager.HideLoading();
@@ -38,30 +36,29 @@ namespace LevelEditor.StateMachine.States
 
         public override void UpdateState()
         {
-            if (_controller.TryGetClickedSpawner(out Spawner clickedSpawner))
+            if (_controller.TryGetClickedEditorObject(out IEditorObject clickedObject))
             {
-                _machine.QueueNextState(_machine.SpawnerEditState);
-                _machine.SpawnerEditState.StartEditingSpawner(clickedSpawner);
+                Debug.Log($"[IdleState] Clicked object:{clickedObject.GetType().Name}");
+                _machine.ObjectUIEditState.SetUI(clickedObject.GetUI());
+                clickedObject.OnSelected(_controller.GetContext());
+                _machine.QueueNextState(_machine.ObjectUIEditState);
                 return;
             }
             if (_controller.HasSelection)
                 _machine.QueueNextState(_machine.BuildState);
-            
+
             if (Keyboard.current[Key.F5].wasPressedThisFrame)
             {
-                if (!_controller.CanTest())
-                {
-                    return;
-                }
+                if (!_controller.CanTest()) return;
                 _machine.QueueNextState(_machine.TestState);
             }
             if (Keyboard.current[Key.Escape].wasPressedThisFrame)
             {
                 UIManager.ShowLoading("Exiting level editor...");
-                _machine.StartCoroutine(LoadScnee());
+                _machine.StartCoroutine(LoadScene());
             }
         }
-        private IEnumerator LoadScnee()
+        private IEnumerator LoadScene()
         {
             yield return new WaitForSeconds(0.5f);
             NetworkManagerUtils.StopAndLoadScene("MainMenu");
