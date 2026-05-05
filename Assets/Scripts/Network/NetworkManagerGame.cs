@@ -29,6 +29,7 @@ namespace Network
     private List<GameObject> _players = new();
     private string _pendingLevelName;
     private int _currentCampaignIndex = 0;
+    private bool _isCampaign;
     #endregion
 
     #region public properties
@@ -190,6 +191,7 @@ namespace Network
     #region game flow
     public void TryStartGame(bool isCampaign, string levelName = null)
     {
+        _isCampaign = isCampaign;
         StartCoroutine(WaitForReadyThenStart(isCampaign, levelName));
     }
     private IEnumerator WaitForReadyThenStart(bool isCampaign, string levelName)
@@ -236,9 +238,9 @@ namespace Network
     {
         if (!NetworkServer.active) return;
         _currentCampaignIndex++;
-        if (_currentCampaignIndex >= campaignLevelOrder.Count)
+        if (_currentCampaignIndex >= campaignLevelOrder.Count || !_isCampaign)
         {
-            ServerChangeScene(RoomScene);
+            VictoryScreenManager.Instance.ShowVictory();
             return;
         }
         string nextLevel = campaignLevelOrder[_currentCampaignIndex];

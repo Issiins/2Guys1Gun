@@ -11,5 +11,15 @@ namespace PlayerScripts.HUD
         {
             return xPos < 0 ? leftHUD : rightHUD;
         }
+        public void HideHUD()
+        {
+            leftHUD.gameObject.SetActive(false);
+            rightHUD.gameObject.SetActive(false);
+        }
+        public void ShowHUD()
+        {
+            leftHUD.gameObject.SetActive(true);
+            rightHUD.gameObject.SetActive(true);
+        }
     }
 }

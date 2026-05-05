@@ -29,10 +29,5 @@ namespace Network
             Physics2D.simulationMode = SimulationMode2D.FixedUpdate;
             GetComponent<NetworkStartGame>()?.OnGameplaySceneLoaded();
         }
-        public void HideSpawnPointsSprites()
-        {
-            _leftSideStartPosition.GetComponent<SpriteRenderer>().enabled = false;
-            _rightSideStartPosition.GetComponent<SpriteRenderer>().enabled = false;
-        }
     }
 }
