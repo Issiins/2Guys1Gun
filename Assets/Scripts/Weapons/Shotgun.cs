@@ -11,37 +11,29 @@ namespace Weapons
         [Server]
         protected override void Shoot()
         {
-            if (TryReload())
-            {
-                return;
-            }
+            if (TryReload()) return;
             BulletCount -= 3;
-            RpcShowBulletEffect();
-            Vector3 offset = new Vector3(0F, -bulletGap, 0F);
-            for (var i = 0; i < 3; i++)
+            float[] angles = { -bulletGap*100, 0f, bulletGap*100 };
+            var starts = new Vector3[3];
+            var ends = new Vector3[3];
+            for (int i = 0; i < angles.Length; i++)
             {
-                var shootingDirection = Direction.x * shootingPosition.right;
-                var hit = Physics2D.Raycast(shootingPosition.position, shootingDirection + offset, bulletRange,
-                    LayerMask.GetMask("Enemy"));
-                offset.y += bulletGap; 
+                var baseDir = Direction.x * shootingPosition.right;
+                var dir = Quaternion.Euler(0, 0, angles[i] * Direction.x) * baseDir;
+                Vector3 start = shootingPosition.position;
+                starts[i] = start;
+                var hit = Physics2D.Raycast(start, dir, bulletRange, LayerMask.GetMask("Enemy"));
+                ends[i] = hit ? (Vector3)hit.point : start + (Vector3)((Vector2)dir * bulletRange);
                 if (!hit) continue;
+                ShotObject = hit.collider.GetComponent<BaseEntity>();
                 ShotObject?.TakeDamageFromSource(Owner.GetComponent<NetworkIdentity>());
             }
-            
+            RpcShowBulletEffect(starts, ends);
         }
-        [Client]
-        protected override void LinePrediction()
+        protected override void LinePrediction(Vector3[] starts, Vector3[] ends)
         {
-            Vector3 start = shootingPosition.position;
-            Vector3 dir = Direction.x * shootingPosition.right;
-            
-            for (int i = 0; i < 3; i++)
-            {
-                Vector3 pelletDir = dir + new Vector3(0, -bulletGap + i * bulletGap, 0);
-                Vector2 end = (Vector2)start + (Vector2)pelletDir * bulletRange;
-
-                PlayBulletEffect(start, end);
-            }
+            for (int i = 0; i < starts.Length; i++)
+                PlayBulletEffect(starts[i], ends[i]);
         }
     }
 }

@@ -35,11 +35,13 @@ namespace LevelEditor.GameLoading
         private LevelGoalManager _goalManager;
         public static System.Action OnClientLevelLoaded;
         public static System.Action<GameplayLevelLoader> OnLoaderReady;
+        private PlainMessage _messageObject;
 
         private void Awake()
         {
             _levelBuilder = new LevelBuilder(_tilemap, _availableTiles, _availablePrefabs, _availableEnemies, _availableWeapons);
             _goalManager = FindFirstObjectByType<LevelGoalManager>();
+            var _messageObject = FindFirstObjectByType<PlainMessage>(FindObjectsInactive.Include);
         }
 
         private void Start()
@@ -56,8 +58,20 @@ namespace LevelEditor.GameLoading
             string levelPath = Path.Combine(Application.dataPath, "Levels", levelName + ".json");
             if (!File.Exists(levelPath)) return;
             string json = File.ReadAllText(levelPath);
+            LevelData levelData;
+            try {
+                levelData = JsonUtility.FromJson<LevelData>(json);
+                if (levelData == null) {
+                    _messageObject.Show("[Error] Level file is corrupted");
+                    return;
+                }
+            }
+            catch
+            {
+                _messageObject.Show("[Error] Level file is corrupted");
+                return;
+            }
             _levelJson = json;
-            LevelData levelData = JsonUtility.FromJson<LevelData>(json);
             BuildLevelServer(levelData);
             RpcBuildLevelClient(json);
         }
@@ -147,9 +161,8 @@ namespace LevelEditor.GameLoading
         [ClientRpc]
         private void RpcShowGoals(string message)
         {
-            var messageObj = FindFirstObjectByType<PlainMessage>(FindObjectsInactive.Include);
-            if (messageObj == null) return;
-            messageObj.Show(message);
+            if (_messageObject == null) return;
+            _messageObject.Show(message);
         }
         private void BuildLevelClient(LevelData levelData)
         {

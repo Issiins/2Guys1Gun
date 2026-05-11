@@ -1,10 +1,12 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using BaseScripts;
 using Edgegap;
 using Game;
 using LevelEditor.GameLoading;
 using Mirror;
+using Newtonsoft.Json;
 using PlayerScripts;
 using TMPro;
 using UnityEngine;
@@ -63,6 +65,14 @@ namespace Network
         _sessionId = data.session_id;
         StartHost();
     }
+    public override void OnApplicationQuit()
+    {
+        base.OnApplicationQuit();
+        if (!string.IsNullOrEmpty(_sessionId))
+        {
+            _ = EdgegapRelayService.DeleteSessionAsync(_sessionId);
+        }
+    }
     public async void StartEdgegapClient(string roomCode)
     {
         var messagePopup = FindFirstObjectByType<Message>(FindObjectsInactive.Include);
@@ -70,10 +80,10 @@ namespace Network
         {
             EdgegapRelayService.Initialize(_relayProfileToken);
             ApiResponse data = await EdgegapRelayService.JoinSessionAsync(roomCode);
-            if (data == null || data.relay == null)
+            if (data?.relay == null)
             {
                 UIManager.HideLoading();
-                messagePopup?.Show("Session ID doesn't exist");
+                messagePopup?.Show("Session doesn't exist");
                 return;
             }
             if (transport is not EdgegapKcpTransport edgegapTransport)
@@ -97,6 +107,7 @@ namespace Network
                 UIManager.HideLoading();
                 return;
             }
+            
             StartClient();
         }
         catch (System.Exception e)

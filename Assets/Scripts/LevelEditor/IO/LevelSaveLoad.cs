@@ -7,6 +7,7 @@ using System.Text;
 using BaseScripts;
 using Entity;
 using Entity.Enemy;
+using Game;
 using Game.Level;
 using JetBrains.Annotations;
 using LevelEditor.IO.Data;
@@ -27,11 +28,13 @@ namespace LevelEditor.IO
         private LevelData _originalState;
         private string _savePath;
         private Toggle _goalToggle;
+        private PlainMessage _messageObj;
         private void Awake()
         {
             _goalToggle = FindFirstObjectByType<Toggle>();
             _editorController = GetComponent<EditorController>();
             StartCoroutine(CheckForAutoLoad());
+            _messageObj = FindFirstObjectByType<PlainMessage>();
         }
         # region save methods        
         private void SavePrefabs(LevelData levelData)
@@ -170,6 +173,18 @@ namespace LevelEditor.IO
                 return;
             string json = File.ReadAllText(loadPath);
             LevelData levelData = JsonUtility.FromJson<LevelData>(json);
+            try {
+                levelData = JsonUtility.FromJson<LevelData>(json);
+                if (levelData == null) {
+                    _messageObj.Show("[Error] Level file is corrupted");
+                    return;
+                }
+            }
+            catch
+            {
+                _messageObj.Show("[Error] Level file is corrupted");
+                return;
+            }
             ApplyLevelData(levelData);
             LoadWorldBounds(levelData);
             

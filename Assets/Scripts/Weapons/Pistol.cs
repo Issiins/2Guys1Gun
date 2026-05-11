@@ -1,5 +1,4 @@
-﻿using System;
-using BaseScripts;
+﻿using BaseScripts;
 using Mirror;
 using UnityEngine;
 
@@ -11,25 +10,20 @@ namespace Weapons
         [Server]
         protected override void Shoot()
         {
-            if (TryReload())
-            {
-                return;
-            }
-            var shootingDirection = Direction.x * shootingPosition.right;
-            var hit = Physics2D.Raycast(shootingPosition.position, shootingDirection, bulletRange, LayerMask.GetMask("Enemy"));
-            RpcShowBulletEffect();
+            if (TryReload()) return;
+            var dir = Direction.x * shootingPosition.right;
+            Vector3 start = shootingPosition.position;
+            var hit = Physics2D.Raycast(start, dir, bulletRange, LayerMask.GetMask("Enemy", "Ground"));
+            Vector3 end = hit ? (Vector3)hit.point : start + (Vector3)((Vector2)dir * bulletRange);
+            RpcShowBulletEffect(new[] { start }, new[] { end });
             BulletCount--;
             if (!hit) return;
             ShotObject = hit.collider.GetComponent<BaseEntity>();
-            // Tell the entity it was hit by this weapon
             ShotObject?.TakeDamageFromSource(Owner.GetComponent<NetworkIdentity>());
         }
-        protected override void LinePrediction()
+        protected override void LinePrediction(Vector3[] starts, Vector3[] ends)
         {
-            Vector3 start = shootingPosition.position;
-            Vector3 dir = Direction.x * shootingPosition.right;
-            Vector2 end = (Vector2)start + (Vector2)dir * bulletRange;
-            PlayBulletEffect(start, end);
+            PlayBulletEffect(starts[0], ends[0]);
         }
     }
 }

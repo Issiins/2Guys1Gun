@@ -146,6 +146,8 @@ namespace Network
             {
                 var netIdentity = player.GetComponent<NetworkIdentity>();
                 var conn = netIdentity.connectionToClient;
+                var weapon = player.GetComponentInChildren<BaseWeapon>();
+                weapon?.ResetAmmo();
                 if (conn == null) continue;
                 if (!_playerSpawnIndex.TryGetValue(conn, out var index)) continue;
                 var rb = player.GetComponent<Rigidbody2D>();

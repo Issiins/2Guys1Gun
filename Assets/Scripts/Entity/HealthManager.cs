@@ -13,11 +13,14 @@ namespace Entity
         [SerializeField] private float shieldAmount;
         [SyncVar, SerializeField] private bool isInvincible;
         [SerializeField] private float iFrameDuration = 0.5f;
+        [SerializeField] private AudioClip damagedSound; 
+        private AudioSource _audioSource;
         private PlayerHUD _playerHUD;
         public event Action OnDeath;
         private void Awake()
         {
             health = maxHealth;
+            _audioSource = GetComponent<AudioSource>();
         }
         public override void OnStartServer()
         {
@@ -36,7 +39,11 @@ namespace Entity
                 if (shieldAmount <= 0)
                     GetComponent<Shield>()?.OnShieldBroken();
             }
-            health -= damage;
+            if (damage > 0)
+            {
+                RpcPlaySound();
+                health -= damage;
+            }
             if (health <= 0)
             {
                 Kill();
@@ -46,6 +53,14 @@ namespace Entity
                 SetInvincible(iFrameDuration);
             }
         }
+
+        [ClientRpc]
+        private void RpcPlaySound()
+        {
+            if(damagedSound == null) return;
+            _audioSource.PlayOneShot(damagedSound, 0.2f);
+        }
+        [Server]
         public void Heal(float amount) 
         { 
             health = Mathf.Min(maxHealth, health + amount); 

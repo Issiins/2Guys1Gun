@@ -22,13 +22,11 @@ namespace BaseScripts
         public float WindupTime => windupTime;
         public string AttackName => attackName;
         public GameObject Owner { get; set; }
-        protected NetworkIdentity GetOwnerIdentity()
-        {
+        protected NetworkIdentity GetOwnerIdentity() {
             if (Owner == null) return null;
             return Owner.GetComponent<NetworkIdentity>();
         }
         public abstract void PerformAttack(Transform attacker, LayerMask targetLayerMask);
         public abstract bool CanAttack(Transform attackerPos, Transform targetPos);
-        
     }
 }

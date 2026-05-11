@@ -29,6 +29,9 @@ namespace BaseScripts
         [SerializeField] protected float damageReductionDistance;
         [SerializeField] protected int fireRate;
         [SerializeField] protected GameObject bulletEffectPrefab;
+        [SerializeField] private AudioClip reloadSound;
+        [SerializeField] private AudioClip shootingSound;
+        private AudioSource _audioSource;
         protected PlayerHUD _playerHUD;
         private float _nextFireTime;
         private Transform _playerObjectTransform;
@@ -46,10 +49,11 @@ namespace BaseScripts
             HandleShootingInput(_input.AttackPressed, _input.AttackHeld);
         }
         protected abstract void Shoot();
-        protected abstract void LinePrediction();
+        protected abstract void LinePrediction(Vector3[] start, Vector3[] end);
         private IEnumerator Reload()
         {
-            _isReloading = true; 
+            _isReloading = true;
+            RpcPlayReloadSound();
             yield return new WaitForSeconds(2.0f); 
             BulletCount = magazineSize;
             _isReloading = false;
@@ -70,9 +74,16 @@ namespace BaseScripts
             damageReductionDistance = stats.DamageReductionDistance;
             fireRate = stats.FireRate;
             BulletCount = magazineSize;
+            _audioSource = GetComponent<AudioSource>();
         }
-        private void OnDisable(){
-            
+        private void OnEnable()
+        {
+            if (HUDManager.Instance == null) return;
+            PlayerHUD targetHUD = HUDManager.Instance.GetHUDByPosition(transform.position.x);
+            SetHUD(targetHUD);
+        }
+        private void OnDisable()
+        {
             if(_playerHUD is null) return;
             _playerHUD.SetAmmoVisible(false);
             _playerHUD = null;
@@ -84,7 +95,10 @@ namespace BaseScripts
         }
         private void HandleShootingInput(bool inputPressed, bool inputHeld)
         {
-            CmdHandleShootingInput(inputPressed, inputHeld);
+            if (inputPressed || inputHeld) // safety so command would not be sent every frame 
+            {
+                CmdHandleShootingInput(inputPressed, inputHeld);
+            } 
         }
         [Command]
         private void CmdHandleShootingInput(bool inputPressed, bool inputHeld)
@@ -95,10 +109,14 @@ namespace BaseScripts
             var scaleX = transform.parent.parent.localScale.x;
             Direction = new Vector3(scaleX, 0f, 0f);
             Shoot();
-
+            RpcPlayShootingSound();
             if (IsAutomatic())
                 _nextFireTime = Time.time + 1f / fireRate;
         }
+        [ClientRpc]
+        private void RpcPlayShootingSound() => _audioSource.PlayOneShot(shootingSound, 0.6f);
+        [ClientRpc]
+        private void RpcPlayReloadSound() => _audioSource.PlayOneShot(reloadSound, 0.5f);
         protected bool TryReload()
         {
             if (BulletCount != 0) return false;
@@ -161,11 +179,12 @@ namespace BaseScripts
             transform.SetParent(slot.transform);
             transform.localPosition = Vector3.zero;
             transform.localRotation = Quaternion.identity;
+            FlipWeapon();
         }
         [ClientRpc]
-        protected void RpcShowBulletEffect()
+        protected void RpcShowBulletEffect(Vector3[] start, Vector3[] end)
         {
-            LinePrediction();
+            LinePrediction(start, end);
         }
         protected void PlayBulletEffect(Vector3 start, Vector3 end)
         {
@@ -179,7 +198,8 @@ namespace BaseScripts
             if(_playerHUD is null) return;
             RefreshAmmoUI(newVal);
         }
-
+        [Server]
+        public void ResetAmmo() => BulletCount = magazineSize;
         public void RefreshAmmoUI(int currentAmmo) => _playerHUD?.UpdateAmmo(currentAmmo, magazineSize);
         public void SetHUD(PlayerHUD hud)
         { 

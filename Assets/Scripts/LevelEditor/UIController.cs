@@ -18,6 +18,7 @@ namespace LevelEditor
         [SerializeField] private Button saveButton;
         [SerializeField] private Button loadButton;
         [SerializeField] private Toggle killAllToggle;
+        [SerializeField] private GameObject helpPanel;
         [Header("Save/Load Windows")]
         [SerializeField] private GameObject saveWindowUI;
         [SerializeField] private GameObject loadWindowUI;
@@ -113,5 +114,6 @@ namespace LevelEditor
             ExitWindowMode();
         }
         public void SetActivePanel(bool active) => bottomPanel.SetActive(active);
+        public void OnClickHelpPanelButton() => helpPanel.SetActive(!helpPanel.activeSelf);
     }
 }

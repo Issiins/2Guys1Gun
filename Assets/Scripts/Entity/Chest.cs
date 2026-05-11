@@ -14,7 +14,12 @@ namespace Entity
         [SerializeField] private float interactRange = 1.5f;
         [SyncVar] private bool _isOpened;
         [SerializeField ]private BaseWeapon _weaponPrefab;
-
+        [SerializeField] private AudioClip _openSound;
+        private AudioSource _audioSource;
+        private void Awake()
+        {
+            _audioSource = GetComponent<AudioSource>();
+        }
         public void SetWeaponPrefab(BaseWeapon weapon) => _weaponPrefab = weapon;
         public BaseWeapon GetWeaponPrefab() => _weaponPrefab;
         public ObjectUI GetUI() => chestEditorUI;
@@ -30,10 +35,10 @@ namespace Entity
             if (_isOpened || _weaponPrefab == null) return;
             if (Vector2.Distance(transform.position, playerIdentity.transform.position) > interactRange) return;
             _isOpened = true;
-            GiveWeaponToPlayer(playerIdentity);
             RpcPlayOpenAnimation();
+            GiveWeaponToPlayer(playerIdentity);
         }
-
+        
         [Server]
         private void GiveWeaponToPlayer(NetworkIdentity playerIdentity)
         {
@@ -45,8 +50,16 @@ namespace Entity
             var weapon = Instantiate(_weaponPrefab, slot.transform.position, Quaternion.identity);
             NetworkServer.Spawn(weapon.gameObject, playerIdentity.connectionToClient);
             weapon.ServerSetOwner(playerIdentity, playerIdentity.GetComponentInChildren<InputHandler>());
+            Invoke(nameof(DestroyPending), 1f);
         }
+        [Server]
+        private void DestroyPending()=>NetworkServer.Destroy(gameObject);
+
         [ClientRpc]
-        private void RpcPlayOpenAnimation() { }
+        private void RpcPlayOpenAnimation()
+        {
+            
+            _audioSource.PlayOneShot(_openSound, 0.2f);
+        }
     }
 }

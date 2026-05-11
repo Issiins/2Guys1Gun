@@ -68,7 +68,8 @@ namespace PlayerScripts
         private void CmdInteract()
         {
             Collider2D hit = Physics2D.OverlapCircle(transform.position, interactRadius, interactionLayer);
-            if (hit != null && hit.TryGetComponent(out Chest chest))
+            var waepon = GetComponentInChildren<BaseWeapon>();
+            if (hit != null && hit.TryGetComponent(out Chest chest) && waepon != null)
             {
                 chest.Open(netIdentity);
             }
@@ -103,6 +104,8 @@ namespace PlayerScripts
             SpriteRenderer.enabled = false;
             GetComponent<Collider2D>().enabled = false;
             DisableInputs();
+            GetComponentInChildren<BaseWeapon>()?.gameObject.SetActive(false);
+            
         }
         public void DisableInputs() => _inputHandler.DisableInput();
 
@@ -114,8 +117,8 @@ namespace PlayerScripts
             SpriteRenderer.enabled = true;
             Rigidbody.linearVelocity = Vector2.zero;
             GetComponent<Collider2D>().enabled = true;
+            GetComponentInChildren<BaseWeapon>(true)?.gameObject.SetActive(true);
             EnableInputs();
-            GetHealthManager().Heal(_healthManager.GetMaxHealth());
         }
         public override void OnStartClient()
         {

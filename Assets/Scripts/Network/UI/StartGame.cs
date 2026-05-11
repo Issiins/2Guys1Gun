@@ -46,7 +46,9 @@ namespace Network.UI
             _isCampaign = campaignToggle.isOn;
             levelDropdown.gameObject.SetActive(!_isCampaign);
         }
-        public void StartTheGame()
+        public void StartTheGame() => StartWithLevel(null);
+        public void StartTutorial() => StartWithLevel("TutorialLevel");
+        private void StartWithLevel(string overrideLevelName)
         {
             if (!NetworkServer.active) return;
             if (networkManager.roomSlots.Count < 2)
@@ -59,24 +61,23 @@ namespace Network.UI
                 errorPlainMessage.Show("[Warning] Not all players are ready");
                 return;
             }
-            
-            if (levelDropdown.options.Count == 0)
+            string levelName = overrideLevelName ?? levelDropdown.options[levelDropdown.value].text;
+            if (string.IsNullOrEmpty(levelName) || levelDropdown.options.Count == 0 && overrideLevelName == null)
             {
                 errorPlainMessage.Show("[Warning] No levels found in Levels folder");
                 return;
             }
-            string levelName = levelDropdown.options[levelDropdown.value].text;
             string levelPath = Path.Combine(Application.dataPath, "Levels", levelName + ".json");
             if (!File.Exists(levelPath))
             {
                 errorPlainMessage.Show("[Warning] Level doesn't exist in the Levels folder");
                 return;
             }
+
             gameObject.SetActive(false);
-            Debug.Log($"[StartTheGame] allPlayersReady:{networkManager.allPlayersReady} roomSlots:{networkManager.roomSlots.Count}");
             UIManager.ShowLoading("Loading level...");
             networkManager.NotifyClientsLoading();
-            if (_isCampaign)
+            if (_isCampaign && overrideLevelName == null)
             {
                 networkManager.TryStartGame(true);
                 return;

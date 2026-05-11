@@ -37,16 +37,19 @@ namespace LevelEditor
         #region cache methods
         private static void CacheTiles(Dictionary<string, GroundTile> catche ,GroundTile[] tiles)
         {
+            if(tiles == null) return;
             foreach (var tile in tiles)
                 catche.TryAdd(tile.tileID, tile);
         }
         private static void CachePrefabs(Dictionary<string, GameObject> catche , GameObject[] prefabs)
         {
+            if(prefabs == null) return;
             foreach (var prefab in prefabs)
                 catche.TryAdd(prefab.name, prefab);
         }
         private static void CacheEnemies(Dictionary<string, BaseEnemy> cache, BaseEnemy[] enemies)
         {
+            if (enemies == null) return;
             foreach (var enemy in enemies)
                 cache.TryAdd(enemy.name, enemy);
         }

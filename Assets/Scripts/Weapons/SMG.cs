@@ -1,8 +1,6 @@
-﻿using System;
-using BaseScripts;
+﻿using BaseScripts;
 using Mirror;
 using UnityEngine;
-using UnityEngine.PlayerLoop;
 
 namespace Weapons
 {
@@ -13,31 +11,23 @@ namespace Weapons
         [Server]
         protected override void Shoot()
         {
-            if (TryReload())
-            {
-                return;
-            }
+            if (TryReload()) return;
             BulletCount--;
-            float randomOffset = UnityEngine.Random.Range(-shootingRandomness, shootingRandomness);
-            var shootingDirection = Direction.x * shootingPosition.right;
-            shootingDirection.y = randomOffset;
-            
-            var hit = Physics2D.Raycast(shootingPosition.position, shootingDirection, bulletRange, LayerMask.GetMask("Enemy"));
-            RpcShowBulletEffect();
+            var baseDir = Direction.x * shootingPosition.right;
+            float randomAngle = Random.Range(-shootingRandomness * 90f, shootingRandomness * 90f);
+            var dir = Quaternion.Euler(0, 0, randomAngle * Direction.x) * baseDir;
+            Vector3 start = shootingPosition.position;
+            Vector3 end = start + (Vector3)((Vector2)dir * bulletRange);
+            var hit = Physics2D.Raycast(start, dir, bulletRange, LayerMask.GetMask("Enemy", "Ground"));
+            if (hit) end = hit.point;
+            RpcShowBulletEffect(new[] { start }, new[] { end });
             if (!hit) return;
             ShotObject = hit.collider.GetComponent<BaseEntity>();
             ShotObject?.TakeDamageFromSource(Owner.GetComponent<NetworkIdentity>());
         }
-        [ClientRpc]
-        protected override void LinePrediction()
+        protected override void LinePrediction(Vector3[] starts, Vector3[] ends)
         {
-            Vector3 start = shootingPosition.position;
-            Vector3 dir = Direction.x * shootingPosition.right;
-            dir.y += UnityEngine.Random.Range(-shootingRandomness, shootingRandomness);
-            Vector2 end = (Vector2)start + (Vector2)dir * bulletRange;
-            RaycastHit2D hit = Physics2D.Raycast(start, dir, bulletRange, LayerMask.GetMask("Enemy"));
-            if (hit) end = hit.point;
-            PlayBulletEffect(start, end);
+            PlayBulletEffect(starts[0], ends[0]);
         }
     }
 }

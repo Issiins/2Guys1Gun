@@ -12,6 +12,7 @@ namespace Game
         [SerializeField] protected Sprite[] frames;
         [SerializeField] protected float frameRate = 8f;
         [Header("General Settings")]
+        [SerializeField] protected bool isAlwaysOpen = false;
         [SerializeField] protected float displayTime = 3f;
         protected Image image;
         protected TMP_Text messageText;
@@ -21,6 +22,8 @@ namespace Game
             image = GetComponent<Image>();
             messageText = GetComponentInChildren<TMP_Text>();
             gameObject.SetActive(false);
+            if(isAlwaysOpen)
+                Show("This message will show up at the start of the level,\nit will display the level's goals");
         }
         public virtual void Show() => Show("");
         public virtual void Show(string message)
@@ -53,7 +56,7 @@ namespace Game
         protected virtual void AutoHide()
         {
             CancelInvoke(nameof(Hide));
-            if (displayTime > 0f)
+            if (displayTime > 0f && !isAlwaysOpen)
                 Invoke(nameof(Hide), displayTime);
         }
         public virtual void Hide()

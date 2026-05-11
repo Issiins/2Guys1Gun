@@ -5,7 +5,7 @@ namespace Network
 {
     public class AplicatationQuit : MonoBehaviour
     {
-        private void OnApplicationQuit()
+        public void OnApplicationQuit()
         {
             if (NetworkServer.active)
                 NetworkManager.singleton.StopHost();

@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 namespace Game
 {
-    public class DeathScreen : MonoBehaviour, IUIWindow
+    public class DeathScreen : MonoBehaviour, IVoteScreen
     {
         [SerializeField] private Button voteRestartButton;
         [SerializeField] private Button backToLobbyButton;

@@ -4,6 +4,7 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Threading.Tasks;
+using Game;
 using Network;
 using Newtonsoft.Json;
 using UnityEditor;
@@ -49,14 +50,30 @@ public static class EdgegapRelayService
         HttpResponseMessage response = await _httpClient.PostAsync($"{API_URL}/v1/relays/sessions", jsonContent);
 
         string responseContent = await response.Content.ReadAsStringAsync();
-        Debug.Log(responseContent);
         //Deserialize the response of the API
         var content = JsonConvert.DeserializeObject<ApiResponse>(responseContent);
 
         //Sends a loop to wait for a positive responce
         //The first answer of the API contain very few informations, but with the session_id that it gives us,
         //we can find our session and wait for it to be ready
-        await PollDataAsync(_httpClient, content, content.session_id);
+        try
+        {
+            await PollDataAsync(_httpClient, content, content.session_id);
+        }
+        catch (TimeoutException ex)
+        {
+            Debug.LogWarning("Session timed out: " + ex.Message);
+            try {
+                await DeleteSessionAsync(content.session_id);
+                Debug.Log("Session deleted successfully.");
+            }
+            catch (Exception deleteEx) {
+                Debug.LogWarning("Failed to delete session: " + deleteEx.Message);
+            }
+            UIManager.HideLoading();
+            UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
+            return null; // or throw if the caller needs to know
+        }
         //Reinitialize our content
         HttpResponseMessage newResponse =
             await _httpClient.GetAsync($"{API_URL}/v1/relays/sessions/" + content.session_id);
@@ -71,7 +88,7 @@ public static class EdgegapRelayService
         throw new InvalidOperationException($"Error: {response.RequestMessage} - {response.ReasonPhrase}"
                                             + "\nError: Couldn't found a session relay");
     }
-
+    
     private static async Task PollDataAsync(HttpClient client, ApiResponse content, string sessionId)
     {
         int attempts = 0;
@@ -82,8 +99,8 @@ public static class EdgegapRelayService
             attempts++;
             if (attempts > maxAttempts)
             {
-                Debug.LogError($"Session {sessionId} took too long to become ready.");
-                break; 
+                Debug.Log($"Session {sessionId} took too long to become ready.");
+                throw new TimeoutException($"Session {sessionId} took too long to become ready."); 
             }
             Debug.Log("Waiting for data to be ready...");
             await Task.Delay(3000); // Wait 3 seconds between each iteration
@@ -97,7 +114,7 @@ public static class EdgegapRelayService
         // The "ready" property is now true, output a message
         Debug.Log("Data is now ready!");
     }
-
+    
     public static async Task<ApiResponse> JoinSessionAsync(string sessionId)
     {
         _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("token", _relayProfileToken);
