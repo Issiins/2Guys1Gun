@@ -128,7 +128,7 @@ namespace LevelEditor.GameLoading
                 networkScene.OnSceneChanged();
             FindFirstObjectByType<NetworkStartGame>()?.OnServerLevelReady();
             string goalsStr = BuildGoalMessage();
-            RpcShowGoals(goalsStr);
+            yield return new WaitForSeconds(1f); RpcShowGoals(goalsStr);
         }
         private string BuildGoalMessage()
         {
