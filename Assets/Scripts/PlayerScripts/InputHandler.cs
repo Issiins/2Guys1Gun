@@ -22,6 +22,16 @@ namespace PlayerScripts
         void Update()
         {
             if (!isLocalPlayer) return;
+            if (_actionMap is not { enabled: true })
+            {
+                Move = Vector2.zero;
+                JumpPressed = false;
+                AttackPressed = false;
+                AttackHeld = false;
+                Transfer = false;
+                Interact = false;
+                return;
+            }
             Move = _moveAction.ReadValue<Vector2>();
             JumpPressed = _jumpAction.WasPressedThisFrame();
             AttackPressed = _attackAction.WasPressedThisFrame();
