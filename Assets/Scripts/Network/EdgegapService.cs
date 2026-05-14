@@ -118,8 +118,23 @@ public static class EdgegapRelayService
     public static async Task<ApiResponse> JoinSessionAsync(string sessionId)
     {
         _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("token", _relayProfileToken);
+
+        // Fetch this player's public IP and authorize them on the session
+        HttpResponseMessage ipRes = await _httpClient.GetAsync($"{API_URL}/v1/ip");
+        string ipContent = await ipRes.Content.ReadAsStringAsync();
+        var ipData = JsonConvert.DeserializeObject<PublicIP>(ipContent);
+
+        var body = new { session_id = sessionId, user_ip = ipData.public_ip };
+        var jsonContent = new StringContent(JsonConvert.SerializeObject(body), Encoding.UTF8, "application/json");
+        HttpResponseMessage authResponse = await _httpClient.PostAsync($"{API_URL}/v1/relays/sessions:authorize-user", jsonContent);
+        if (!authResponse.IsSuccessStatusCode)
+        {
+            string err = await authResponse.Content.ReadAsStringAsync();
+            throw new InvalidOperationException($"Failed to authorize user on session: {err}");
+        }
+
+        // GET the full session so session_users is populated with all users and their tokens
         HttpResponseMessage response = await _httpClient.GetAsync($"{API_URL}/v1/relays/sessions/" + sessionId);
-        //Catch bad session ID
         if (!response.IsSuccessStatusCode)
         {
             throw new InvalidOperationException($"Error: {response.RequestMessage} - {response.ReasonPhrase}");

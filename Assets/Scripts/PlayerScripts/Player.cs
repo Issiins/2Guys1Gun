@@ -13,7 +13,6 @@ namespace PlayerScripts
         private Vector3 _networkScale;
         [SyncVar(hook = nameof(OnSideChanged))]
         private int _playerSide = -1;
-        [SerializeField] private PlayerConstants constants;
         [SerializeField] private Grounded groundCheck;
         [SerializeField] private RuntimeAnimatorController leftAnimator;
         [SerializeField] private RuntimeAnimatorController rightAnimator;
@@ -24,7 +23,6 @@ namespace PlayerScripts
         public PlayerHUD assignedHUD;
         public RuntimeStats CurrentStats => currentStats;
         public MaxStats MaxStats => maxStats;
-        public PlayerConstants Constants => constants;
         public Grounded GroundCheck => groundCheck;
         private InputHandler _inputHandler;
         protected override void Awake()

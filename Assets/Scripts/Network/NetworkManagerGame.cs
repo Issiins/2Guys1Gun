@@ -91,7 +91,7 @@ namespace Network
                 UIManager.HideLoading();
                 return;
             }
-            if (data.session_users == null || data.session_users.Count < 2)
+            if (data.session_users == null)
             {
                 UIManager.HideLoading();
                 messagePopup?.Show("Session ID doesn't exist");
