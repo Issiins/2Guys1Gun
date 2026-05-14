@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using BaseScripts;
@@ -46,10 +47,28 @@ namespace Network
     private void OnEnable()
     {
         GameplayLevelLoader.OnLoaderReady += HandleLoaderReady;
+        Application.wantsToQuit += OnWantsToQuit;
     }
     private void OnDisable()
     {
         GameplayLevelLoader.OnLoaderReady -= HandleLoaderReady;
+        Application.wantsToQuit -= OnWantsToQuit;
+    }
+    private bool _isQuitting;
+    private bool OnWantsToQuit()
+    {
+        if (string.IsNullOrEmpty(_sessionId)) return true;
+        if (_isQuitting) return true;
+        _isQuitting = true;
+        DeleteSessionAndQuit();
+        return false;
+    }
+    private async void DeleteSessionAndQuit()
+    {
+        try { await EdgegapRelayService.DeleteSessionAsync(_sessionId); }
+        catch { }
+        _sessionId = null;
+        Application.Quit();
     }
     #endregion
 
@@ -57,7 +76,14 @@ namespace Network
     public async void StartEdgegapHost()
     {
         EdgegapRelayService.Initialize(_relayProfileToken);
-        ApiResponse data = await EdgegapRelayService.CreateSessionAsync(2);
+        ApiResponse data;
+        try { data = await EdgegapRelayService.CreateSessionAsync(2); }
+        catch (Exception e)
+        {
+            Debug.LogError("Failed to create relay session: " + e.Message);
+            UIManager.HideLoading();
+            return;
+        }
         if (data == null || !data.ready) return;
         if (transport is not EdgegapKcpTransport edgegapTransport) return;
         edgegapTransport.relayAddress = data.relay.ip;
@@ -71,10 +97,6 @@ namespace Network
     public override void OnApplicationQuit()
     {
         base.OnApplicationQuit();
-        if (!string.IsNullOrEmpty(_sessionId))
-        {
-            _ = EdgegapRelayService.DeleteSessionAsync(_sessionId);
-        }
     }
     public async void StartEdgegapClient(string roomCode)
     {
@@ -198,7 +220,10 @@ namespace Network
         _players.Clear();
         _playersWeaponTransfer.Clear();
         if (!string.IsNullOrEmpty(_sessionId))
+        {
             _ = EdgegapRelayService.DeleteSessionAsync(_sessionId);
+            _sessionId = null;
+        }
     }
     #endregion
 

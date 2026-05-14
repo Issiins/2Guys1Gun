@@ -81,12 +81,11 @@ public static class EdgegapRelayService
         var data = JsonConvert.DeserializeObject<ApiResponse>(newResponseContent);
 
         if (data.ready)
-        {
             return data;
-        }
-
+        
+        try { await DeleteSessionAsync(content.session_id); } catch { }
         throw new InvalidOperationException($"Error: {response.RequestMessage} - {response.ReasonPhrase}"
-                                            + "\nError: Couldn't found a session relay");
+                                            + "\nError: Couldn't find a session relay");
     }
     
     private static async Task PollDataAsync(HttpClient client, ApiResponse content, string sessionId)
@@ -132,8 +131,7 @@ public static class EdgegapRelayService
             string err = await authResponse.Content.ReadAsStringAsync();
             throw new InvalidOperationException($"Failed to authorize user on session: {err}");
         }
-
-        // GET the full session so session_users is populated with all users and their tokens
+        
         HttpResponseMessage response = await _httpClient.GetAsync($"{API_URL}/v1/relays/sessions/" + sessionId);
         if (!response.IsSuccessStatusCode)
         {
