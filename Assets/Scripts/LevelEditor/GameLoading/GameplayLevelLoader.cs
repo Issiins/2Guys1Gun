@@ -51,11 +51,13 @@ namespace LevelEditor.GameLoading
         }
 
         [Server]
-        public void LoadLevel(string levelName)
+        public void LoadLevel(string levelName, string subfolder = null)
         {
             if (_goalManager != null) _goalManager.ClearGoals();
             ClearServerLevel();
-            string levelPath = Path.Combine(Application.dataPath, "Levels", levelName + ".json");
+            string baseFolder = Path.Combine(Application.dataPath, "Levels");
+            string folder = string.IsNullOrEmpty(subfolder) ? baseFolder : Path.Combine(baseFolder, subfolder);
+            string levelPath = Path.Combine(folder, levelName + ".json");
             if (!File.Exists(levelPath)) return;
             string json = File.ReadAllText(levelPath);
             LevelData levelData;

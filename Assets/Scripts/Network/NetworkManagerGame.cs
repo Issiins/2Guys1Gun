@@ -32,11 +32,14 @@ namespace Network
     private string _pendingLevelName;
     private int _currentCampaignIndex = 0;
     private bool _isCampaign;
+    private string _levelSubfolder;
     #endregion
 
     #region public properties
     public BaseWeapon GunPrefab => gunPrefab;
     public string CurrentLevelName { get; private set; } = "Level1";
+    public bool IsCampaign => _isCampaign;
+    public string LevelSubfolder => _levelSubfolder;
     #endregion
 
     #region unity callbacks
@@ -137,7 +140,7 @@ namespace Network
         if (sceneName != GameplayScene || string.IsNullOrEmpty(CurrentLevelName)) return;
         var loader = FindFirstObjectByType<GameplayLevelLoader>();
         if (loader == null) return;
-        loader.LoadLevel(CurrentLevelName);
+        loader.LoadLevel(CurrentLevelName, _levelSubfolder);
     }
     public override void OnServerConnect(NetworkConnectionToClient conn)
     {
@@ -200,9 +203,10 @@ namespace Network
     #endregion
 
     #region game flow
-    public void TryStartGame(bool isCampaign, string levelName = null)
+    public void TryStartGame(bool isCampaign, string levelName = null, string subfolder = null)
     {
         _isCampaign = isCampaign;
+        _levelSubfolder = subfolder ?? (isCampaign ? "Campaign" : null);
         StartCoroutine(WaitForReadyThenStart(isCampaign, levelName));
     }
     private IEnumerator WaitForReadyThenStart(bool isCampaign, string levelName)
@@ -257,7 +261,7 @@ namespace Network
         string nextLevel = campaignLevelOrder[_currentCampaignIndex];
         CurrentLevelName = nextLevel;
         UIManager.ShowLoading("Loading next level...");
-        FindFirstObjectByType<GameplayLevelLoader>()?.LoadLevel(nextLevel);
+        FindFirstObjectByType<GameplayLevelLoader>()?.LoadLevel(nextLevel, _levelSubfolder);
     }
     public void SetPendingLevel(string levelName)
     {
@@ -266,7 +270,7 @@ namespace Network
     private void HandleLoaderReady(GameplayLevelLoader loader)
     {
         if (!string.IsNullOrEmpty(_pendingLevelName))
-            loader.LoadLevel(CurrentLevelName);
+            loader.LoadLevel(CurrentLevelName, _levelSubfolder);
     }
     #endregion
 }

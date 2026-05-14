@@ -137,7 +137,7 @@ namespace Network
         {
             if (!NetworkServer.active) return;
             var loader = FindFirstObjectByType<GameplayLevelLoader>();
-            loader?.LoadLevel(_manager.CurrentLevelName);
+            loader?.LoadLevel(_manager.CurrentLevelName, _manager.LevelSubfolder);
             DeathScreenManager.Instance?.RpcHideDeathScreen();
         }
         private void RepositionPlayersToSpawns()

@@ -27,13 +27,10 @@ namespace Network.UI
         private void PopulateLevelDropdown()
         {
             string levelsPath = Path.Combine(Application.dataPath, "Levels");
+            Directory.CreateDirectory(levelsPath);
+            Directory.CreateDirectory(Path.Combine(levelsPath, "Campaign"));
+            Directory.CreateDirectory(Path.Combine(levelsPath, "Tutorial"));
             levelDropdown.ClearOptions();
-
-            if (!Directory.Exists(levelsPath))
-            {
-                Directory.CreateDirectory(levelsPath);
-                return;
-            }
 
             var options = new List<string>();
             foreach (var file in Directory.GetFiles(levelsPath, "*.json"))
@@ -46,9 +43,9 @@ namespace Network.UI
             _isCampaign = campaignToggle.isOn;
             levelDropdown.gameObject.SetActive(!_isCampaign);
         }
-        public void StartTheGame() => StartWithLevel(null);
-        public void StartTutorial() => StartWithLevel("TutorialLevel");
-        private void StartWithLevel(string overrideLevelName)
+        public void StartTheGame() => StartWithLevel(null, null);
+        public void StartTutorial() => StartWithLevel("TutorialLevel", "Tutorial");
+        private void StartWithLevel(string overrideLevelName, string subfolder)
         {
             if (!NetworkServer.active) return;
             if (networkManager.roomSlots.Count < 2)
@@ -61,28 +58,35 @@ namespace Network.UI
                 errorPlainMessage.Show("[Warning] Not all players are ready");
                 return;
             }
+            if (_isCampaign && overrideLevelName == null)
+            {
+                gameObject.SetActive(false);
+                UIManager.ShowLoading("Loading level...");
+                networkManager.NotifyClientsLoading();
+                networkManager.TryStartGame(true);
+                return;
+            }
+
             string levelName = overrideLevelName ?? levelDropdown.options[levelDropdown.value].text;
             if (string.IsNullOrEmpty(levelName) || levelDropdown.options.Count == 0 && overrideLevelName == null)
             {
                 errorPlainMessage.Show("[Warning] No levels found in Levels folder");
                 return;
             }
-            string levelPath = Path.Combine(Application.dataPath, "Levels", levelName + ".json");
+            string effectiveSubfolder = subfolder;
+            string baseFolder = Path.Combine(Application.dataPath, "Levels");
+            string folder = string.IsNullOrEmpty(effectiveSubfolder) ? baseFolder : Path.Combine(baseFolder, effectiveSubfolder);
+            string levelPath = Path.Combine(folder, levelName + ".json");
             if (!File.Exists(levelPath))
             {
-                errorPlainMessage.Show("[Warning] Level doesn't exist in the Levels folder");
+                errorPlainMessage.Show($"[Warning] Level doesn't exist in Levels{(effectiveSubfolder != null ? "/" + effectiveSubfolder : "")}");
                 return;
             }
 
             gameObject.SetActive(false);
             UIManager.ShowLoading("Loading level...");
             networkManager.NotifyClientsLoading();
-            if (_isCampaign && overrideLevelName == null)
-            {
-                networkManager.TryStartGame(true);
-                return;
-            }
-            networkManager.TryStartGame(false, levelName);
+            networkManager.TryStartGame(false, levelName, effectiveSubfolder);
         }
     }
 }

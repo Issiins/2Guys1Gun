@@ -21,5 +21,5 @@ MonoBehaviour:
   knockbackForce: 5
   projectilePrefab: {fileID: 8300321335149991056, guid: 912a9cdb9f7ffd44c9270b955e3e2a76, type: 3}
   projectileSpeed: 15
-  spawnOffset: {x: 5.46, y: 5.82}
+  spawnOffset: {x: 2, y: 2}
   projectileLifetime: 2
