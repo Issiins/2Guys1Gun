@@ -41,7 +41,7 @@ namespace LevelEditor.GameLoading
         {
             _levelBuilder = new LevelBuilder(_tilemap, _availableTiles, _availablePrefabs, _availableEnemies, _availableWeapons);
             _goalManager = FindFirstObjectByType<LevelGoalManager>();
-            var _messageObject = FindFirstObjectByType<PlainMessage>(FindObjectsInactive.Include);
+            _messageObject = FindFirstObjectByType<PlainMessage>(FindObjectsInactive.Include);
         }
 
         private void Start()
