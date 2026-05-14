@@ -11,6 +11,7 @@ namespace Entity.Enemy.Attacks
     {
         public override void PerformAttack(Transform attacker, LayerMask targetLayerMask)
         {
+            if (!NetworkServer.active) return;
             Collider2D hit = Physics2D.OverlapCircle(attacker.position, AttackRange, targetLayerMask);
             if(!hit) return;
             var player = hit.GetComponent<Player>();

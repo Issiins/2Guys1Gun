@@ -13,8 +13,8 @@ namespace Entity.Enemy.Attacks
         [SerializeField] private float projectileLifetime = 4f;
         public override void PerformAttack(Transform attacker, LayerMask targetLayerMask)
         {
-            if (projectilePrefab == null)
-                return;
+            if (!NetworkServer.active) return;
+            if (projectilePrefab == null) return;
             var enemy = attacker.GetComponent<BaseEnemy>();
             if (enemy?.TargetPlayer == null) return;
             Vector3 direction = (enemy.TargetPlayer.position - attacker.position).normalized;
@@ -37,7 +37,6 @@ namespace Entity.Enemy.Attacks
                 ownerNetId,
                 projectileLifetime
             );
-            if (!NetworkServer.active) return;
             NetworkServer.Spawn(projObj);
         }
         public override bool CanAttack(Transform attackerPos, Transform targetPos)

@@ -13,11 +13,10 @@ namespace Entity.Enemy.Attacks
         [SerializeField] private GameObject explosionVFX;
         public override void PerformAttack(Transform attacker, LayerMask targetLayerMask)
         {
+            if (!NetworkServer.active) return;
             var robot = attacker.GetComponent<FlyingRobot.FlyingRobot>();
             if (robot != null)
-            {
                 robot.StartCoroutine(ExecuteExplosionRoutine(attacker, targetLayerMask));
-            }
         }
         private IEnumerator ExecuteExplosionRoutine(Transform attacker, LayerMask targetLayerMask)
         {
