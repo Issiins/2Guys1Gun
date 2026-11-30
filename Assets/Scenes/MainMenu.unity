@@ -604,7 +604,7 @@ MonoBehaviour:
   - Camp1
   - Camp2
   - Camp3
-  _relayProfileToken: 1b498876-f8e4-481d-8817-4a32a9150e43
+  _relayProfileToken: YOUR_PROFILE_TOKEN
 --- !u!114 &914182800
 MonoBehaviour:
   m_ObjectHideFlags: 0

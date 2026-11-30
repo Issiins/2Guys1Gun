@@ -24,7 +24,7 @@ namespace Network
     [SerializeField] private BaseWeapon gunPrefab;
     [SerializeField] private float gameStartDelay = 1.0f;
     [SerializeField] private List<string> campaignLevelOrder = new();
-    [SerializeField] private string _relayProfileToken = "d58d8df2-a8a4-4c86-a500-276c495459fb";
+    [SerializeField] private string _relayProfileToken = "YOUR_PROFILE_TOKEN";
     #endregion
     #region private fields
     private string _sessionId;
